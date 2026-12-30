@@ -146,8 +146,9 @@ pub enum TimingError {
     Measured {
         spread: Spread,
         sets_from_hours: f64,
-        /// Measured on satellites under 500 km.
+        /// Measured on satellites under `split`; if not, on those above it.
         low: bool,
+        split: Sourced,
     },
     /// The satellite is lower than any that was measured. The error is larger, by an unknown amount.
     NotMeasured { lowest_tested: Sourced },
@@ -172,6 +173,7 @@ pub fn timing_error(age_hours: f64, rough_height_km: f64) -> TimingError {
         spread: if low { row.low } else { row.higher },
         sets_from_hours: row.sets_from_hours,
         low,
+        split: LOW_ORBIT,
     }
 }
 
