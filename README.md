@@ -3,8 +3,8 @@
 Pick a place on the globe and see which real satellite can image it next, when, and why the
 others cannot.
 
-**No code exists yet.** This repository holds the design. The first spec is a draft:
-[qhw-001](specs/fleet_opportunities_spec.md).
+**No code exists yet.** This repository holds the design. The first spec is
+accepted: [qhw-001](specs/fleet_opportunities_spec.md).
 
 ## What it will do
 

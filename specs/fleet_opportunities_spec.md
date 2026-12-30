@@ -208,8 +208,10 @@ recorded; OQ-8). It uses elements only, never a prediction or its error:
 - **Why three and three.** One set that is too low makes a bad prediction, and the good sets
   after it look like a rise. A rule that compared single sets would leave out exactly the
   misses that A2 is there to count. In made-up series, one or two bad sets in a row never set
-  this rule off, and random scatter of 10 m between sets never did in 4,000 tries; comparing
-  single sets, it did in 72%. Three sets in a row that are all too low would still fool it, so
+  this rule off. Nor did scatter in 4,000 tries (normal, sigma 10 m, a set every 6 h, an orbit
+  falling 10 m a day), where comparing single sets did in 72%. With no fall, the same scatter
+  sets it off in about 0.6% of series. Such a false alarm leaves an image out, which the cap
+  limits and A2's list shows. Three sets in a row that are all too low would still fool it, so
   A2 prints the errors of what was left out.
 - **Why 20 m.** Left alone, a 20 m rise moves the timing by 1.5 s in 4 days (worked out:
   1.5 x rise / a x time), so a smaller one cannot by itself break the 2 s limit. That
@@ -260,9 +262,10 @@ answer.** No server, no key.
 - URL: `https://celestrak.org/NORAD/elements/gp.php?NAME=ICEYE&FORMAT=json`. 27 KB for 64
   satellites (checked). JSON rather than TLE, because new objects have six-digit catalogue
   numbers, which TLE cannot carry.
-- **Assumed: the answer carries `access-control-allow-origin`**, without which a page cannot
-  read it. The headers saved at setup do not show one, and that request did not come from a
-  page. The build's first fetch, made once and from a page, settles it before the cache is
+- **The answer carries `access-control-allow-origin: *`**, without which a page cannot read
+  it. Checked by request on 2026-12-30 at 17:10 UTC: one request, for one satellite, with an
+  `Origin` header, got a 200 and that header. It has not been read from a page yet. The
+  build's first fetch, made once and from a page, confirms it before the cache is
   written. If the header is missing, the build stops and asks the owner.
 - **Why 6 h:** CelesTrak looks for new data every 2 h, says the source updates 2 to 3 times
   a day, and asks for one download per update
@@ -397,11 +400,13 @@ separate yes from the owner (OQ-2).
 - **OQ-1** — Past orbit elements for R2 and R3. *(needs-input: the owner; **parts 1 and 3
   block gates**, A2 and A3 for the first)* Three parts:
   1. The owner submits two CelesTrak requests in JSON: November 2025 and August to
-     September 2026, each starting 5 days early, for the satellites in the open images of
-     that period:
-     - 2025-10-27 to 2025-11-30, 15 satellites: 43800 48918 56963 58288 58302 59100 62384
+     September 2026, for the satellites in the open images of that period. Each starts at
+     least 10 days before the period's first image: its 168 h set can be 8 days old, and the manoeuvre
+     rule wants two sets before that one. Each ends at least 3 days after the last image, for
+     the three sets that the rule wants there (§2.4):
+     - 2025-10-24 to 2025-12-02, 15 satellites: 43800 48918 56963 58288 58302 59100 62384
        62389 62698 62707 63255 63258 64572 64574 64581.
-     - 2026-07-27 to 2026-09-30, 20 satellites: 43800 46496 58288 58302 59100 62384 62389
+     - 2026-07-24 to 2026-09-30, 20 satellites: 43800 46496 58288 58302 59100 62384 62389
        62698 62707 63255 63258 64572 64574 64581 64584 66751 66754 67372 68504 69893.
 
      48918 is ICEYE-X11. It re-entered on 2026-06-30 (CelesTrak SATCAT, checked), which is
