@@ -4,12 +4,12 @@ title: fleet-opportunities
 note: >
   The live ICEYE fleet on a globe in the browser; click a place and get each satellite's
   next opportunity to image it, or the reason it has none, with the working shown.
-status: draft
+status: accepted
 last_updated: 2026-12-30
 
 phases:
   - name: "Phase 1 — the live fleet and its imaging opportunities"
-    reviewed: null
+    reviewed: 2026-12-30
     shipped: null
     cut: null
     by: null
@@ -34,7 +34,7 @@ The end state, with invented values:
  Target 60.17 N, 24.94 E                      Orbits: CelesTrak, fetched 2 h ago
  Geometry from public orbits. Not known: whether a satellite is working, busy or for sale.
 
- NEXT OPPORTUNITIES (UTC)              look    incidence
+ NEXT OPPORTUNITY OF EACH (UTC)        look    incidence
  > ICEYE-X44   14:07:31 - 14:08:40     right   31.2 deg   quality range
    ICEYE-X70   15:52:02 - 15:52:47     left    43.8 deg   outside quality range
 
@@ -100,16 +100,26 @@ Sources: [imaging modes](https://sar.iceye.com/6.0.7/productspecification/imagin
 [glossary](https://sar.iceye.com/6.0.7/productspecification/glossary/).
 
 - **Incidence** is the angle at the target between the line to the satellite and the WGS84
-  ellipsoid's vertical. The target is on the ellipsoid, height 0. A real height moves the
-  answer; the model page states by how much.
+  ellipsoid's vertical. The engine takes the target's height above the ellipsoid as an
+  input. **The page always passes 0**, and says so in the working; only gate A3 passes
+  another. Over the 728 open images the height moves incidence by at most 0.42 deg, for one
+  at 7,370 m (measured); the model page says so.
 - **Both ranges are shown, graded.** The glossary says that images outside the quality
   range "are not intended to meet the product specifications". So 5 to 45 decides whether
   there is an opportunity, and 20 to 40 decides its label. An opportunity is labelled
   "quality range" when any moment of it is inside 20 to 40.
 - **Start and end** are the moments the first and last limit is crossed. One pass can hold
   two opportunities, when it is too steep in the middle.
-- **The moment shown** is the one with the least squint, taken within the quality range if
-  the opportunity has one. Incidence and side are those at that moment.
+- **An opportunity cut by the period searched is kept, cut there.** It carries a mark at that
+  end: already open at the start, or still open at the end. The search looks at the two ends
+  of the period as well as around closest approaches, since the closest approach of an open
+  opportunity may already be past.
+- **The moment shown** is the one with the least squint, whatever its sign, taken within the
+  quality range if the opportunity has one, and the earlier of two equal ones. Incidence and
+  side are those at that moment.
+- **The list has one row per satellite: its next opportunity**, the one that starts first, in
+  order of start. The engine returns every opportunity in the period; the page does not list
+  the later ones.
 - **No minimum length.** The limits apply to the centre of an image, so a short window is
   still valid. Spot typically collects for 10 s (published); the length is shown so that a
   reader can judge.
@@ -117,7 +127,10 @@ Sources: [imaging modes](https://sar.iceye.com/6.0.7/productspecification/imagin
   do not say that both are possible. The open images do: of 728, 367 look left and 361
   right, and 28 of the 35 satellites in them have done both (checked).
 - **Squint** is the angle, in the satellite's horizontal plane and with Earth-fixed
-  velocity, between the line of sight and the broadside direction. **The definition is
+  velocity, between the line of sight and the broadside direction. That plane is
+  perpendicular to the line from the satellite to the **Earth's centre**, not to the
+  ellipsoid's vertical; the choice moves a start or an end by up to 9.5 s on a steep pass
+  (measured). Positive is forward, which is the opposite of ICEYE's sign. **The definition is
   assumed**: the pages read give the limit without one. Of four candidates tried against
   the 70 open images with more than 5 deg of squint, this one is the closest, with a
   median difference of 0.6 deg and a largest of 6.3 (OQ-3).
@@ -144,9 +157,10 @@ Three questions, three references. None can stand in for another.
 
 **R1 — is the calculation right?** Reference: Skyfield, a Python library that runs the
 official C++ SGP4 (through the `sgp4` package) with its own time scales, frames and Earth
-shape. `checks/` runs it on one frozen copy of the fleet's elements for six targets over
-72 h, and writes every opportunity to a file. It is an independent implementation, not an
-independent orbit: it takes the same elements, so it cannot show that the elements are good.
+shape. `checks/` runs it on one frozen copy of the fleet's elements, the list of 2026-12-30
+(OQ-1), for six targets over 72 h from 2026-12-30 16:00 UTC, and writes every opportunity to a file.
+It is an independent implementation, not an independent orbit: it takes the same elements, so
+it cannot show that the elements are good.
 
 **R2 — is the prediction right?** Reference: ICEYE's own orbit states. The metadata of each
 open image holds 50 of them, marked "precise" for 715 of the 728 images (checked). For a
@@ -157,7 +171,8 @@ then compare with where the satellite really was.
 and elements, asked the page's own question for that satellite and that place.
 
 R3 is one-sided. It can show that qhawaq misses opportunities that were used. It cannot
-show that every opportunity listed was usable, which is §2.3's limit.
+show that every opportunity listed was usable, which is §2.3's limit. Its images lie between
+19.8 and 44.4 deg of incidence, so it says nothing about steeper ones; the model page says so.
 
 **The data for R2 and R3.** Images from November 2025 (158, of which 147 Spot or Dwell, 35
 of those squinted more than 5 deg) and from August and September 2026 (186, of which 129
@@ -166,21 +181,76 @@ Spot or Dwell). CelesTrak's current list cannot serve: it holds only today's ele
 for up to 100 satellites and 20,000 records a request. It asks for a name, an email address
 and a CAPTCHA, so the owner submits it: two requests, one per period (OQ-1).
 
+**How R2 measures.** At the image's orbit state nearest its centre time, so nothing is
+interpolated. The difference is predicted minus actual position, Earth-fixed. Its component
+along the actual velocity, with the Earth's rotation added back (v + w x r), divided by that
+speed, is the **timing error**. The length of what remains is the error **across**.
+
+**Which elements.** Three sets per image, each the newest that is at least 24, 72 or 168 h
+older than the image, and less than 24 h older than that. Of two with the same epoch, the
+last in the file. The 168 h one is the page's age limit (§2.5).
+
+**Manoeuvres: a rule fixed on 2026-12-30, before any past elements were opened** (decision,
+recorded; OQ-8). It uses elements only, never a prediction or its error:
+
+> Turn each set's `MEAN_MOTION` n into a semi-major axis, a = (GM / n^2)^(1/3), with WGS72's
+> GM, and put the satellite's sets in order of epoch, those with the same epoch counting as
+> one, the last in the file. The satellite manoeuvred if there are
+> three sets in a row, and three later ones in a row, such that **the lowest of the later
+> three is more than 20 m above the highest of the earlier three**. The earlier three end at
+> the set used or after it. The later three begin no later than the first set after the image.
+
+- **Why only a rise.** Drag lowers an orbit and never raises it, so a rise needs no drag model
+  and no judgement on how much drag is too much. A manoeuvre that lowers the orbit is not
+  found, nor is a rise that drag hides: with a set every 6 h, a rise must exceed 20 m plus what
+  drag takes in 1.25 days. Those images stay in the gate. So does one with fewer than three
+  sets on either side.
+- **Why three and three.** One set that is too low makes a bad prediction, and the good sets
+  after it look like a rise. A rule that compared single sets would leave out exactly the
+  misses that A2 is there to count. In made-up series, one or two bad sets in a row never set
+  this rule off, and random scatter of 10 m between sets never did in 4,000 tries; comparing
+  single sets, it did in 72%. Three sets in a row that are all too low would still fool it, so
+  A2 prints the errors of what was left out.
+- **Why 20 m.** Left alone, a 20 m rise moves the timing by 1.5 s in 4 days (worked out:
+  1.5 x rise / a x time), so a smaller one cannot by itself break the 2 s limit. That
+  scatter and the Earth's uneven gravity do not lift three sets in a row by 20 m is
+  **assumed**: no published figure in metres was found.
+- **The cap: at most one third of the images left out.** The study below ran a detector of any
+  change on ICEYE-X36. It flagged 23 events in 209 days, which it calls "consistent with TLE
+  noise or minor adjustments". At that rate 31% of spans of 3.4 days, the typical length here,
+  hold a flag, noise included. A stricter rule should leave out fewer; more than a third means
+  that it is catching something else.
+- **Neither number changes once the elements are open.** If the gate fails, the build stops
+  and asks the owner.
+
 **Tolerances, and where each comes from:**
 
 | Compared | Tolerance | Reason |
 |---|---|---|
-| R1, moment of closest approach | 0.1 s | §2.6's simple frame change is within 45 m of Skyfield over 72 h (checked, four satellites), about 0.006 s of motion. The rest is margin |
-| R1, incidence at that moment | 0.01 deg | 45 m at 600 km is 0.004 deg |
-| R1, start and end | 1 s, for windows of 3 s or more | When a pass only grazes a limit, small angles move the crossing a lot: 0.004 deg moves each end of a 3 s window by about 0.5 s, and of a shorter one by more (worked out, at 800 km) |
-| R2, timing, elements 3 to 4 days old | 2 s for 95% | See below. 2 s is about 15 km along the orbit |
-| R3, image centre inside the window | 2 s either side | Same as R2 |
+| R1, incidence at a given moment | 0.01 deg | §2.6's simple frame change is within 45 m of Skyfield over 72 h (checked, all 64 satellites). 45 m at 600 km is 0.004 deg; the largest difference in a trial of A1 was 0.0073 |
+| R1, squint at a given moment | 0.1 deg | The same 45 m on a steep, low pass, where the target is only about 22 km to the side. Largest in the trial: 0.055 |
+| R1, moment of closest approach, and each start and end after the two limits above | 0.1 s | 45 m is about 0.006 s of motion. The rest is margin |
+| R2, timing, elements 3 to 4 days old, no manoeuvre | 2 s for 95% | See below. 2 s is about 15 km along the orbit |
+| R3, image centre inside the opportunity | none | With ICEYE's own orbits all 276 centres are inside, the nearest 5 s from an end (measured) |
+
+**Why windows are compared by nesting (decision, recorded).** When a pass grazes a limit, a
+0.004 deg difference can move a crossing by seconds, split one window in two, or make a
+short one vanish. A tolerance in seconds then fails a correct engine: in the trial, one pass
+over Quito with a closest incidence of 5.003 deg gave one window in one calculation and two in
+the other. So the reference is written three times: with the limits as they are, and with
+every limit **tightened** and **loosened** by the angles above. The first gives the moments to
+compare. For the other two, the engine's windows must hold every tightened window and stay
+inside the loosened ones. Nothing is exempt. The trial, in Python and on five sets of
+targets, compared 8,175 windows with no failure. It failed as it should with the wrong
+gravity constants, with "down" taken along the ellipsoid's vertical, and with the Earth's
+rotation left out of the velocity.
 
 A [2026 study](https://arxiv.org/abs/2611.29531) of ICEYE-X36's public elements gives a
 95th-percentile error of 1.0 km after 1 day, 5.5 km after 3 and 32 km after 7. Those figures
-come from a period with no manoeuvres (its Table 2), so they leave out what a manoeuvre
-does to a prediction (OQ-8). It compares elements with later elements, not with a precise
-orbit. R2 does the comparison it could not.
+come from pairs of elements with no manoeuvre flagged between them (its Table 2), so they
+leave out what a manoeuvre does to a prediction, and X36 flies at about 540 km, above the
+lowest satellites here. It compares elements with later elements, not with a precise orbit.
+R2 does the comparison it could not.
 
 ### 2.5 Orbit data
 
@@ -188,8 +258,12 @@ orbit. R2 does the comparison it could not.
 answer.** No server, no key.
 
 - URL: `https://celestrak.org/NORAD/elements/gp.php?NAME=ICEYE&FORMAT=json`. 27 KB for 64
-  satellites, with `access-control-allow-origin: *` (checked). JSON rather than TLE, because
-  new objects have six-digit catalogue numbers, which TLE cannot carry.
+  satellites (checked). JSON rather than TLE, because new objects have six-digit catalogue
+  numbers, which TLE cannot carry.
+- **Assumed: the answer carries `access-control-allow-origin`**, without which a page cannot
+  read it. The headers saved at setup do not show one, and that request did not come from a
+  page. The build's first fetch, made once and from a page, settles it before the cache is
+  written. If the header is missing, the build stops and asks the owner.
 - **Why 6 h:** CelesTrak looks for new data every 2 h, says the source updates 2 to 3 times
   a day, and asks for one download per update
   ([documentation](https://celestrak.org/NORAD/documentation/gp-data-formats.php),
@@ -213,17 +287,19 @@ answer.** No server, no key.
 - 7 days is where the study in §2.4 reaches 32 km, about 4 s of motion, for a satellite that
   does not manoeuvre. Windows are typically about a minute long, so the answer still holds;
   the times are no longer good to the second. Past it, the satellite gets a reason instead
-  of an opportunity.
+  of an opportunity. For the lowest satellites the error is larger, perhaps longer than a
+  window (estimated: 80 s at about 300 km, if drag is misjudged by 10%). R2's 168 h set
+  measures it (OQ-7).
 - With a stale snapshot, every satellite reaches that limit. The page then says that its
   orbit data is too old and lists nothing.
 - The fleet includes satellites much lower than X36, where drag makes elements age faster.
-  One limit for all is **assumed** (OQ-7).
+  One limit for all is **assumed** (OQ-7), and marked so on screen.
 
 ### 2.6 By hand, or from a crate
 
 | Part | Choice | Reason |
 |---|---|---|
-| Orbit model (SGP4) | crate `sgp4` 2.4, MIT | A long published recipe that must match its reference exactly. Copying it teaches little |
+| Orbit model (SGP4) | crate `sgp4` 2.4, MIT, through `Constants::from_elements_afspc_compatibility_mode` | A long published recipe that must match its reference. Copying it teaches little. The plain `from_elements` uses WGS84's gravity constants where the reference uses WGS72's: up to 0.17 km apart over 72 h (measured) |
 | Time scales | by hand | UTC to Julian date to sidereal angle: small, and the root of every frame error |
 | Frame change, TEME to Earth-fixed | by hand | One rotation by sidereal angle (IAU 1982) |
 | Earth shape, WGS84 | by hand | Latitude and longitude to a vector, and the local vertical |
@@ -231,7 +307,7 @@ answer.** No server, no key.
 | Search for opportunities | by hand | Find closest approaches, then the limit crossings around each |
 
 **Two simplifications, measured.** UT1 is taken as UTC, and polar motion is ignored. Over
-72 h the result stays within 45 m of Skyfield, which corrects UT1 (checked, four
+72 h the result stays within 45 m of Skyfield, which corrects UT1 (checked, all 64
 satellites). UT1 and UTC differ by 0.09 s now and by design never by more than 0.9 s, which
 at the equator is about 420 m. Leap seconds are not needed, since everything is in UTC.
 
@@ -250,13 +326,22 @@ Exactly one per satellite, the first that applies:
 | 1 | Its elements cannot be used: the orbit model returns an error | The error, and the age of the elements |
 | 2 | Its elements are too old for the whole 72 h | Age, and the 7-day limit |
 | 3 | It never rises above the target's horizon in the period searched | Its highest elevation, its inclination and the target's latitude |
-| 4 | It passes, but always too far to the side | The pass that came nearest: time, incidence, and the 45 deg limit |
-| 5 | It passes, but only too steeply | The same, with the 5 deg limit |
-| 6 | It passes within the incidence limits, but only beyond the squint limit | The same, with the squint |
+| 4 | It passes, but always too far to the side: incidence is never 45 deg or less | The pass that came nearest: time, least incidence, and the 45 deg limit |
+| 5 | It comes within 45 deg of incidence, but at no moment are both limits met. Nearly always a pass close to overhead | The pass that came nearest: time, its least squint, whatever its sign, while incidence is within 5 to 45 deg, and the 45 deg squint limit; also its least incidence, and the 5 deg limit |
 
+- **Why one reason for a steep pass, not two.** Every steep pass crosses 5 to 45 deg on its way
+  in and out, and gets no opportunity only because squint is beyond its limit then. In the
+  trial of A1 this held for all 103 such passes. "Too steep" and "beyond the squint limit"
+  are the same passes.
+- 4 and 5 cannot both hold, and one of them does whenever 1 to 3 do not and there is no
+  opportunity.
 - If elements age out part way, the search stops there and the result says how far it went.
-- For 4 to 6, the nearest pass is the one that missed its limit by the least, and its row
-  decides between them.
+- The nearest pass is, for 4, the one with the least incidence, and for 5, the one with the
+  least squint within the incidence limits. If the period is cut before a steep pass reaches
+  5 deg, 5 shows the least incidence alone.
+- The text of 5 says what the numbers say, that squint is beyond its limit while incidence is
+  within its own. It does not say "overhead", which is untrue when the period begins late in an
+  ordinary pass.
 - Reason 3 is real: 12 satellites, the ones at 45 to 54 deg inclination, never rise at
   Svalbard. At the South Pole no satellite has an opportunity (checked, 72 h).
 
@@ -292,8 +377,9 @@ Model pages in Phase 1, each with its equation, limits and check: `orbit.md`,
   pick a region; the target's coordinates are always shown and can be typed.
 - **No terrain:** the smooth ellipsoid, which is also what the geometry assumes.
 - Cesium ion is not used: no token is set, and the default imagery and geocoder are off.
-- **Credit line:** "Made with Natural Earth. Orbits: CelesTrak." CesiumJS's own credit
-  stays as it comes.
+- **Credit line:** "Made with Natural Earth. Orbits: USSPACECOM, from Space-Track.org, via
+  CelesTrak." Space-Track allows its elements to be passed on if it is cited, and the page
+  carries a snapshot of them (OQ-1). CesiumJS's own credit stays as it comes.
 - Satellites are drawn at positions the engine returns for the clock's time. CesiumJS never
   propagates an orbit.
 
@@ -308,8 +394,8 @@ separate yes from the owner (OQ-2).
 
 ## 3. Open questions
 
-- **OQ-1** — Past orbit elements for R2 and R3. *(needs-input: the owner; **blocks gates A2
-  and A3**)* Two parts:
+- **OQ-1** — Past orbit elements for R2 and R3. *(needs-input: the owner; **parts 1 and 3
+  block gates**, A2 and A3 for the first)* Three parts:
   1. The owner submits two CelesTrak requests in JSON: November 2025 and August to
      September 2026, each starting 5 days early, for the satellites in the open images of
      that period:
@@ -333,6 +419,12 @@ separate yes from the owner (OQ-2).
      blanket approval" for basic data, which includes orbit mean-elements messages (OMMs),
      on condition of citation. So the two agree. Space-Track (USSPACECOM) and CelesTrak are
      cited in the README and beside each fixture (§4).
+  3. The frozen list of R1 is the one fetched at setup, on 2026-12-30 at 15:36 UTC: 64
+     satellites, 26,741 bytes, SHA-256
+     `00ca2ae618058ad572aacf0abcc1cd0db7bbfa85995347396732f3d6dc1e3b6d`. It cannot be fetched
+     again, and it is not in the repository yet, so the owner hands the file to the build,
+     which commits it as the fixture. **Blocks A1, A5, A6 and A8.** No other list may stand in
+     for it: A1's start time belongs to it.
 - **OQ-2** — ~~Is GitHub Pages the host?~~ **RESOLVED 2026-12-30, by the owner: yes**
   (§2.10). **Still open:** may the page be published, which needs a separate yes; and does a
   scheduled job refresh the built-in snapshot, so that a first visit works while CelesTrak
@@ -348,10 +440,13 @@ separate yes from the owner (OQ-2).
 - **OQ-6** — Satellites of the same make listed under a customer's name are missing. Are
   there any, and should they be added? *(deferred by evidence)*
 - **OQ-7** — Should low satellites have a shorter age limit than 7 days? *(answerable by
-  R2)* Its images do include low satellites: 34 of the 344 were taken from under 500 km
-  (OQ-8).
-- **OQ-8** — How does gate A2 treat satellites that manoeuvred, and low ones? *(design call:
-  **the review settles it before any build**; A2 is unchanged until then)*
+  R2's 168 h set, down to about 390 km; does not block)* 34 of the 344 images were taken from
+  under 500 km (OQ-8). The satellites now near 300 km have no images in it.
+- **OQ-8** — ~~How does gate A2 treat satellites that manoeuvred, and low ones?~~ **RESOLVED
+  2026-12-30, in review:** by a rule fixed in advance (§2.4). A2 counts the images with no
+  manoeuvre between elements and image, leaves out at most a third, and prints the left out
+  and the whole beside them. Low satellites stay in and are also printed apart. A3 keeps
+  every image. What the question said:
   - The 2 s limit rests on one satellite in a period without manoeuvres (§2.4). A2 counts
     every image with a precise orbit, so a satellite that manoeuvred between its elements
     and the image counts as a miss.
@@ -359,8 +454,8 @@ separate yes from the owner (OQ-2).
     158 in November 2025 and 15 of 186 in August and September 2026 (checked, from the orbit
     states, minus a 6371 km radius). Among the 333 with a precise orbit, which are the ones
     A2 uses, it is 32.
-  - The choices: A2 counts these images as it does now; or reports them apart; or detects
-    manoeuvres by a rule fixed in advance.
+  - ~~The choices: A2 counts these images as it does now; or reports them apart; or detects
+    manoeuvres by a rule fixed in advance.~~
 
 ## 4. Implementation phases
 
@@ -373,6 +468,13 @@ image, operations, and real scenes is expected later, and is not designed here.
 
 **Scope.** §2.1 to §2.9, and nothing from §1.1.
 
+**One phase, built in order (decision, recorded).** It is large. It stays whole because the
+engine alone shows nobody the observable, and because §2 fixes what passes between the parts,
+so one plan can cover them. The order: the engine and `reference.py`, until A1, A4's first two
+faults and A5 pass; then the binding and A8; then the page, A6 and A7. No page work starts
+before A1 passes. A2 and A3 run as soon as the past elements arrive (OQ-1), and the phase does
+not ship without them.
+
 - `Cargo.toml`: a workspace of two crates, `debug = "line-tables-only"` in the dev profile,
   `publish = false`. Dependencies: `sgp4`, `serde`, `serde_json`, and `wasm-bindgen` for the
   binding. Anything more is argued for in the plan.
@@ -383,20 +485,24 @@ image, operations, and real scenes is expected later, and is not designed here.
 - `crates/wasm/src/lib.rs`: load elements; positions of all satellites at a time; results
   for a target, a start time and a length.
 - `web/`: the orbit data cache, the globe, the target picker, the results, the working.
-- `checks/reference.py`: writes R1's reference file. Its dependencies are pinned in the
-  script.
+- `checks/reference.py`: writes R1's reference file. `checks/images.py`: writes the fixture
+  for R2 and R3 from the images' metadata and the past elements in `data/`. The metadata is the
+  `.json` file beside each image under `data/` in ICEYE's
+  [open bucket](https://iceye-open-data-catalog.s3.us-west-2.amazonaws.com/), which holds the
+  orbit states; the entries under `stac-items/` do not. Dependencies are pinned in each script.
 - `docs/models/`: the four pages of §2.8.
 - Fixtures: the frozen fleet list, R1's reference, and for R2 and R3 the image fields used
-  (time, place, side, incidence, squint, orbit states) with ICEYE's credit beside them, and
-  the elements used. Every file of elements, the built-in snapshot included, has
-  Space-Track (USSPACECOM) and CelesTrak cited beside it. Under 10 MB in all.
+  (time, place, height, side, incidence, squint, the orbit state R2 uses) with ICEYE's credit
+  beside them, and the elements used, those of the manoeuvre rule included. Every file of
+  elements, the built-in snapshot included, has Space-Track (USSPACECOM) and CelesTrak cited
+  beside it. Under 10 MB in all.
 
 **Predictions**, written before any build. Each is recorded as held or not at close-out.
 
-- **PR1** — Every R1 opportunity matches, with none on one side only except windows shorter
-  than 3 s.
-- **PR2** — Against ICEYE's precise orbits, 95% of timing errors are under 0.5 s with
-  elements 1 to 2 days old, and under 2 s with elements 3 to 4 days old.
+- **PR1** — Every R1 opportunity passes A1's comparison, with no exception.
+- **PR2** — Against ICEYE's precise orbits, for images with no manoeuvre in between, 95% of
+  timing errors are under 0.5 s with elements 1 to 2 days old, and under 2 s with elements 3
+  to 4 days old.
 - **PR3** — At least 95% of real Spot and Dwell images fall inside a predicted opportunity.
   Most of the misses are satellites that manoeuvred in between.
 - **PR4** — A 72 h search of the whole fleet for one target takes under 1 s in the browser
@@ -408,34 +514,50 @@ network.
 
 *A — automated:*
 
-- **A1 calculation (R1).** For the frozen list, six targets (Quito, Cape Town, Helsinki,
-  Longyearbyen, Suva, the South Pole) and 72 h, the engine and the reference give the same
-  opportunities, paired by satellite and time, with the same side, within §2.4's
-  tolerances. An unpaired one fails. Windows under 3 s are exempt from both rules, and are
-  counted and printed; more than 1% of them fails. Apart from those, the satellites with no
-  opportunity are the same on both sides.
-- **A2 prediction (R2).** For each image of the two periods whose orbit is "precise", with
-  the newest elements at least 24 h older than the image and again with the newest at least
-  72 h older: the timing error along the orbit is under 2 s for 95% in the 72 h set. Median,
-  95th percentile and largest are printed for both sets, along and across the orbit.
-- **A3 real images (R3).** For each Spot or Dwell image of those periods, with both element
-  sets: at least 95% have their centre time inside a predicted opportunity for that
-  satellite and place, widened by 2 s, on the right side. Images ICEYE lists outside 5 to
-  45 deg are left out and counted. Every miss is listed with its numbers. The place is the
+- **A1 calculation (R1).** For the frozen list, 72 h from 2026-12-30 16:00 UTC, and six
+  targets: Quito (-0.2, -78.5), Cape Town (-33.9, 18.4), Helsinki (60.17, 24.94), Longyearbyen
+  (78.2, 15.6), Suva (-18.1, 178.4) and the South Pole (-90, 0). Per satellite and target:
+  - every reference window with limits tightened by 0.01 deg of incidence and 0.1 deg of
+    squint lies inside an engine window, and every engine window lies inside a reference
+    window with limits loosened by as much, allowing 0.1 s at each end;
+  - at the start and the end of every reference window, the engine's incidence is within 0.01
+    deg, its squint within 0.1 deg and its side the same;
+  - the closest approach of that window's pass is within 0.1 s, and its incidence within 0.01
+    deg. Squint and side are not compared there: straight overhead they have no meaning.
+
+  Nothing is exempt. The number of windows is printed.
+- **A2 prediction (R2).** For each image of the two periods whose orbit is "precise", 333 of
+  them, measured as §2.4 says. **With the 72 h elements, the timing error is under 2 s for 95%
+  of the images with no manoeuvre by §2.4's rule.** An image with no element set of the right
+  age is left out too. **At most one third of the 72 h set is left out**, for either
+  cause; more fails. For each of the 24, 72 and 168 h sets, the median, the 95th percentile
+  and the largest error, along and across, are printed for: the images counted, those left
+  out, **all images**, and those from under 500 km. Every image left
+  out is listed with its rise in metres and its timing error.
+- **A3 real images (R3).** For each of the 276 Spot or Dwell images of those periods, with the
+  24 h and again with the 72 h elements: at least 95% have their centre time inside a
+  predicted opportunity for that satellite and place, on the correct side. **All of them count,
+  manoeuvred or not**; one with no element set of the right age counts as a miss. Every miss is
+  listed with its numbers, and with whether §2.4's rule found a manoeuvre. The place is the
   image's centre at its stated height.
-- **A4 the checks can fail.** The same code must fail A1 with the Earth's rotation rate
-  changed by 0.1%, must fail A1 with left and right swapped, and must fail A3 with every
-  image's time moved by 10 minutes.
+- **A4 the checks can fail.** The same code must fail A1 with the sidereal angle growing 0.1%
+  too fast from the start of the period, must fail A1 with left and right swapped, and must
+  fail A3 with every image's time moved by 10 minutes. The manoeuvre rule, on a
+  made-up series with a set every 6 h that falls 10 m a day, must find a lasting rise of 60 m,
+  and must find nothing without it, nor with the set used, alone, 60 m too low.
 - **A5 reasons and working.** A test for each reason of §2.7, with elements or a target
-  built to cause it. Over all of A1's results: every opportunity's checks pass, every
-  rejection has a failing check, and incidence recomputed from the vectors carried equals
-  the incidence carried.
+  built to cause it. A search that starts, and one that ends, in the middle of a known
+  opportunity returns it cut and marked, the first also when its closest approach is past.
+  Over all of A1's results: every opportunity's checks pass, every rejection has a failing
+  check, incidence recomputed from the vectors carried equals the incidence carried, and no
+  moment of the opportunity, sampled every 0.1 s within the quality range if it has one, has an
+  absolute squint more than 0.1 deg below that of the moment shown.
 - **A6 in a real browser**, driven by Playwright on the built page with the frozen list, a
   fixed clock and CelesTrak replaced by a stub: typing a target gives the same satellites,
   times and angles as the native engine; a click on the globe sets a target; clicking a row
   moves the clock; the sentence of §2.3 is visible with no target, with results and with no
-  results; the credit line is visible; and no request goes to any host but the page's own
-  and the stub.
+  results; the whole credit line of §2.9 is visible, Space-Track included; and no request goes
+  to any host but the page's own and the stub.
 - **A7 orbit data.** With the stub: two loads within 6 h make one request; a load after 6 h
   makes one more; a 403 and a dropped connection each make no second request on reload and
   show the stored elements with their age; with nothing stored, the snapshot is used and
