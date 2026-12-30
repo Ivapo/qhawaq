@@ -9,12 +9,17 @@
 //! 2. [`frames`]: from axes fixed to the stars to axes fixed to the Earth.
 //! 3. [`earth`]: from latitude and longitude to a point, and which way is up there.
 //! 4. [`geometry`]: incidence, side and squint, the angles that decide everything.
+//! 5. [`orbit`]: where a satellite is. The one long recipe that is not written here.
+//! 6. [`search`]: the moments when those angles are inside the limits.
 //!
-//! [`sourced`] makes every constant say where it comes from.
+//! [`limits`] holds every limit, and [`sourced`] makes each one say where it comes from.
 
 pub mod earth;
 pub mod frames;
 pub mod geometry;
+pub mod limits;
+pub mod orbit;
+pub mod search;
 pub mod sourced;
 pub mod time;
 pub mod vector;
