@@ -1,0 +1,12 @@
+# Fixtures
+
+Frozen data that the tests read. None of it is fetched again.
+
+| File | What it is | Source and terms |
+|---|---|---|
+| `iceye-2026-12-30.json` | Orbit elements of the 64 ICEYE satellites in CelesTrak's list, fetched on 2026-12-30 at 15:36:39 UTC. SHA-256 `00ca2ae618058ad572aacf0abcc1cd0db7bbfa85995347396732f3d6dc1e3b6d` | Orbits: USSPACECOM, from [Space-Track.org](https://www.space-track.org/), via [CelesTrak](https://celestrak.org/) |
+| `r1-reference.json` | Windows worked out from that list with Skyfield, by `checks/reference.py`. The reference of gate A1 | Made by this project from the file above |
+| `images.json` | Fields from the metadata of 344 open images: time, place, side, angles and one orbit state each, by `checks/images.py`. No pixels | ICEYE Open Data, © ICEYE, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Fields were chosen and renamed |
+| `past-elements.json` | Not here yet. Orbit elements from before those images, for gates A2 and A3 | Orbits: USSPACECOM, from Space-Track.org, via CelesTrak |
+
+Space-Track gives blanket approval to pass its elements on, on condition that it is cited.
