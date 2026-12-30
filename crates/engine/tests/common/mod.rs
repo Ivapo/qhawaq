@@ -1,6 +1,8 @@
 //! What the tests share: the frozen list, the reference, and gate A1's comparison.
 #![allow(dead_code)]
 
+pub mod images;
+pub mod manoeuvre;
 
 use std::path::PathBuf;
 
