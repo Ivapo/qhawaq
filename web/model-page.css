@@ -1,0 +1,43 @@
+body {
+  margin: 0;
+  color: #14211f;
+  background: #f3f6f5;
+  font: 400 1.0625rem / 1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 5rem;
+}
+h1, h2 {
+  line-height: 1.25;
+  font-weight: 650;
+}
+h2 {
+  margin-top: 2.2em;
+  scroll-margin-top: 1rem;
+}
+:target {
+  background: #ffe9c7;
+}
+a {
+  color: #0b6b62;
+}
+pre {
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  background: #fff;
+  border: 1px solid #d5dddb;
+  border-radius: 4px;
+}
+table {
+  border-collapse: collapse;
+}
+th, td {
+  padding: 0.4rem 0.9rem 0.4rem 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #d5dddb;
+}
