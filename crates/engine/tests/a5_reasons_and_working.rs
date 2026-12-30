@@ -4,8 +4,9 @@
 mod common;
 
 use common::{fixture, frozen_fleet, satellite, start, targets, HOURS};
-use qhawaq_engine::earth::Target;
+use qhawaq_engine::earth::{rough_height_km, Target};
 use qhawaq_engine::geometry::{angle_between, view};
+use qhawaq_engine::limits::{timing_error, TimingError};
 use qhawaq_engine::orbit::{Fleet, OrbitError, Satellite};
 use qhawaq_engine::search::{
     search, search_fleet, search_satellite, Opportunity, Outcome, Reason, SatelliteResult, Stop,
@@ -353,6 +354,38 @@ fn kind(reason: &Reason) -> String {
     v["kind"].as_str().unwrap().to_owned()
 }
 
+// ---- How good the times are ----
+
+/// The figure is the next measured one that is not younger, at each boundary of age and height.
+#[test]
+fn the_timing_error_is_chosen_by_age_and_height() {
+    let seconds = |age: f64, height: f64| match timing_error(age, height) {
+        TimingError::Measured { spread, .. } => Some(spread.error.value()),
+        TimingError::NotMeasured { .. } => None,
+    };
+    for (age, higher, low) in [
+        (0.0, 1.210, 4.253),
+        (24.0, 1.210, 4.253),
+        (48.0, 1.210, 4.253),
+        (48.001, 3.055, 7.901),
+        (72.0, 3.055, 7.901),
+        (96.0, 3.055, 7.901),
+        (96.001, 15.377, 38.516),
+        (168.0, 15.377, 38.516),
+    ] {
+        assert_eq!(seconds(age, 550.0), Some(higher), "{age} h, 550 km");
+        assert_eq!(seconds(age, 500.0), Some(higher), "{age} h, 500 km");
+        assert_eq!(
+            seconds(age, 499.999),
+            Some(low),
+            "{age} h, just under 500 km"
+        );
+        assert_eq!(seconds(age, 390.0), Some(low), "{age} h, 390 km");
+        assert_eq!(seconds(age, 389.999), None, "{age} h, just under 390 km");
+        assert_eq!(seconds(age, 300.0), None, "{age} h, 300 km");
+    }
+}
+
 // ---- Every result of A1 against its own working ----
 
 #[test]
@@ -391,6 +424,11 @@ fn check_opportunity(who: &str, sat: &Satellite, target: &Target, o: &Opportunit
     assert!(o.limits.iter().all(|c| c.passed()), "{who}: {o:?}");
     let m = &o.shown;
     assert!((o.start.time..=o.end.time).contains(&m.time), "{who}");
+
+    // The timing error is the one for the age and the height carried.
+    let height = rough_height_km(m.satellite_position_km);
+    let age = (m.time - m.elements_epoch) / 3600.0;
+    assert_eq!(o.timing, timing_error(age, height), "{who}");
 
     // Incidence again, from nothing but the vectors carried.
     let away = (m.satellite_position_km - m.target_position_km).unit();

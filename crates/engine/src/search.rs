@@ -19,11 +19,12 @@
 use serde::ser::SerializeStruct;
 use serde::{Serialize, Serializer};
 
-use crate::earth::{Site, Target};
+use crate::earth::{rough_height_km, Site, Target};
 use crate::frames::FixedState;
 use crate::geometry::{climb_rate, range_rate, view, Side, View};
 use crate::limits::{
-    ELEMENTS_AGE_MAX, HORIZON, INCIDENCE_MAX, INCIDENCE_MIN, QUALITY_MAX, QUALITY_MIN, SQUINT_MAX,
+    timing_error, TimingError, ELEMENTS_AGE_MAX, HORIZON, INCIDENCE_MAX, INCIDENCE_MIN,
+    QUALITY_MAX, QUALITY_MIN, SQUINT_MAX,
 };
 use crate::orbit::{Fleet, Identity, OrbitError, Satellite, Unreadable};
 use crate::sourced::Check;
@@ -100,6 +101,9 @@ pub struct Opportunity {
     pub quality: [Check; 2],
     /// `None` when it lies beyond the point where the orbit model fails.
     pub closest_approach: Option<ClosestApproach>,
+    /// How far off these times can be, from the age of the elements and the height at the moment
+    /// shown.
+    pub timing: TimingError,
 }
 
 impl Opportunity {
@@ -115,7 +119,7 @@ impl Opportunity {
 /// The label and the length are worked out here, while writing. They are not fields.
 impl Serialize for Opportunity {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut s = serializer.serialize_struct("Opportunity", 8)?;
+        let mut s = serializer.serialize_struct("Opportunity", 9)?;
         s.serialize_field("start", &self.start)?;
         s.serialize_field("end", &self.end)?;
         s.serialize_field("length_s", &self.length_s())?;
@@ -124,6 +128,7 @@ impl Serialize for Opportunity {
         s.serialize_field("quality", &self.quality)?;
         s.serialize_field("in_quality_range", &self.in_quality_range())?;
         s.serialize_field("closest_approach", &self.closest_approach)?;
+        s.serialize_field("timing", &self.timing)?;
         s.end()
     }
 }
@@ -735,13 +740,18 @@ impl Search<'_> {
         closest_approach: Option<ClosestApproach>,
     ) -> Result<Opportunity, Failure> {
         let v = self.view(shown)?;
+        let shown = self.moment(shown)?;
         Ok(Opportunity {
             start,
             end,
-            shown: self.moment(shown)?,
+            shown,
             limits: [LIMITS[0](&v), LIMITS[1](&v), LIMITS[2](&v)],
             quality: [LIMITS[3](&v), LIMITS[4](&v)],
             closest_approach,
+            timing: timing_error(
+                shown.elements_age_days * 24.0,
+                rough_height_km(shown.satellite_position_km),
+            ),
         })
     }
 

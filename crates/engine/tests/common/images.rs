@@ -2,10 +2,10 @@
 
 use std::collections::HashMap;
 
-use qhawaq_engine::earth::Target;
+use qhawaq_engine::earth::{rough_height_km, Target};
 use qhawaq_engine::frames::FixedState;
 use qhawaq_engine::geometry::{view, Side};
-use qhawaq_engine::limits::ELEMENTS_AGE_MAX;
+use qhawaq_engine::limits::{ELEMENTS_AGE_MAX, LOW_ORBIT};
 use qhawaq_engine::orbit::Satellite;
 use qhawaq_engine::search::search_satellite;
 use qhawaq_engine::time::{parse_utc, sidereal_rate, Utc};
@@ -64,7 +64,7 @@ impl Image {
     }
 
     pub fn low(&self) -> bool {
-        self.state.position.length() - 6_371.0 < 500.0
+        rough_height_km(self.state.position) < LOW_ORBIT.value()
     }
 }
 

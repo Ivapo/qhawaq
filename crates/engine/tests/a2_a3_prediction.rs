@@ -1,10 +1,17 @@
 //! Gates A2 and A3: is the prediction right, and does a real image fall inside an opportunity?
 //!
-//! They need elements published before the images. Until `fixtures/past-elements.json` exists they
-//! are marked `ignore`, so a test run says "ignored" and never "ok".
+//! **A2 fails.** With elements 72 h old, 88.4% of the images counted are under 2 s, where 95% is
+//! wanted. By the owner's decision nothing was changed to make it pass. The gate stays here as it
+//! was written, marked `ignore` with that reason, and still fails when it is run:
 //!
-//! The code was written before any prediction was run on past elements. What it does is tried here
-//! on made-up images.
+//! ```text
+//! cargo test --test a2_a3_prediction -- --ignored --nocapture
+//! ```
+//!
+//! What it measured is on the page instead, as how good the times are. A test here works that
+//! table out again from the fixtures. A3 passes.
+//!
+//! The code was written before any prediction was run on past elements.
 
 mod common;
 
@@ -15,9 +22,10 @@ use common::images::{
 };
 use common::manoeuvre::manoeuvred;
 use common::{fixture, frozen_fleet, satellite, start};
-use qhawaq_engine::earth::Target;
+use qhawaq_engine::earth::{rough_height_km, Target};
 use qhawaq_engine::frames::rotate;
 use qhawaq_engine::geometry::view;
+use qhawaq_engine::limits::{LOWEST_TESTED, TIMING};
 use qhawaq_engine::search::search_satellite;
 use qhawaq_engine::time::{sidereal_angle, sidereal_rate};
 
@@ -52,7 +60,7 @@ fn print_group(name: &str, group: &[&Miss]) {
 }
 
 #[test]
-#[ignore = "needs past elements from CelesTrak (OQ-1): fixtures/past-elements.json"]
+#[ignore = "FAILS, and stays so by the owner's decision (spec, section 5): 88.4% under 2 s, 95% wanted"]
 fn a2_prediction_against_precise_orbits() {
     let images: Vec<_> = real_images().into_iter().filter(|i| i.precise).collect();
     assert_eq!(images.len(), 333, "the images of A2");
@@ -101,6 +109,48 @@ fn a2_prediction_against_precise_orbits() {
     assert!(left_out <= 1.0 / 3.0, "left out: {left_out}");
 }
 
+/// The table that the page shows is what A2 measured, over **all** images with a set.
+#[test]
+fn the_timing_table_is_what_a2_measured() {
+    let images: Vec<_> = real_images().into_iter().filter(|i| i.precise).collect();
+    let past = real_elements();
+    let mut wrong = Vec::new();
+    for row in &TIMING {
+        let (found, _) = predict(&images, &past, row.sets_from_hours);
+        for (low, stated) in [(true, row.low), (false, row.higher)] {
+            let mut errors: Vec<f64> = found
+                .iter()
+                .filter(|m| images[m.image].low() == low)
+                .map(|m| m.error.expect("a prediction for each image").0.abs())
+                .collect();
+            errors.sort_by(f64::total_cmp);
+            let rank = (0.95 * errors.len() as f64).ceil() as usize;
+            let measured = errors[rank - 1];
+            let line = format!(
+                "sets from {} h, low {low}: {measured:.4} s over {} images, the table says {} s over {}",
+                row.sets_from_hours,
+                errors.len(),
+                stated.error.value(),
+                stated.images
+            );
+            println!("{line}");
+            if errors.len() != stated.images as usize
+                || (measured - stated.error.value()).abs() > 0.000_5
+            {
+                wrong.push(line);
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+    let lowest = images
+        .iter()
+        .map(|i| rough_height_km(i.state.position))
+        .fold(f64::MAX, f64::min);
+    println!("lowest image: {lowest:.1} km");
+    let stated = LOWEST_TESTED.value();
+    assert!((stated..stated + 5.0).contains(&lowest));
+}
+
 /// The share of Spot and Dwell images inside a predicted opportunity, with every miss printed, and
 /// apart how the images did whose elements were over 24 h older than asked for.
 fn share_inside(images: &[Image], past: &HashMap<u64, Series>, hours: f64, moved: f64) -> f64 {
@@ -145,7 +195,6 @@ fn spot_images() -> Vec<Image> {
 }
 
 #[test]
-#[ignore = "needs past elements from CelesTrak (OQ-1): fixtures/past-elements.json"]
 fn a3_real_images_fall_inside_opportunities() {
     let (images, past) = (spot_images(), real_elements());
     let shares = [24.0, 72.0].map(|h| share_inside(&images, &past, h, 0.0));
@@ -153,7 +202,6 @@ fn a3_real_images_fall_inside_opportunities() {
 }
 
 #[test]
-#[ignore = "needs past elements from CelesTrak (OQ-1): fixtures/past-elements.json"]
 fn a4_images_moved_by_ten_minutes_fail_a3() {
     let (images, past) = (spot_images(), real_elements());
     let shares = [24.0, 72.0].map(|h| share_inside(&images, &past, h, 600.0));

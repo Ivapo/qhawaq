@@ -43,8 +43,8 @@ pub const HORIZON: Sourced = Sourced::assumed(
 pub const ELEMENTS_AGE_MAX: Sourced = Sourced::assumed(
     7.0,
     "days",
-    "One limit for all. For a satellite at 540 km a 2026 study finds an error of about 32 km \
-     after 7 days, or 4 s of motion. Lower satellites are worse, and how much is not measured yet.",
+    "One limit for all. After 7 days, 95% of the times measured are within 15 s above 500 km, but \
+     only within 39 s below it. A shorter limit for low satellites is an open question.",
 );
 
 /// How far ahead the page looks.
@@ -71,6 +71,109 @@ pub const TARGET_HEIGHT: Sourced = Sourced::assumed(
     "Every place is taken to be on the smooth ellipsoid. Over 728 real images the true height \
      moves incidence by at most 0.42 deg, for one at 7,370 m.",
 );
+
+// ---- How good the times are ----
+//
+// Measured by gate A2 on real images: where ICEYE's precise orbits say the satellite was, against
+// where older elements put it. 95% of the errors are within these values. They count every image
+// with a set, those of satellites that manoeuvred in between included, because a visitor
+// cannot know of a manoeuvre either. A test works the table out again from the fixtures.
+
+const TIMING_DATA: &str =
+    "ICEYE's precise orbits of open images from November 2025 and from August \
+     and September 2026, against elements published before them (gate A2)";
+
+/// Below this height a satellite counts as low. Low orbits meet more air.
+pub const LOW_ORBIT: Sourced = Sourced::assumed(
+    500.0,
+    "km",
+    "Where this project splits its measurements, to keep the low satellites apart.",
+);
+
+/// No image tests the times of a satellite lower than this.
+pub const LOWEST_TESTED: Sourced = Sourced::measured(390.0, "km", TIMING_DATA);
+
+/// The error of 95% of the times, and the number of images behind it.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct Spread {
+    pub error: Sourced,
+    pub images: u32,
+}
+
+const fn spread(seconds: f64, images: u32) -> Spread {
+    Spread {
+        error: Sourced::measured(seconds, "s", TIMING_DATA),
+        images,
+    }
+}
+
+/// What was measured with elements of one age.
+pub struct TimingRow {
+    /// The sets measured were at least this old, and less than 24 h older.
+    pub sets_from_hours: f64,
+    /// The row is used for elements up to this age.
+    pub used_to_hours: f64,
+    pub low: Spread,
+    pub higher: Spread,
+}
+
+pub const TIMING: [TimingRow; 3] = [
+    TimingRow {
+        sets_from_hours: 24.0,
+        used_to_hours: 48.0,
+        low: spread(4.253, 25),
+        higher: spread(1.210, 258),
+    },
+    TimingRow {
+        sets_from_hours: 72.0,
+        used_to_hours: 96.0,
+        low: spread(7.901, 31),
+        higher: spread(3.055, 287),
+    },
+    TimingRow {
+        sets_from_hours: 168.0,
+        used_to_hours: 168.0,
+        low: spread(38.516, 30),
+        higher: spread(15.377, 275),
+    },
+];
+
+/// How far off the times of an opportunity can be.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum TimingError {
+    /// 95% of the times measured were within this.
+    Measured {
+        spread: Spread,
+        sets_from_hours: f64,
+        /// Measured on satellites under 500 km.
+        low: bool,
+    },
+    /// The satellite is lower than any that was measured. The error is larger, by an unknown amount.
+    NotMeasured { lowest_tested: Sourced },
+}
+
+/// The timing error to expect from elements of this age, for a satellite at this height.
+///
+/// Between two measured ages it takes the older, which is the more careful one: 48 to 72 h gets
+/// the figure measured from 72 h on.
+pub fn timing_error(age_hours: f64, rough_height_km: f64) -> TimingError {
+    if rough_height_km < LOWEST_TESTED.value() {
+        return TimingError::NotMeasured {
+            lowest_tested: LOWEST_TESTED,
+        };
+    }
+    let row = TIMING
+        .iter()
+        .find(|r| age_hours <= r.used_to_hours)
+        .unwrap_or(&TIMING[2]);
+    let low = rough_height_km < LOW_ORBIT.value();
+    TimingError::Measured {
+        spread: if low { row.low } else { row.higher },
+        sets_from_hours: row.sets_from_hours,
+        low,
+    }
+}
 
 /// The constants the page needs before it has a result to read them from.
 #[derive(Clone, Copy, Debug, Serialize)]

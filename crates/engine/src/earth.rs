@@ -17,6 +17,13 @@ pub const EQUATORIAL_RADIUS: Sourced = Sourced::published(6_378.137, "km", WGS84
 /// How much shorter the way to the pole is, as a fraction: 1 part in 298.
 pub const FLATTENING: Sourced = Sourced::published(1.0 / 298.257_223_563, "", WGS84, WGS84_URL);
 
+/// Height above a round Earth of 6,371 km, its mean radius (IUGG). Rough on purpose: up to 15 km off
+/// the height above the ellipsoid. It only sorts satellites into low and less low, so that the
+/// engine and the check behind [`crate::limits::timing_error`] sort them the same way.
+pub fn rough_height_km(position: Vec3) -> f64 {
+    position.length() - 6_371.0
+}
+
 /// A place, as a person gives it.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct Target {
