@@ -447,6 +447,10 @@ separate yes from the owner (OQ-2).
 - **OQ-7** — Should low satellites have a shorter age limit than 7 days? *(answerable by
   R2's 168 h set, down to about 390 km; does not block)* 34 of the 344 images were taken from
   under 500 km (OQ-8). The satellites now near 300 km have no images in it.
+  **Evidence, 2026-12-30 (gate A2, sets 168 to 192 h old, all images with a set):** under 500 km, 30
+  images, median 10.1 s, 95% within 38.5 s, largest 50.5 s. Above it, 275 images, 1.8 s, 15.4 s and 44.0
+  s. By the owner's decision the limit does not change in Phase 1; it is the next change to this
+  spec.
 - **OQ-8** — ~~How does gate A2 treat satellites that manoeuvred, and low ones?~~ **RESOLVED
   2026-12-30, in review:** by a rule fixed in advance (§2.4). A2 counts the images with no
   manoeuvre between elements and image, leaves out at most a third, and prints the left out
@@ -612,3 +616,83 @@ and how those did.
 
 **A2 does not change.** Its 2 s belongs to sets 72 to 96 h old. 15 of its 333 images (4.5%) have
 none. They count towards the cap of one third, as §2.4 says.
+
+### 2026-12-30 — A2 failed; the phase may ship with it, on one condition
+
+**Decided by the owner, AFTER the result was known.** The entry above was decided before. This one was
+not, and is to be read that way.
+
+**The result.** With sets 72 to 96 h old, 88.4% of the images counted are under 2 s (275 of 311), and
+95% is needed. **A2 is failed, and stays failed.** 6.6% are left out, under the cap of one third.
+Timing in seconds, across the path in km:
+
+| Sets from | Images | n | Median | 95% | Largest | Across, 95% |
+|---|---|---|---|---|---|---|
+| 24 h | counted | 280 | 0.136 | 1.136 | 12.939 | 0.433 |
+| | left out by the rule | 3 | 2.028 | 2.042 | 2.042 | 0.402 |
+| | all with a set | 283 | 0.139 | 1.241 | 12.939 | 0.433 |
+| | of these, under 500 km | 25 | 0.514 | 4.253 | 5.053 | 0.883 |
+| **72 h** | **counted (the gate)** | 311 | 0.371 | **2.723** | 12.748 | 0.688 |
+| | left out by the rule | 7 | 4.130 | 5.922 | 5.922 | 0.734 |
+| | all with a set | 318 | 0.372 | 4.004 | 12.748 | 0.695 |
+| | of these, under 500 km | 31 | 1.938 | 7.901 | 8.348 | 1.004 |
+| 168 h | counted | 283 | 1.903 | 15.765 | 50.518 | 1.603 |
+| | left out by the rule | 22 | 9.359 | 41.470 | 43.976 | 7.548 |
+| | all with a set | 305 | 2.072 | 25.371 | 50.518 | 2.530 |
+| | of these, under 500 km | 30 | 10.099 | 38.516 | 50.518 | 5.639 |
+
+No set of the right age: 50, 15 and 28 of the 333 images.
+
+**It is not the engine.** Two calculations that share no code with it, one by the build with Skyfield
+and one by the owner with the official SGP4 and their own rotation and rule, give the same 311
+images, 88.4% and median 0.37 s.
+
+**The decision.** The 2 s, the 95%, the rule, its 20 m and the cap do not move. Phase 1 may ship with
+A2 failed, **on one condition: the page tells the visitor how good its times are, from what A2
+measured.** A page that shows seconds and hides this would claim more than is known.
+
+**What that adds to the design:**
+- A table of the 95% timing error over **all** images with a set, manoeuvred ones included, for sets
+  from 24, 72 and 168 h, above and under 500 km, with the number of images. Its origin is "measured".
+- Every opportunity shows its figure. The age of its set picks the next measured age that is not
+  younger: up to 48 h the 24 h figure, up to 96 h the 72 h one, then the 168 h one.
+- Under 390 km no image tests it (the lowest is at 392 km). There the page says "not measured, larger".
+- A5 checks the choice at each boundary, A6 that every listed opportunity shows it, and a test works
+  the table out again from the fixtures.
+
+**The 36 misses: our reading, not proven.**
+- 15 are from satellites under 500 km: X11, X25 and X35.
+- 12 are from 7 to 9 November 2025, above 500 km, all 2.0 to 3.1 s ahead of the prediction. Denser air
+  would do that. Kp, the index of magnetic storms (GFZ, CC BY 4.0), supports it in part: mean 3.9
+  between set and image, peak 6.7, against 2.9 in the ten days before.
+- 3 look like a lowering of 300 to 360 m: X61 twice, and X72. The rule cannot see one, as §2.4 warns.
+- 3 may be rises of X49 too small for the rule (13 m or less).
+- 3 are from 27 and 28 November 2025, 5.5 to 6.3 s behind the prediction. The cause is unknown. Kp had
+  risen there too, with the opposite error, so the storm explanation is not to be trusted far.
+
+### 2026-12-30 — Phase 1 as built: the predictions, and where the text was read closely
+
+| Prediction | Outcome |
+|---|---|
+| PR1, every window passes A1 | **Held.** 1,622 reference windows, no failure. Largest incidence difference: 0.0056 deg at the starts and ends, 0.0071 deg at the closest approach; the limit is 0.01 for each |
+| PR2, 95% under 0.5 s at 1 to 2 days, 2 s at 3 to 4 | **Missed at both ages:** 1.14 s and 2.72 s. Causes above |
+| PR3, 95% of images inside an opportunity | **Held:** 276 of 276, at both ages. There were no misses to explain |
+| PR4, a search under 1 s in the browser | **Held:** 130 to 536 ms over six runs at six places |
+| PR5, native and WebAssembly agree to 1 ms and 1e-6 deg | **Held:** 0 s, and at most 3.6e-12 in any number |
+
+A3's older sets: 49 of 49 images with a set over 48 h old were inside, and 11 of 11 with one over 96 h.
+
+Five points that the text left open, as built:
+- **Reason 1 has no numeric check.** The orbit model gives an error and no value. Every other reason
+  carries its failing check.
+- **A satellite placed below the ground counts as an orbit-model error.** The reference SGP4 program does
+  this, and the crate does not.
+- **An orbit-model error part way stops the search there**, as §2.7 says for sets that age out. What was
+  found before is kept, and the page says where and why it stopped. Reason 1 is only for an error at the
+  start.
+- **The horizon at 0 deg is marked "assumed"**: no terrain, and no bending of the ray by the air.
+- **The shared fixtures are in `fixtures/`**, with their sources beside them. The page's built-in
+  snapshot is a separate file.
+
+The reference of A1 had one flaw, found because it disagreed with the engine: its 1 s step missed dips
+under 5 deg shorter than that. It now looks every 0.01 s near a limit. No tolerance changed.
