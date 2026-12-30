@@ -2,14 +2,24 @@
 id: qhw-001
 title: fleet-opportunities
 note: >
-  The live ICEYE fleet on a globe in the browser; click a place and get each satellite's
-  next opportunity to image it, or the reason it has none, with the working shown.
+  The live ICEYE fleet on a map in the browser; pick a place and get the next chances to
+  image it, or the reason a satellite has none, with the working shown; then the public site.
 status: accepted
 last_updated: 2026-12-30
 
 phases:
   - name: "Phase 1 — the live fleet and its imaging opportunities"
     reviewed: 2026-12-30
+    shipped: null
+    cut: null
+    by: null
+  - name: "Phase 2 — the live map"
+    reviewed: null
+    shipped: null
+    cut: null
+    by: null
+  - name: "Phase 3 — the public site"
+    reviewed: null
     shipped: null
     cut: null
     by: null
@@ -27,6 +37,8 @@ reference: null
 
 **The observable: pick a place on the globe and see which real satellite can image it next,
 when, and why the others cannot.**
+
+*Note, 2026-12-30: from Phase 2, "on the map" (§2.11). The globe becomes a second view.*
 
 The end state, with invented values:
 
@@ -61,6 +73,9 @@ own learning of orbital mechanics. The second is why §2.6 writes some parts by 
 - Modes other than Spot (§2.2). Terrain. Satellites under other names (OQ-6).
 - A timeline to scrub, saved targets, accounts, a server, a desktop app.
 - Publishing the page (§2.10).
+
+*Note, 2026-12-30: Phase 2 changes one of these, the timeline to scrub (§2.11). Phase 3 changes
+another, publishing (§2.12). The rest stay non-goals.*
 
 ### 1.2 How facts are marked
 
@@ -119,7 +134,7 @@ Sources: [imaging modes](https://sar.iceye.com/6.0.7/productspecification/imagin
   side are those at that moment.
 - **The list has one row per satellite: its next opportunity**, the one that starts first, in
   order of start. The engine returns every opportunity in the period; the page does not list
-  the later ones.
+  the later ones. *(Note, 2026-12-30: from Phase 2 the page lists them all, §2.11.)*
 - **No minimum length.** The limits apply to the centre of an image, so a short window is
   still valid. Spot typically collects for 10 s (published); the length is shown so that a
   reader can judge.
@@ -257,7 +272,8 @@ R2 does the comparison it could not.
 ### 2.5 Orbit data
 
 **Decision: the browser asks CelesTrak directly, at most once every 6 hours, and keeps the
-answer.** No server, no key.
+answer.** No server, no key. *(Note, 2026-12-30: Phase 3 replaces this with a copy served by the site,
+§2.12. Phase 2 keeps it.)*
 
 - URL: `https://celestrak.org/NORAD/elements/gp.php?NAME=ICEYE&FORMAT=json`. 27 KB for 64
   satellites (checked). JSON rather than TLE, because new objects have six-digit catalogue
@@ -371,6 +387,8 @@ Model pages in Phase 1, each with its equation, limits and check: `orbit.md`,
 
 ### 2.9 The globe
 
+*Note, 2026-12-30: from Phase 2 this is the second view, and its base map changes (§2.11).*
+
 - **CesiumJS**, Apache-2.0, on WebGL. The `@cesium/engine` package alone: 28 MB unpacked
   against 81 MB for `cesium` (npm, checked).
 - **Base map: Natural Earth II**, the low-resolution set shipped inside CesiumJS. It needs
@@ -393,7 +411,209 @@ owner, 2026-12-30), from this repository: static files, no account for visitors,
 (1 GB a site, 100 GB a month,
 [checked](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits))
 far above this page's needs. Publishing is a separate step after the gate, and needs a
-separate yes from the owner (OQ-2).
+separate yes from the owner (OQ-2). *(Note, 2026-12-30: that step is Phase 3, §2.12.)*
+
+### 2.11 The live map (Phase 2)
+
+**The rule for everything here: calm.** Before a place is chosen the page asks a single question.
+Afterwards it gives a single answer, with three chances under it. All other content waits behind a
+click.
+
+**What the visitor gets**
+
+1. **The page opens on a flat map of the world.** It has every satellite at its present position,
+   each with a short trail, so that the direction shows even in real time, and shade where it is
+   night. Coastlines, lakes, borders and city names are drawn as lines and text; no picture of the
+   Earth is loaded.
+2. **A place is chosen by a click, by a city's name or by typed coordinates.** The answer opens
+   with the time of the next chance, in a sentence. Below it stand the number of chances and the
+   longest wait. Before a place is chosen, up to three example places stand under the question.
+3. **The period is 24 hours,** and can be set to 48 or 72. The first three chances are listed.
+   Each has its time, its quality (good or lower), and whether the place has day or night then.
+   "Show all" gives the rest, in groups by day and by night. The page searches again when the
+   first chance ends, and every 10 minutes, but only while time is live and no chance is chosen.
+4. **A time strip runs under the map** once a place is chosen, and not sooner (OQ-11). It carries
+   the place's day and night, a mark for each chance, and a handle at the moment on the map. The
+   handle can be dragged. The buttons are Live, 60x, 300x, Pause and Next chance.
+5. **A chosen chance is played.** The radar's area moves across the ground, and the place is lit
+   from the chance's start to its end. The play starts 2 minutes before and goes slower while the
+   chance is open.
+6. **A click on a satellite follows it.** The page then draws its path and its present area, and
+   gives its height.
+7. **Behind a click:** the reasons of the satellites that cannot; the working of each number, as
+   in Phase 1; how good the time of the chosen chance is; and the evidence, where 276 of 276
+   images inside and A2's failure (88.4%, where 95% was needed) stand side by side in the same
+   size.
+8. **Times are the visitor's own,** with the place's beside them when the two differ.
+9. **The globe is a second view.** It shows the same moment, place and chosen chance, and nothing
+   of it is loaded until it is opened.
+10. **It works on a phone,** from 390 px wide.
+
+On a trackpad two fingers move the map and a pinch zooms. A mouse wheel zooms, dragging moves, and
+there are buttons for zooming in, zooming out and the whole world.
+
+**What this changes in the sections above.** Phase 1's text stays as the record.
+
+| Section | It said | From Phase 2 |
+|---|---|---|
+| 1, observable | pick a place on the globe | pick a place **on the map** |
+| 1.1 | no timeline to scrub | the time strip |
+| 2.2 | one row per satellite, its next opportunity | every chance of every satellite, in order of start |
+| 2.5, 2.7 | 72 h | 24 h, or 48 or 72 h by choice. A reason holds for the period shown, and says which |
+| 2.8 | every value on screen links to its model page | every value in the working does |
+| 2.9 | the globe is the view, on Natural Earth II tiles | the map is; the globe is drawn from the map's data |
+| 2.9, A6 | the credit line is in sight | one click away (below) |
+| 5, the condition on A2 | every opportunity shows how good its time is | shown when a chance is chosen (below) |
+
+**Words.** "Chance" on screen is the "opportunity" of §2.2, no more and no less. "Good quality" is
+its quality range and "lower quality" the rest; both speak of the angle only, and the page says so
+one level down. "Image", never "photograph". The words that §2.3 rules out stay ruled out.
+
+#### All physics in the engine (decision, recorded)
+
+A drawing that works out its own Sun or its own reach can disagree with the list beside it. So the
+engine gives both, and the page only turns degrees into pixels and colours.
+
+- **The Sun**, by hand, in `sun.rs`: the low-precision formula of the [US Naval
+  Observatory](https://aa.usno.navy.mil/faq/sun_approx), published as good to about 1 arcminute
+  (0.017 deg) within two centuries of 2000. The sidereal angle and the vertical are those the
+  engine has. A trial against the IAU's own routines, at 200,000 random moments and places from
+  2026 to 2035, was never more than 0.0086 deg off (measured).
+- **Day at a place:** the Sun's centre is above -0.8333 deg, no bending added. Published: [US
+  Naval Observatory](https://aa.usno.navy.mil/faq/RST_defs), 16 arcminutes for the Sun's radius
+  and 34 for the air. It is a `Check`, so each chance carries the Sun's elevation and the limit.
+  It is taken at the moment shown (§2.2). The shade on the map begins at the same limit, so that
+  picture and word agree; how fast it darkens below that is a choice of drawing.
+- **The area a satellite can reach**, in `reach.rs`: on each side, the outline of 5 to 45 deg of
+  incidence and up to 45 deg of squint, and inside it that of 20 to 40 deg. A corner is found by
+  turning a line of sight away from straight down, at a fixed squint, until it meets the ellipsoid
+  at the wanted incidence. The angles are those of §2.2, from the same function. Corners are at
+  most 2.5 deg apart. Joined by straight lines on the map, the edge is then at most 0.02 deg of
+  incidence and 0.04 deg of squint off (measured, 120 random satellites and times). An area that
+  holds a pole cannot be drawn on this map. None did in the trial, the highest edge being at 86.9
+  deg; if one does, the engine says so and the page says that it is not drawn.
+- **The longest wait**, in `search.rs`: the longest stretch of the period with no chance open for
+  any satellite. **The stretches before the first chance and after the last count**, because a
+  visitor waits through them. One that is cut by the end of the period is marked, and reads "at
+  least". With no chance the wait is the whole period. If the search of any satellite stopped
+  early (§2.7), the page says so beside it. It is measured from the end of one chance to the start
+  of the next, not from start to start. For Helsinki it is 2 h 37 min in the first 24 h of A1's
+  period, with 72 chances (from A1's reference).
+- **Where a satellite is on the map:** latitude, longitude and height above the ellipsoid come
+  from the engine too.
+- **Search in a worker** (decision, recorded). A 72 h search takes up to 536 ms on the build
+  machine (PR4) and more on a phone. In the page's own thread it would freeze a moving map, so it
+  runs in a Web Worker with its own copy of the engine.
+
+Model pages: `sunlight.md` and `reach.md` are new; the longest wait is a section of
+`opportunity-search.md`.
+
+#### How good the times are (the condition on A2)
+
+The condition stays: a page must not show more precision than is known. Lists and the first
+sentence give times **to the minute**, such as "at 14:07". Seconds, and the length
+of a chance, appear only on the chosen one, and there the measured figure stands beside them. **A
+chance whose figure is over 30 s, or not measured, says "time less sure" in the list itself**,
+because there a minute is already too fine. In the 2026-12-30 list 3 of the 64 satellites are
+under 390 km, where nothing was measured.
+
+#### What stays in sight, and the credits
+
+- **The sentence of §2.3 stays in sight in every state** (OQ-9). It limits the claim. A visitor
+  who never opens a detail must still meet it. It is one quiet line under the answer, with the
+  orbits' source and age after it (§2.5).
+- **The credits and "not affiliated" go behind one control, "About and credits"**, which is itself
+  always in sight. Checked against what the sources ask:
+
+| Source | Asks for | Here |
+|---|---|---|
+| Orbits, Space-Track | to be cited (OQ-1); no place on the page is named | About |
+| Natural Earth | nothing: "Crediting the authors is unnecessary" ([terms](https://www.naturalearthdata.com/about/terms-of-use/)) | About, as a courtesy |
+| Open image metadata, CC BY 4.0 | credit, license and changes, in any reasonable manner | in "How do we know it is right", beside the figures from it |
+| Time zone borders, ODbL | a notice that the data is from it (OQ-12) | About |
+| B612, OFL 1.1 | its copyright and license go with the font files | a text file beside them, linked from About |
+| CesiumJS | its own credit | on the globe, as it comes |
+
+§2.9 gives the credit's wording and never said that it must always be in sight; only gate A6 did.
+
+#### Drawing and data
+
+- **A plain canvas and no map library** (decision, recorded). A throwaway sketch drew a whole
+  frame, 64 satellites and one area included, in 4 to 6 ms on the build machine. A library would
+  bring tiles, a style language and more weight, and this map needs none of them.
+- **Miller's projection.** It shows both poles, fills a wide window, and stretches the north less
+  than Mercator. Areas are not true: Greenland looks too large. The model page `reach.md` says
+  that an area looks larger near the poles than it is.
+- **Map data: Natural Earth**, in the public domain. Coastlines, lakes and borders are its 1:50m
+  set; the places are its 1:10m list, version 5.1.2, all 7,342 of them. Coordinates are rounded to
+  0.01 deg, about 1 km. As prepared for the sketch: land 568 KB, lakes 104, borders 179, places
+  302, in all 1.15 MB, or 379 KB compressed (measured). Of a place, its name, plain spelling,
+  country, position and rank are kept.
+- **The place's time: `@photostructure/tz-lookup` 11.8.0**, 73 KB, CC0. It trades accuracy for
+  size, and it matters. Compared with the exact borders of `geo-tz` 8.1.10, on two dates of 2027,
+  its clock is wrong for **97 of the 7,342 places (1.3%)**, Pago Pago, Dili and Jayapura among
+  them, for 2.8% of random points on land and 24% at sea (measured). So:
+  - the script that prepares the map stores the right zone for those places, found with `geo-tz`,
+    which is not shipped;
+  - for any other point the page writes "about" before the place's time, and About says that near
+    a border it can be an hour or more off.
+- **Typeface: B612**, regular and bold, Latin, from `@fontsource/b612` 6.0.0: 34 KB, served by the
+  page itself. It was drawn for aircraft screens: figures stay apart at small sizes.
+- **Globe:** CesiumJS as in §2.9, loaded when opened. Its Earth is the map's own land, lakes and
+  borders, painted once on a canvas, in place of the coarse tiles. That CesiumJS takes a canvas as
+  its picture is **assumed**. If it does not, the tiles stay.
+- **The build works from any sub-folder of a site.** Every address is relative.
+
+**Left out:** cloud cover, any radar image or its resolution, satellites under other names (OQ-6),
+and ordering an image. Publishing is Phase 3.
+
+### 2.12 The public site (Phase 3)
+
+**Two pages from one build.** A landing page at the site's root, and the app in `app/` beside it.
+The landing page has a short text on what qhawaq is, a picture of the map, and the way into the
+app. Below that it explains the method and the checks, with the failed gate as large as the passed
+one, and links to the code. It says "independent project, not affiliated with ICEYE" in plain
+sight. The map on it is a still picture of the real app, made by a script and dated, not a second
+running copy: the page stays light, and there is one app to test (OQ-14).
+
+**One workflow, `site.yml`, builds, tests and publishes** (decision, recorded). It is also this
+repository's first automatic test run.
+
+- On a pull request: build and test. Nothing is published.
+- On a push to `main`: build and test, then publish if both pass.
+- On a schedule: fetch the orbits, then the same.
+- **The step that publishes runs only if the repository variable `PUBLISH` is `yes`.** The owner
+  sets it, and turns Pages on, after CM1. Until then the workflow can be merged, publishes nothing,
+  and its schedule does nothing, so CelesTrak is not asked for a site that does not exist. Pages is off today (checked, 2026-12-30).
+
+**Orbits: the workflow fetches them, every 6 hours, and the site serves that copy** (decision,
+recorded). A visitor never calls CelesTrak.
+
+- **Why 6 h:** the reasons of §2.5. CelesTrak looks for new data every 2 h, and the source updates
+  2 to 3 times a day, so 4 fetches a day miss little and are far fewer than its checks. One request
+  serves every visitor.
+- At 23 minutes past the hour. GitHub warns that scheduled runs can be late or dropped, most of
+  all at the start of an hour
+  ([checked](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)).
+- **Only the schedule fetches**, and a run started by hand, if the live copy is over 6 h old or
+  there is none. A push, a pull request and a repeated run take the copy that the site serves now,
+  or the built-in snapshot if there is none. So many pushes in a day ask CelesTrak nothing.
+- **One request, never repeated.** Any answer but a 200 with a readable list ends the run as
+  failed. Nothing is published, so the site keeps the copy it had.
+- The copy is one file, `orbits.json`: the list as it came, its fetch time and its source, with
+  Space-Track and CelesTrak cited in it.
+- **The page's own request to CelesTrak (§2.5) is removed,** with its storage in the browser. The
+  page reads the copy beside it, else the snapshot. For a local run the same script fetches when
+  it is called by hand, and refuses within 6 h of its last attempt.
+
+**What the page says about age.** The fetch time and age are always in sight, beside the sentence
+of §2.3. Over **24 h**, four fetches missed, that line becomes a warning: "These orbits are 2 days
+old. The times are less sure." Each chance's own figure grows with the age of its elements in any
+case. Past 7 days the satellite has no chances, and when all are past it the page lists nothing
+and says why (§2.5).
+
+GitHub turns a schedule off after 60 days without activity in a public repository (checked, same
+page). The warning is what shows it; the owner turns it on again.
 
 ## 3. Open questions
 
@@ -434,6 +654,8 @@ separate yes from the owner (OQ-2).
   (§2.10). **Still open:** may the page be published, which needs a separate yes; and does a
   scheduled job refresh the built-in snapshot, so that a first visit works while CelesTrak
   is down? *(design calls: the owner; they block publishing, not Phase 1)*
+  **2026-12-30:** the owner wants a public demo. Phase 3 plans it: a scheduled job whose copy the site
+  serves (§2.12), and the separate yes as gate CM1. The yes itself is still open.
 - **OQ-3** — ICEYE's definition of squint. *(needs-input: a source; does not block)* The one
   used can be off by several degrees near the 45 deg limit, which moves a window's start or
   end by seconds. Marked "assumed" on screen.
@@ -451,6 +673,9 @@ separate yes from the owner (OQ-2).
   images, median 10.1 s, 95% within 38.5 s, largest 50.5 s. Above it, 275 images, 1.8 s, 15.4 s and 44.0
   s. By the owner's decision the limit does not change in Phase 1; it is the next change to this
   spec.
+  **2026-12-30:** Phase 2 leaves the limit alone, because its gate B4 needs the search unchanged; a low
+  satellite's chances say "time less sure" there. *Proposed: settle it after Phase 2 and before
+  anything is published.*
 - **OQ-8** — ~~How does gate A2 treat satellites that manoeuvred, and low ones?~~ **RESOLVED
   2026-12-30, in review:** by a rule fixed in advance (§2.4). A2 counts the images with no
   manoeuvre between elements and image, leaves out at most a third, and prints the left out
@@ -465,8 +690,37 @@ separate yes from the owner (OQ-2).
     A2 uses, it is 32.
   - ~~The choices: A2 counts these images as it does now; or reports them apart; or detects
     manoeuvres by a rule fixed in advance.~~
+- **OQ-9** — Does the sentence of §2.3 stay in sight in every state? *(design call: the owner; to
+  be settled before Phase 2's page is built, not before its engine)* The sketch that the owner saw
+  has it behind "About this page". *Proposed: in sight, one quiet line.* It is the limit of the
+  claim, and §2.3 is a recorded decision. If the owner prefers it behind About, §2.3 gets a dated
+  note, and B6 and B7 change.
+- **OQ-10** — How does Phase 1 ship? *(design call: the owner; blocks shipping, not building)* Its
+  manual gate failed on a page that Phase 2 replaces (§5). *Proposed: M1 to M3 are asked again on
+  Phase 2's page, as BM4, with "the first row" read as the first chance. When that passes, Phase 1
+  gets its `shipped` date with Phase 2.*
+- **OQ-11** — Two points where the sketch does more than §2.11 says. *(design calls: the owner; do
+  not block)* (a) The speed buttons were there from the start; here they come with the strip.
+  *Proposed: as §2.11 says; BM1 asks whether the first view looks alive.* (b) A box "only good
+  quality" in the full list. *Proposed: left out. It would also change the count and the longest
+  wait.*
+- **OQ-12** — What do the time zone borders ask for? *(needs-input; blocks publishing, not Phase
+  2)* The package says CC0. Its borders are made from
+  [timezone-boundary-builder](https://github.com/evansiroky/timezone-boundary-builder), whose data
+  is under the ODbL (checked, both READMEs), and which draws on OpenStreetMap. *Proposed: follow
+  the stricter one, and credit "Time zones: timezone-boundary-builder, © OpenStreetMap
+  contributors, ODbL" in About and the README.* Whether that is all it asks has not been checked
+  by a lawyer.
+- **OQ-13** — Does CelesTrak answer a GitHub runner? *(needs-input: the first fetch from one;
+  blocks publishing, not the build)* Runners share addresses with other people's jobs, and
+  CelesTrak refuses addresses that ask too often. *Proposed: one fetch run by hand after the merge
+  and before CM1. If it is refused, the build stops and asks the owner; nothing is tried again.*
+- **OQ-14** — A still picture of the map on the landing page, or the live one? *(design call: the
+  owner; does not block)* *Proposed: a still, for the reasons in §2.12.*
 
 ## 4. Implementation phases
+
+*Note, 2026-12-30: three are specified now. They are strictly sequential.*
 
 One phase is specified here. Work on image geometry and quality, a first simulated radar
 image, operations, and real scenes is expected later, and is not designed here.
@@ -593,6 +847,201 @@ record each prediction's outcome and A2's figures in a dated note at the end of 
 and on the model pages; state the commit plan in the phase's plan. Publishing is not part
 of it.
 
+### Phase 2 — the live map
+
+*Produces the observable: yes, the whole of it, in the form that a visitor can use.*
+
+**Scope.** §2.11. It depends on Phase 1's engine, binding and working, which stay.
+
+**One phase, built in order (decision, recorded).** It is large, for Phase 1's reason: the
+engine's part alone shows nobody anything. The order: `sun.rs`, `reach.rs`, the longest wait and
+their references, until B1 to B5 pass; then the binding and the worker; then the map, the answer
+and the strip; then the globe as a second view. No page work starts before B1 to B5 pass.
+
+- `crates/engine/src/`: `sun.rs` (the Sun's direction, its elevation at a place, the periods of
+  day and night); `reach.rs` (outlines, height, nearest and farthest reach to the side);
+  `earth.rs` (a point back to latitude, longitude and height); `limits.rs` (the daylight limit,
+  published; the periods of 24, 48 and 72 h and the 30 s of "time less sure", assumed);
+  `search.rs` (an `Opportunity` gains `daylight`, a `FleetResult` gains `longest_wait`; nothing
+  else in it changes).
+- `crates/wasm/src/lib.rs`: ground points of all satellites at a time; the Sun's elevation for
+  lists of latitudes and longitudes; day and night at a place for a period; the reach of one
+  satellite.
+- `web/src/`: the map and its projection, the strip, the clock (live, 60x, 300x, paused, playing),
+  the worker, the place finder, the answer, the satellite card, "how do we know", About.
+  `Working.tsx` stays. `globe.ts` is loaded on demand. `orbits.ts` stays as it is.
+- `web/map-data/`: the script that prepares the map, with the version and SHA-256 of each Natural
+  Earth file, and its result, about 1.2 MB.
+- `checks/sun.py`: writes B1's reference with Skyfield and JPL's DE421, a 17 MB file that the
+  script fetches and the repository does not hold.
+- New dependencies: `@photostructure/tz-lookup` and `@fontsource/b612`, argued for in §2.11. No
+  other.
+
+**Predictions**, written before any build.
+
+- **PR6** — The Sun's elevation is within 0.01 deg of the reference everywhere B1 looks.
+- **PR7** — The area and the search disagree at no moment that B2 judges.
+- **PR8** — The longest wait is within 1 s of the second calculation in all 18 cases, and none
+  needs the tightened or loosened windows.
+- **PR9** — A frame takes under 8 ms for 95% of frames on the build machine, and under 30 ms on
+  the slowed phone size. *This one can miss:* the sketch's 4 to 6 ms was an average, and did not
+  take its area from the engine.
+- **PR10** — The page loads 550 to 750 KB, compressed, before the globe is opened. Phase 1 loads
+  1,231 KB of script and engine alone (measured).
+- **PR11** — A 72 h search takes under 2.5 s at the slowed phone size, and the map does not stop.
+- **PR12** — If a gate fails at the first try, it is BM1's third part: why another satellite
+  cannot is one level down, and calm hides it.
+
+**Exit gate.** All of B and BM pass. These numbers were fixed on 2026-12-30, before any code. No
+automated test uses the network. A failed gate stops the build and goes to the owner; no number
+moves.
+
+*B — automated:*
+
+- **B1 the Sun.** Against Skyfield with DE421, apparent position, no bending: 2,000 random moments
+  from 2026 to 2035, each at a random place, **elevation within 0.02 deg**. And for A1's six
+  targets, 72 h from each equinox and solstice of 2027: every reference day with the limit raised
+  by 0.02 deg lies inside an engine day, and every engine day inside one with it lowered by as
+  much. *A failure means* that the Sun's place, the sidereal angle or the vertical is wrong, and
+  no "by day" can be trusted.
+- **B2 the area agrees with the search.** For each of A1's windows, 20 moments from 60 s before
+  its start to 60 s after its end; and 20,000 random cases of a satellite, a time in A1's period
+  and a place within 10 deg of the point below it. **The place is inside the outline exactly when
+  the search has a chance open.** The outline is joined by straight lines on Miller's map, as the
+  page draws it. A case is not judged when incidence is within 0.05 deg of a limit or squint
+  within 0.1 deg of its own, about 1 km on the ground. **At most 2% of cases may go unjudged**,
+  and the number is printed. The same for the inner outline and 20 to 40 deg. *A failure means*
+  that the picture and the list tell a visitor different things.
+- **B3 the longest wait.** For A1's six targets and 24, 48 and 72 h, against a count of every
+  second made from A1's reference windows, which are Skyfield's: **not longer than with the
+  tightened windows, not shorter than with the loosened ones, within 1 s**. Both cuts are compared
+  too. The South Pole must give the whole period. *A failure means* that chances are joined or cut
+  wrongly, and the sentence on screen is false.
+- **B4 the same chances as Phase 1.** Before any change, the engine of `ebdb1f6` writes, for A1's
+  inputs, each chance (start, end, moment shown, incidence, squint, side) and each reason. The new
+  engine gives the same number, order and reasons, **within 1 ms and 1e-6 deg**. A1 to A5 and A8
+  are run again, and end as they did: A2 failed, the others passed. *A failure means* that this
+  phase changed the search, which it must not.
+- **B5 the checks can fail.** B1 must fail with the Sun 0.1 deg too far along its path; B2 with
+  left and right swapped, and with the outer limit at 44 deg; B3 with the chance at the end of the
+  longest wait left out.
+- **B6 the page, point by point.** Playwright on the built page, with the frozen list, a fixed
+  clock and a stub, at **1440 x 900 and 390 x 844**. One test or more for each numbered point of
+  §2.11:
+  1. a click where the native engine puts a satellite selects that satellite, for five of them;
+     the map is dark at the point opposite the Sun and light below it; no image file is asked for;
+  2. a click, a city's name and typed coordinates each give the sentence, the count and the wait
+     that the native engine gives;
+  3. 24, 48 and 72 h each give the engine's chances; three are listed, "show all" gives all, and
+     each has the right quality and the right day or night;
+  4. there is no strip before a place and one after; dragging sets the time to within 2 pixels;
+     each button does what it says, and "next chance" goes to the first that has not ended;
+  5. a chosen chance plays, and the place is lit at 1 s after the start and 1 s before the end,
+     and not at 1 s outside either;
+  6. following a satellite shows the engine's height and reach;
+  7. every satellite with no chance has its reason, and M2's numbers, within two clicks; a chosen
+     chance shows its timing figure; "time less sure" is on exactly the rows that §2.11 names; the
+     276 and the 88.4% are in sight together;
+  8. with the browser set to another time zone, its time comes first and the place's second; Pago
+     Pago has its own clock;
+  9. nothing of CesiumJS is asked for before the globe is opened; after, it shows the same moment
+     and place;
+  10. at 390 px nothing scrolls sideways.
+
+  In every state the sentence of §2.3, the orbits' age and "About and credits" are in sight, and
+  no request goes to another host. These tests take the place of A6's; A7 stays, with its words
+  changed.
+- **B7 calm.** Words in sight outside the map: **at most 80 before a place is chosen, and 120
+  after**, with all details closed. Before: one question, one field, at most three examples.
+  After: one sentence in large type and at most three chances. *A failure means* that something
+  belongs one level down.
+- **B8 for everyone.** By keyboard alone: find a city, choose a chance, move time, follow a
+  satellite, open every detail, open the globe and come back. Focus is always visible. With
+  reduced motion nothing plays or flies: a chosen chance shows its moment, held still. Text has a
+  contrast of at least 4.5 to 1, marks 3 to 1. At phone size every control is at least 44 px high.
+  Quality, and day or night, are never told by colour alone.
+- **B9 speed**, on the build machine, with a satellite followed, a place chosen and time at 300x,
+  600 frames. Drawing with all engine calls: **95% of frames under 10 ms** at 1440 x 900 with 2
+  pixels to the point; **under 33 ms** at 390 x 844 with 3, and the processor slowed 4 times. No
+  task over 100 ms while a 72 h search runs, not slowed. *A failure means* that motion is not
+  smooth, and something must be drawn less often.
+- **B10 weight.** Everything asked for before the globe is opened: **at most 800 KB compressed
+  (gzip), 2.5 MB not**. A9 holds: tracked files under 10 MB in all.
+- **B11 sub-folder.** B6 and A7 run with the built page served from a folder two levels deep, not
+  from the root.
+
+*BM — by the owner, about 10 minutes, with live data and no notes:*
+
+- **BM1** — Open the page. Choose a place you know. Name the next satellite that can image it and
+  the time, and give the reason for one that cannot. Fails if you had to ask, guess, or read a
+  manual, or if the first view looked dead.
+- **BM2** — Play one chance. Say when the satellite could see the place and when not. Fails if the
+  picture does not tell you.
+- **BM3** — The first two questions of BM1, on your own phone. Fails as BM1 does.
+- **BM4** — M1 to M3 of Phase 1 (OQ-10).
+
+**Close-out.** `rules/`: `page.md` is written anew, `physics.md`, `search.md` and `binding.md`
+corrected, and a rule for the map and its data added. The three model pages of §2.11. In the
+README: what it does, "on the map" for "on the globe", how it is built, and the new credits. **In
+`CLAUDE.md`, in the first paragraph and the observable, "on the globe" becomes "on the map"**, not
+before: until this phase is built the page is a globe. The predictions' outcome goes into a dated
+note in §5.
+
+### Phase 3 — the public site
+
+*Produces the observable: yes, for people other than the owner.*
+
+**Scope.** §2.12. It starts when Phases 1 and 2 are merged: GitHub runs a schedule only from the
+default branch.
+
+- `.github/workflows/site.yml`: build, test, fetch, publish, as in §2.12. Actions are pinned to a
+  commit. Only the publishing job may write to Pages.
+- `web/orbits.mjs`: the one script that asks CelesTrak. `web/src/orbits.ts`: reads the copy, else
+  the snapshot.
+- `web/landing/`: the landing page, its picture and the script that makes the picture.
+- `web/playwright.config.ts`: runs without a graphics card, as GitHub's machines need. B9 measures
+  time, so it stays on the build machine.
+
+**Predictions.**
+
+- **PR13** — The first test run on GitHub fails, for a reason that is not the engine: the
+  browser's graphics or a missing tool. A1 to A5 and B1 to B4 pass there unchanged.
+- **PR14** — CelesTrak answers the runner's first request with a 200. *This one can miss* (OQ-13).
+
+**Exit gate.** C1 to C7 pass, then the owner says yes at CM1, then C8 passes on the live site.
+Numbers fixed on 2026-12-30. No test asks CelesTrak.
+
+- **C1 automatic run.** On the pull request, every automated gate of Phases 1 and 2 but B9 ends on
+  GitHub as it does on the build machine. The publishing step is skipped without `PUBLISH`, shown
+  by that run. *A failure means* that the result depends on one computer.
+- **C2 links.** Served from `/qhawaq/`, every link inside the site leads to a page and a section
+  that exist. Links to other sites are listed, and opened once by hand.
+- **C3 weight.** The landing page: **at most 300 KB compressed**, picture and typeface included.
+  The app: B10's limits, with `orbits.json` counted.
+- **C4 phone.** At 390 x 844 the landing page does not scroll sideways, and what this is, the
+  picture and the way into the app are in the first screen.
+- **C5 no other site.** From the landing page through the app, a place, a chance and the globe,
+  **no request goes to another host**, CelesTrak included.
+- **C6 age on screen.** With a copy 1 h, 25 h and 8 days old, and with none: the age is in sight
+  in all four; the warning is there from 25 h on and not at 1 h; at 8 days no chance is listed and
+  the page says why; with none the snapshot is used and named.
+- **C7 the fetch.** Against a stub: a 200 writes the file; a 403, a dropped connection, a text
+  that is no list, and an empty list each make exactly one request, write nothing and end as
+  failed. A push, a pull request and a repeated run make none. A second call by hand within 6 h
+  makes none.
+- **CM1 the owner's yes.** **Nothing is published before it.** The owner opens the built site
+  locally, with a phone too, reads the landing page to its end, and says yes or no. A no is an
+  answer: the phase waits, and nothing is public. It fails if any sentence claims more than §2.3
+  allows, if the failed gate is harder to find than the passed one, or if the site could be taken
+  for ICEYE's.
+- **C8 after the yes.** The public address opens on a computer and a phone, C5 holds there, and
+  **one day later the copy is at most 12 h old**. If not, the schedule does not work, and the
+  phase has not shipped.
+
+**Close-out.** `rules/orbit-data.md` is written anew and a rule for the site and its workflow
+added. The README gets the address, and its paragraph on CelesTrak changes. §2.5 and §2.10 get a
+dated note. OQ-2, OQ-12 and OQ-13 are closed.
+
 ## 5. Notes after acceptance
 
 ### 2026-12-30 — A3 takes the newest set up to the page's age limit
@@ -696,3 +1145,28 @@ Five points that the text left open, as built:
 
 The reference of A1 had one flaw, found because it disagreed with the engine: its 1 s step missed dips
 under 5 deg shorter than that. It now looks every 0.01 s near a limit. No tolerance changed.
+
+### 2026-12-30 — How Phase 1's page was received: the manual gate did not pass
+
+**The owner did gate M on 2026-12-30. It did not pass:**
+
+- **Motion was too slow to see.** The page has real time only. The globe was also hard to move
+  with a trackpad.
+- **The marks on the globe did not explain themselves.** To the owner, the page was one that needs
+  a manual.
+- **The picture of the Earth was coarse.**
+
+**What this means.** Phase 1 keeps `shipped: null`. Its engine, its checks and their results
+stand, and so does A2's failure with its condition. What failed is the page: it gave right answers
+in a form that could not be read. None of the automated gates could see that; A6 checked that the
+right things were there, not that they said anything.
+
+**What follows.** Phase 2 (§2.11, §4) replaces the page and keeps the engine. The owner wants it
+before anything is merged, so both phases merge together. How Phase 1 then ships is OQ-10.
+
+### 2026-12-30 — Phases 2 and 3 added
+
+Both were added after acceptance and neither has been reviewed. The text of Phase 1 is unchanged,
+except for dated notes beside sentences that the new phases change. The measurements marked as
+such in §2.11 used throwaway scripts that are not in the repository; the gates repeat those that
+matter.
