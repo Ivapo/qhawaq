@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = ["crates/engine"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# Line numbers in a backtrace, and nothing else: full debug info would multiply the size of
+# target/. The physics runs millions of times in the tests, so it is optimised a little.
+[profile.dev]
+debug = "line-tables-only"
+opt-level = 1
+
+[profile.release]
+lto = true
+codegen-units = 1
