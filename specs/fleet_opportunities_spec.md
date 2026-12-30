@@ -588,3 +588,27 @@ that together cover `crates/` and `web/src/`; update the README, which says no c
 record each prediction's outcome and A2's figures in a dated note at the end of this spec
 and on the model pages; state the commit plan in the phase's plan. Publishing is not part
 of it.
+
+## 5. Notes after acceptance
+
+### 2026-12-30 — A3 takes the newest set up to the page's age limit
+
+**Decided by the owner, before any prediction was run.** The past elements of OQ-1 had arrived.
+Only their epochs had been read, to count which images have a set of which age. No prediction, error
+or manoeuvre had been computed.
+
+**What was found.** The archive has a hole: no set for any satellite from 2025-11-08 20:42 to
+2025-11-10 10:13 UTC, and gaps of up to about 50 h for single satellites. One satellite, 64581, has no
+set after 2025-11-20 in the first period. A3 as written takes a set less than 24 h older than the age
+asked for, and counts an image without one as a miss. That is 49 of the 276 images at 24 h (17.8%) and
+11 at 72 h (4.0%), where 5% may miss. A perfect engine would fail it.
+
+**The new rule, for A3 only.** The set used is the newest that is at least 24 h, and in the second run
+at least 72 h, older than the image, **whatever its age up to the page's limit of 168 h**. An image
+with no set within 168 h is still a miss. All 276 have one: the oldest used are 85.4 h and 118.0 h. So
+no image is left out, and those affected are tested with older elements, as a visitor would have
+had. The 95% stays. A3 also prints how many images used a set more than 24 h older than asked for,
+and how those did.
+
+**A2 does not change.** Its 2 s belongs to sets 72 to 96 h old. 15 of its 333 images (4.5%) have
+none. They count towards the cap of one third, as §2.4 says.

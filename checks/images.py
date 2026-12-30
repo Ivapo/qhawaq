@@ -5,13 +5,14 @@
 """Writes the fixtures of gates A2 and A3 (R2 and R3 in the spec).
 
     uv run checks/images.py            the images, from data/meta/*.json
-    uv run checks/images.py elements   the past elements, from the .json files in data/
+    uv run checks/images.py elements   the past elements, from data/celestrak-*/*.json
 
 data/meta/ holds the metadata file of each open image: the `.json` beside the image under `data/` in
 ICEYE's open bucket, https://iceye-open-data-catalog.s3.us-west-2.amazonaws.com/. No pixels.
 
-The past elements come from CelesTrak's request form, by email, as JSON. Put the files in data/ or
-data/past-elements/. This script only copies what the gates need. It judges nothing: which set is
+The past elements come from CelesTrak's request form, by email, as JSON. Each request has a folder
+of its own, data/celestrak-2025-11/ and data/celestrak-2026-08/, because the files in both have the
+same names. This script only copies what the gates need. It judges nothing: which set is
 used, and what counts as a manoeuvre, is decided in crates/engine/tests/common/.
 """
 
@@ -87,7 +88,7 @@ def elements():
         taken.setdefault(image["norad_id"], []).append(when(image["time"]))
     before, after = dt.timedelta(days=10), dt.timedelta(days=3)
     rows = []
-    for path in sorted([*DATA.glob("*.json"), *(DATA / "past-elements").glob("*.json")]):
+    for path in sorted(DATA.glob("celestrak-*/*.json")):
         records = json.loads(path.read_text())
         kept = [
             [r[c] for c in COLUMNS]
@@ -97,10 +98,10 @@ def elements():
                 for t in taken.get(int(r["NORAD_CAT_ID"]), [])
             )
         ]
-        print(f"{path.name}: {len(records)} sets, {len(kept)} kept")
+        print(f"{path.parent.name}/{path.name}: {len(records)} sets, {len(kept)} kept")
         rows += kept
     if not rows:
-        sys.exit("No past elements in data/. They come from CelesTrak by email (OQ-1).")
+        sys.exit("No past elements in data/celestrak-*/. They come from CelesTrak by email (OQ-1).")
     head = {
         "about": "Past orbit elements of the satellites in images.json, from 10 days before each "
         "image to 3 days after it, in the order of the files.",

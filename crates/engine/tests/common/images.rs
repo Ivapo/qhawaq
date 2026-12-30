@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use qhawaq_engine::earth::Target;
 use qhawaq_engine::frames::FixedState;
 use qhawaq_engine::geometry::{view, Side};
+use qhawaq_engine::limits::ELEMENTS_AGE_MAX;
 use qhawaq_engine::orbit::Satellite;
 use qhawaq_engine::search::search_satellite;
 use qhawaq_engine::time::{parse_utc, sidereal_rate, Utc};
@@ -93,11 +94,25 @@ impl Series {
         Satellite::new(e).identity.epoch
     }
 
-    /// The newest set at least `hours` older than the image, and less than 24 h older than that.
+    /// For A2: the newest set at least `hours` older than the image, and less than 24 h older
+    /// than that.
     pub fn chosen(&self, image_time: Utc, hours: f64) -> Option<usize> {
         let age = |e| (image_time - Self::epoch(e)) / HOUR;
         let i = self.0.iter().rposition(|e| age(e) >= hours)?;
         (age(&self.0[i]) < hours + 24.0).then_some(i)
+    }
+
+    /// For A3: the newest set at least `hours` older than the image, whatever its age up to the
+    /// page's own limit. It is what a visitor would have had. Changed on 2026-12-30, before any
+    /// prediction was run, because the archive has a hole (the note at the end of the spec).
+    pub fn newest(&self, image_time: Utc, hours: f64) -> Option<usize> {
+        let age = |e| (image_time - Self::epoch(e)) / HOUR;
+        let i = self.0.iter().rposition(|e| age(e) >= hours)?;
+        (age(&self.0[i]) <= ELEMENTS_AGE_MAX.value() * 24.0).then_some(i)
+    }
+
+    pub fn age_hours(&self, i: usize, image_time: Utc) -> f64 {
+        (image_time - Self::epoch(&self.0[i])) / HOUR
     }
 
     pub fn rise_m(&self, used: usize, image_time: Utc) -> Option<f64> {
@@ -180,9 +195,29 @@ pub fn predict(
     (found, without)
 }
 
-/// R3 for one image: is its centre time inside a predicted opportunity, on the right side?
-/// `Err` says what was found instead.
-pub fn inside_an_opportunity(
+/// R3 for one image: how old its elements were, and what was found if its centre time is not inside
+/// a predicted opportunity on the right side.
+pub struct Placed {
+    pub age_hours: Option<f64>,
+    pub miss: Option<String>,
+}
+
+pub fn place_in_opportunity(
+    image: &Image,
+    past: &HashMap<u64, Series>,
+    hours: f64,
+    move_time_s: f64,
+) -> Placed {
+    let age_hours = past
+        .get(&image.norad_id)
+        .and_then(|s| Some(s.age_hours(s.newest(image.time, hours)?, image.time)));
+    Placed {
+        age_hours,
+        miss: inside_an_opportunity(image, past, hours, move_time_s).err(),
+    }
+}
+
+fn inside_an_opportunity(
     image: &Image,
     past: &HashMap<u64, Series>,
     hours: f64,
@@ -190,8 +225,8 @@ pub fn inside_an_opportunity(
 ) -> Result<(), String> {
     let series = past.get(&image.norad_id).ok_or("no elements")?;
     let used = series
-        .chosen(image.time, hours)
-        .ok_or("no element set of the right age")?;
+        .newest(image.time, hours)
+        .ok_or("no element set within 168 h")?;
     let satellite = series.satellite(used);
     let time = image.time + move_time_s;
     let result = search_satellite(&satellite, &image.place, time - HOUR, time + HOUR);

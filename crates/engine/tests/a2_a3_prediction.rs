@@ -1,21 +1,17 @@
 //! Gates A2 and A3: is the prediction right, and does a real image fall inside an opportunity?
 //!
 //! They need elements published before the images. Until `fixtures/past-elements.json` exists they
-//! are marked `ignore`, so a test run says "ignored" and never "ok". To run them:
+//! are marked `ignore`, so a test run says "ignored" and never "ok".
 //!
-//! ```text
-//! cargo test --test a2_a3_prediction -- --ignored --nocapture
-//! ```
-//!
-//! The code was written before any past elements were opened. What it does is tried here on
-//! made-up images.
+//! The code was written before any prediction was run on past elements. What it does is tried here
+//! on made-up images.
 
 mod common;
 
 use std::collections::HashMap;
 
 use common::images::{
-    images, inside_an_opportunity, past_elements, predict, timing_and_across, Image, Miss, Series,
+    images, past_elements, place_in_opportunity, predict, timing_and_across, Image, Miss, Series,
 };
 use common::manoeuvre::manoeuvred;
 use common::{fixture, frozen_fleet, satellite, start};
@@ -105,21 +101,36 @@ fn a2_prediction_against_precise_orbits() {
     assert!(left_out <= 1.0 / 3.0, "left out: {left_out}");
 }
 
-/// The share of Spot and Dwell images inside a predicted opportunity, with every miss printed.
+/// The share of Spot and Dwell images inside a predicted opportunity, with every miss printed, and
+/// apart how the images did whose elements were over 24 h older than asked for.
 fn share_inside(images: &[Image], past: &HashMap<u64, Series>, hours: f64, moved: f64) -> f64 {
-    let mut inside = 0;
+    println!("\nElements at least {hours} h old, image times moved by {moved} s");
+    let (mut inside, mut old, mut old_inside, mut oldest) = (0, 0, 0, 0.0_f64);
     for image in images {
-        match inside_an_opportunity(image, past, hours, moved) {
-            Ok(()) => inside += 1,
-            Err(why) if moved == 0.0 => println!("  miss {}: {why}", image.name),
-            Err(_) => {}
+        let placed = place_in_opportunity(image, past, hours, moved);
+        let age = placed.age_hours;
+        let is_old = age.is_some_and(|a| a >= hours + 24.0);
+        oldest = oldest.max(age.unwrap_or(0.0));
+        old += i32::from(is_old);
+        match placed.miss {
+            None => {
+                inside += 1;
+                old_inside += i32::from(is_old);
+            }
+            Some(why) if moved == 0.0 => {
+                let age = age.map_or("none".to_owned(), |a| format!("{a:.1} h"));
+                println!("  miss {}: elements {age}; {why}", image.name);
+            }
+            Some(_) => {}
         }
     }
     let share = f64::from(inside) / images.len() as f64;
     println!(
-        "Elements {hours} h old, times moved by {moved} s: {inside} of {} inside, {:.1}%",
+        "  {inside} of {} inside, {:.1}%\n  of these, elements over {} h old: {old_inside} of {old} \
+         inside; the oldest {oldest:.1} h",
         images.len(),
-        share * 100.0
+        share * 100.0,
+        hours + 24.0,
     );
     share
 }
