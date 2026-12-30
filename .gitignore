@@ -1,0 +1,21 @@
+# Rust
+/target
+**/*.rs.bk
+
+# Web
+node_modules/
+dist/
+
+# WASM output (wasm-pack)
+pkg/
+*.wasm
+
+# Downloaded data. Small frozen fixtures live next to the tests that read them.
+/data/
+
+# Python checks
+__pycache__/
+.venv/
+
+.DS_Store
+.claude/
