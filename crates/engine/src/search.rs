@@ -235,8 +235,72 @@ pub struct FleetResult {
     pub to: Utc,
     /// Every satellite's elements are past the age limit, so nothing can be said.
     pub all_too_old: bool,
+    /// The longest time with no opportunity open. `None` when `all_too_old`, since nothing is known.
+    pub longest_wait: Option<Wait>,
     pub satellites: Vec<SatelliteResult>,
     pub unreadable: Vec<Unreadable>,
+}
+
+/// A stretch in which no satellite has an opportunity open.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Wait {
+    pub start: Edge,
+    pub end: Edge,
+}
+
+impl Wait {
+    pub fn length_s(&self) -> f64 {
+        self.end.time - self.start.time
+    }
+}
+
+/// The length is worked out here, while writing. It is not a field.
+impl Serialize for Wait {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut s = serializer.serialize_struct("Wait", 3)?;
+        s.serialize_field("start", &self.start)?;
+        s.serialize_field("end", &self.end)?;
+        s.serialize_field("length_s", &self.length_s())?;
+        s.end()
+    }
+}
+
+/// The longest stretch of the period in which none of the windows is open. Of two equally long ones,
+/// the earlier.
+///
+/// **Put the windows in order of start, and walk along them.** Remember how far the time so far is
+/// covered, `open_to`. If the next window starts later than that, there was a gap. If not, the two
+/// overlap, and only the later end counts: a short window can lie inside a long one, so `open_to` may
+/// not simply become the end of the last window seen.
+///
+/// **The two ends of the period count,** because whoever waits, waits through them too: from the start to
+/// the first window, and from the last window to the end. Such a stretch is cut there. One cut at its
+/// end may go on after it, so it is "at least" that long. With no window at all, the whole period is
+/// one wait, cut at both ends.
+pub fn longest_wait(windows: impl IntoIterator<Item = (Utc, Utc)>, from: Utc, to: Utc) -> Wait {
+    let mut windows: Vec<_> = windows.into_iter().collect();
+    windows.sort_by(|a, b| a.0.total_cmp(&b.0));
+
+    let edge = |time, cut| Edge { time, cut };
+    let mut open_to = edge(from, true);
+    let mut longest: Option<Wait> = None;
+    let mut gap = |start: Edge, end: Edge| {
+        let wait = Wait { start, end };
+        if longest.is_none_or(|l| wait.length_s() > l.length_s()) {
+            longest = Some(wait);
+        }
+    };
+    for (start, end) in windows {
+        if start > open_to.time {
+            gap(open_to, edge(start, false));
+        }
+        if end > open_to.time {
+            open_to = edge(end, false);
+        }
+    }
+    // Also when a window is open to the very end: then this last stretch has no length.
+    gap(open_to, edge(to, true));
+    longest.expect("the last stretch is always looked at")
 }
 
 /// Searches the whole fleet for one place, from `from` for `hours`.
@@ -255,11 +319,17 @@ pub fn search_fleet(fleet: &Fleet, target: &Target, from: Utc, hours: f64) -> Fl
             }
         )
     };
+    let all_too_old = !satellites.is_empty() && satellites.iter().all(too_old);
+    let windows = satellites
+        .iter()
+        .flat_map(SatelliteResult::opportunities)
+        .map(|o| (o.start.time, o.end.time));
     FleetResult {
         target: *target,
         from,
         to,
-        all_too_old: !satellites.is_empty() && satellites.iter().all(too_old),
+        all_too_old,
+        longest_wait: (!all_too_old).then(|| longest_wait(windows, from, to)),
         satellites,
         unreadable: fleet.unreadable.clone(),
     }
@@ -795,4 +865,44 @@ const LIMITS: [Limit; 5] = [
 
 fn incidence_max(incidence_deg: f64) -> Check {
     Check::at_most("incidence", incidence_deg, INCIDENCE_MAX)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn wait(windows: &[(Utc, Utc)]) -> (Utc, bool, Utc, bool) {
+        let w = longest_wait(windows.iter().copied(), 0.0, 100.0);
+        (w.start.time, w.start.cut, w.end.time, w.end.cut)
+    }
+
+    #[test]
+    fn the_longest_wait_counts_both_ends_of_the_period() {
+        assert_eq!(wait(&[]), (0.0, true, 100.0, true));
+        assert_eq!(wait(&[(60.0, 70.0)]), (0.0, true, 60.0, false));
+        assert_eq!(wait(&[(20.0, 30.0)]), (30.0, false, 100.0, true));
+        assert_eq!(
+            wait(&[(20.0, 30.0), (75.0, 80.0)]),
+            (30.0, false, 75.0, false)
+        );
+        // Open all the time: there is nothing to wait for.
+        assert_eq!(wait(&[(0.0, 100.0)]), (100.0, false, 100.0, true));
+    }
+
+    #[test]
+    fn a_short_window_inside_a_long_one_ends_no_wait() {
+        let windows = [(10.0, 60.0), (20.0, 25.0), (70.0, 72.0), (71.0, 80.0)];
+        assert_eq!(wait(&windows), (80.0, false, 100.0, true));
+        // The order in which they come does not matter.
+        let turned: Vec<_> = windows.iter().rev().copied().collect();
+        assert_eq!(wait(&turned), wait(&windows));
+    }
+
+    #[test]
+    fn of_two_equal_waits_the_earlier_is_given() {
+        assert_eq!(
+            wait(&[(30.0, 40.0), (70.0, 100.0)]),
+            (0.0, true, 30.0, false)
+        );
+    }
 }

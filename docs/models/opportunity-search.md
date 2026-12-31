@@ -54,6 +54,22 @@ specifications".
 when its elements reach [7 days](orbit.md#age-of-the-elements), or when its
 [orbit model fails](orbit.md#when-the-model-fails). The result says how far it went and why.
 
+## The longest wait
+
+The longest stretch of the period in which no satellite has an opportunity open. Put every
+opportunity in order of start and walk along them. Remember up to when the time so far is covered. If the
+next one starts later than that, there was a gap.
+
+- It runs from the **end** of one opportunity to the **start** of the next. It is not the time between two
+  starts.
+- **Both ends of the period count:** from its start to the first opportunity, and from the last one to its
+  end. Whoever waits, waits through those too. A wait that is cut by the end of the period is "at least"
+  that long, since what comes after was not searched.
+- With no opportunity at all, it is the whole period.
+
+If the search of a satellite stopped early, an opportunity of it may be missing, and the true wait may be
+shorter.
+
 ## Reasons for no opportunity
 
 Exactly one for each satellite, the first that applies:
@@ -91,6 +107,10 @@ loosened one.
 difference is 0.006 deg of incidence and 0.051 deg of squint. At the closest approaches it is 0.005 s
 and 0.007 deg. The same comparison fails, as it should, when the Earth is made to turn 0.1% too fast or
 left and right are swapped.
+
+**The longest wait** is held against a count of every second, made from Skyfield's windows, for six places and
+24, 48 and 72 h (gate B3). All 18 are within 1 s, and all are cut at the same ends. Leaving out the
+opportunity that ends the wait makes the gate fail.
 
 Gate A3 asks the same question of real images: all 276 fall inside an opportunity. See
 [how good the times are](orbit.md#how-good-the-times-are).
