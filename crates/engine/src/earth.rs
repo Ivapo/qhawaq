@@ -6,7 +6,7 @@
 use serde::Serialize;
 
 use crate::sourced::Sourced;
-use crate::vector::Vec3;
+use crate::vector::{angle_between, Vec3};
 
 const WGS84: &str = "NGA.STND.0036, World Geodetic System 1984";
 const WGS84_URL: &str = "https://earth-info.nga.mil/index.php?dir=wgs84&action=wgs84";
@@ -17,11 +17,19 @@ pub const EQUATORIAL_RADIUS: Sourced = Sourced::published(6_378.137, "km", WGS84
 /// How much shorter the way to the pole is, as a fraction: 1 part in 298.
 pub const FLATTENING: Sourced = Sourced::published(1.0 / 298.257_223_563, "", WGS84, WGS84_URL);
 
-/// Height above a round Earth of 6,371 km, its mean radius (IUGG). Rough on purpose: up to 15 km off
+/// The radius of a round Earth of about the same size: the mean of the three half-widths (IUGG).
+pub const MEAN_RADIUS: Sourced = Sourced::assumed(
+    6_371.0,
+    "km",
+    "Distances along the ground are taken over a round Earth. That is up to about 0.6% off the way \
+     over the ellipsoid.",
+);
+
+/// Height above that round Earth. Rough on purpose: up to 15 km off
 /// the height above the ellipsoid. It only sorts satellites into low and less low, so that the
 /// engine and the check behind [`crate::limits::timing_error`] sort them the same way.
 pub fn rough_height_km(position: Vec3) -> f64 {
-    position.length() - 6_371.0
+    position.length() - MEAN_RADIUS.value()
 }
 
 /// What is said when a latitude or a longitude is out of range.
@@ -91,9 +99,109 @@ impl Target {
     }
 }
 
+impl Site {
+    /// Latitude and longitude, in degrees. The way back from [`Target::site`], for a point on the
+    /// ground: latitude is the angle of `up` above the equator's plane, and nothing else is needed.
+    pub fn latitude_and_longitude(&self) -> (f64, f64) {
+        let level = (self.up.x * self.up.x + self.up.y * self.up.y).sqrt();
+        (
+            self.up.z.atan2(level).to_degrees(),
+            self.up.y.atan2(self.up.x).to_degrees(),
+        )
+    }
+}
+
+/// Where a satellite is on a map: the point of the ground straight below it, and its height.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct GroundPoint {
+    pub latitude_deg: f64,
+    pub longitude_deg: f64,
+    /// Above the ellipsoid, along the vertical.
+    pub height_km: f64,
+}
+
+impl GroundPoint {
+    /// The way back from [`Target::site`], for a point high above the ground.
+    ///
+    /// **Longitude is easy:** the Earth is round that way.
+    ///
+    /// **Latitude is not.** It is the direction of the vertical that runs through the satellite, and
+    /// that vertical does not come from the Earth's centre. It crosses the axis lower down, by
+    /// `e2 n sin(lat)`: that is what the factor `1 - e2` in [`Target::site`] did. So
+    ///
+    /// ```text
+    /// tan(lat) = (z + e2 n sin(lat)) / (distance from the axis)
+    /// ```
+    ///
+    /// with the latitude on both sides. Begin with the line to the Earth's centre, which is up to 0.18
+    /// deg wrong. Put it in on the right, and a better one comes out on the left. As `e2` is
+    /// 1/149, each round makes the error at least 149 times smaller. After five it is below what
+    /// the digits can hold.
+    ///
+    /// **Height** is what is left of the position along `up` when the part inside the Earth is taken
+    /// away. That part is `n cos^2 + n (1 - e2) sin^2`, or `a sqrt(1 - e2 sin^2)`.
+    pub fn below(position: Vec3) -> Self {
+        let f = FLATTENING.value();
+        let (a, e2) = (EQUATORIAL_RADIUS.value(), f * (2.0 - f));
+        let Vec3 { x, y, z } = position;
+        let from_axis = (x * x + y * y).sqrt();
+
+        let r = position.length();
+        let (mut sin, mut cos) = (z / r, from_axis / r);
+        for _ in 0..5 {
+            let n = a / (1.0 - e2 * sin * sin).sqrt();
+            let rise = z + e2 * n * sin;
+            let length = (from_axis * from_axis + rise * rise).sqrt();
+            (sin, cos) = (rise / length, from_axis / length);
+        }
+        Self {
+            latitude_deg: sin.atan2(cos).to_degrees(),
+            longitude_deg: y.atan2(x).to_degrees(),
+            height_km: from_axis * cos + z * sin - a * (1.0 - e2 * sin * sin).sqrt(),
+        }
+    }
+
+    pub fn on_the_ground(&self) -> Target {
+        Target::new(self.latitude_deg, self.longitude_deg, 0.0)
+    }
+}
+
+/// How far it is from one place to another along the ground, in km, on a round Earth.
+///
+/// The two verticals differ by an angle. On a ball that is also the angle at its centre, and
+/// an angle times the radius is the length of the arc.
+pub fn distance_along_ground_km(a: &Target, b: &Target) -> f64 {
+    angle_between(a.site().up, b.site().up) * MEAN_RADIUS.value()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_point_comes_back_to_its_latitude_longitude_and_height() {
+        for latitude in [-90.0, -89.99, -45.0, -0.2, 0.0, 30.0, 60.17, 89.5, 90.0] {
+            for longitude in [-179.9, -78.5, 0.0, 24.94, 180.0] {
+                for height_km in [0.0, 300.0, 550.0, 2_000.0] {
+                    let place = Target::new(latitude, longitude, height_km * 1000.0);
+                    let found = GroundPoint::below(place.site().position);
+                    assert!((found.latitude_deg - latitude).abs() < 1e-9, "{place:?}");
+                    assert!((found.height_km - height_km).abs() < 1e-8, "{place:?}");
+                    // At a pole every longitude is the same place.
+                    if latitude.abs() < 90.0 {
+                        assert!((found.longitude_deg - longitude).abs() < 1e-9, "{place:?}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_quarter_of_the_way_around_is_ten_thousand_km() {
+        let (equator, pole) = (Target::new(0.0, 0.0, 0.0), Target::new(90.0, 0.0, 0.0));
+        let way = distance_along_ground_km(&equator, &pole);
+        assert!((way - 10_007.5).abs() < 0.1, "{way}");
+    }
 
     #[test]
     fn the_equator_and_the_pole_are_where_wgs84_puts_them() {

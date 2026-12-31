@@ -288,13 +288,7 @@ pub fn search(
     from: Utc,
     to: Utc,
 ) -> SatelliteResult {
-    let age_at = |t: Utc| {
-        Check::at_most(
-            "age of the elements",
-            identity.age_days(t),
-            ELEMENTS_AGE_MAX,
-        )
-    };
+    let age_at = |t: Utc| identity.age_check(t);
     let result = |searched_to, stopped_by, outcome| SatelliteResult {
         satellite: identity.clone(),
         elements_age_days: identity.age_days(from),

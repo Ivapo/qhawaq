@@ -57,6 +57,22 @@ target = (n up.x, n up.y, n (1 - e2) up.z) + height x up
 Latitude on a map is measured from the vertical, not from the Earth's centre. The two directions
 differ by up to 0.19 deg.
 
+## From a point back to latitude and longitude
+
+For a map the way back is needed: which place lies straight below a satellite, and how high it is.
+Longitude is easy, since the Earth is round that way. Latitude is not. The vertical through the
+satellite does not come from the Earth's centre. It crosses the axis lower down, by `e2 n sin(lat)`:
+
+```text
+tan(lat) = (z + e2 n sin(lat)) / sqrt(x^2 + y^2)
+height   = sqrt(x^2 + y^2) cos(lat) + z sin(lat) - 6378.137 sqrt(1 - e2 sin^2(lat))
+```
+
+The latitude is on both sides of the first line. So begin with the line to the Earth's centre, put it
+in on the right, and take what comes out on the left. Each round makes the error at least 149 times
+smaller, and the engine does five. Leaving this out would put a satellite up to 0.18 deg, or 20 km, away from
+where it is.
+
 ## Height of the target
 
 The page always uses 0: every place is on the smooth ellipsoid. **This is assumed.** Over the 728
@@ -73,3 +89,7 @@ open images the true height moves incidence by at most 0.42 deg, for one at 7,37
 Over 72 h the positions stay within 45 m of Skyfield's for all 64 satellites. Skyfield corrects
 UT1, and that difference is nearly all of the 45 m. The sidereal angle also matches Vallado's
 published example for 1992-08-20 (a unit test in `time.rs`).
+
+The point below a satellite is within 0.041 km of Skyfield's on the ground, and the height within 1 m, for
+2,048 satellites and moments (gate B13). With the latitude taken from the Earth's centre it is up to 20 km
+off, and the gate fails.

@@ -220,3 +220,26 @@ pub fn compare(fleet: &Fleet, reference: &Value, subject: &Subject) -> Compariso
     assert_eq!(rows_used, rows.len(), "every row of the reference was used");
     c
 }
+
+/// Random numbers that are the same in every run (splitmix64, public domain). Good enough to pick
+/// test cases, and no library for it.
+pub struct Random(pub u64);
+
+impl Random {
+    /// From 0 up to 1.
+    pub fn unit(&mut self) -> f64 {
+        self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64
+    }
+
+    pub fn between(&mut self, low: f64, high: f64) -> f64 {
+        low + (high - low) * self.unit()
+    }
+
+    pub fn pick<'a, T>(&mut self, list: &'a [T]) -> &'a T {
+        &list[(self.unit() * list.len() as f64) as usize]
+    }
+}

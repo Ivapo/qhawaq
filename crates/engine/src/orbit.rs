@@ -14,7 +14,10 @@ use std::fmt;
 
 use serde::Serialize;
 
+use crate::earth::GroundPoint;
 use crate::frames::{to_earth_fixed, FixedState, TemeState};
+use crate::limits::ELEMENTS_AGE_MAX;
+use crate::sourced::Check;
 use crate::time::{Utc, SECONDS_PER_DAY};
 use crate::vector::Vec3;
 
@@ -61,6 +64,11 @@ impl Identity {
     /// Age of the elements at a moment, in days.
     pub fn age_days(&self, utc: Utc) -> f64 {
         (utc - self.epoch) / SECONDS_PER_DAY
+    }
+
+    /// That age against its limit.
+    pub fn age_check(&self, utc: Utc) -> Check {
+        Check::at_most("age of the elements", self.age_days(utc), ELEMENTS_AGE_MAX)
     }
 }
 
@@ -112,6 +120,19 @@ impl Satellite {
     pub fn state(&self, utc: Utc) -> Result<FixedState, OrbitError> {
         Ok(to_earth_fixed(self.teme_state(utc)?, utc))
     }
+
+    /// The point of the ground straight below it, and its height.
+    pub fn ground_point(&self, utc: Utc) -> Result<GroundPoint, OrbitError> {
+        Ok(GroundPoint::below(self.state(utc)?.position))
+    }
+
+    /// The same as three numbers, or three NaN where there is no position.
+    fn ground_numbers(&self, utc: Utc) -> [f64; 3] {
+        match self.ground_point(utc) {
+            Ok(p) => [p.latitude_deg, p.longitude_deg, p.height_km],
+            Err(_) => [f64::NAN; 3],
+        }
+    }
 }
 
 /// A list of satellites, and the records in it that could not be read.
@@ -151,6 +172,36 @@ impl Fleet {
             }
         }
         Ok(fleet)
+    }
+
+    /// One satellite, by its place in the list.
+    pub fn satellite(&self, index: usize) -> Result<&Satellite, String> {
+        self.satellites
+            .get(index)
+            .ok_or_else(|| format!("There is no satellite number {index} in the list"))
+    }
+
+    /// Latitude, longitude and height in km below every satellite, one after the other. NaN where
+    /// a satellite has no position.
+    pub fn ground_points(&self, utc: Utc) -> Vec<f64> {
+        self.satellites
+            .iter()
+            .flat_map(|s| s.ground_numbers(utc))
+            .collect()
+    }
+
+    /// The same three numbers for one satellite, at `count` moments, `step_s` seconds apart.
+    pub fn ground_track(
+        &self,
+        satellite: usize,
+        from: Utc,
+        step_s: f64,
+        count: usize,
+    ) -> Result<Vec<f64>, String> {
+        let satellite = self.satellite(satellite)?;
+        Ok((0..count)
+            .flat_map(|i| satellite.ground_numbers(from + i as f64 * step_s))
+            .collect())
     }
 }
 

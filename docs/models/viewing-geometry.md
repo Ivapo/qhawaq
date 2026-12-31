@@ -74,6 +74,17 @@ forward as positive.
 Right if `L . right` is positive, left if not. Both sides are allowed: of the 728 open images, 367
 look left and 361 right, and 28 of 35 satellites have done both.
 
+## Distance along the ground
+
+How far a place is from the point below the satellite. The Earth is taken to be a ball for this:
+
+```text
+distance = 6371 km x (angle between the two verticals)
+```
+
+**The ball is assumed.** Against the shortest way over the ellipsoid it is up to about 0.6% off, which is 6
+km in 1,000. Nothing is decided by this number. It is only shown, to 10 km.
+
 ## The same limits for every satellite
 
 **Assumed.** The specification does not split them by generation of satellite.
@@ -93,3 +104,5 @@ look left and 361 right, and 28 of 35 satellites have done both.
   344 images of the two periods. For the 276 Spot and Dwell images, half agree in incidence within
   0.001 deg, 95% within 0.011 deg, and the worst is 0.33 deg off. For the 38 of them with more than 5
   deg of squint, half agree within 0.4 deg, and the worst is 1.8 deg off.
+- The distance along the ground is within 0.56% of GeographicLib's over the ellipsoid, for 200 pairs of
+  places up to 3,000 km apart (gate B2).

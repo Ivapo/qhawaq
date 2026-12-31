@@ -16,6 +16,8 @@ use crate::earth::Site;
 use crate::frames::FixedState;
 use crate::vector::Vec3;
 
+pub use crate::vector::angle_between;
+
 /// The side of its path the satellite looks to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -45,6 +47,28 @@ impl View {
     }
 }
 
+/// Three directions at the satellite, at right angles to each other, each with length 1.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Axes {
+    /// To the Earth's centre.
+    pub down: Vec3,
+    /// At right angles to down and to the velocity.
+    pub right: Vec3,
+    /// The part of the velocity that is level.
+    pub ahead: Vec3,
+}
+
+/// The satellite's own axes.
+///
+/// "down x velocity" gives right and not left: flying north, down x north = east. Ahead is not quite
+/// the velocity itself, because real orbits climb and sink a little.
+pub fn axes(satellite: &FixedState) -> Axes {
+    let down = -satellite.position.unit();
+    let right = down.cross(satellite.velocity).unit();
+    let ahead = right.cross(down);
+    Axes { down, right, ahead }
+}
+
 /// The view at one moment.
 pub fn view(satellite: &FixedState, site: &Site) -> View {
     let to_target = site.position - satellite.position;
@@ -56,14 +80,7 @@ pub fn view(satellite: &FixedState, site: &Site) -> View {
     let incidence_deg = angle_between(site.up, to_satellite).to_degrees();
 
     // SQUINT AND SIDE. Three directions at the satellite, at right angles to each other.
-    //   down:  to the Earth's centre.
-    //   right: at right angles to down and to the velocity. "down x velocity" gives right and
-    //          not left: flying north, down x north = east.
-    //   ahead: the part of the velocity that is level. Real orbits climb and sink a little, so
-    //          the velocity itself is not quite level.
-    let down = -satellite.position.unit();
-    let right = down.cross(satellite.velocity).unit();
-    let ahead = right.cross(down);
+    let Axes { right, ahead, .. } = axes(satellite);
 
     // The line of sight, taken apart along the two level directions. Its down part plays no
     // role: squint is measured in the level plane.
@@ -83,15 +100,6 @@ pub fn view(satellite: &FixedState, site: &Site) -> View {
         },
         forward,
     }
-}
-
-/// The angle between two unit vectors, in radians.
-///
-/// `acos` of the dot product is the textbook way, but the cosine is flat near zero: at 0.01 deg
-/// it differs from 1 by 1.5e-8, and most of the digits are gone. The sine is steep there, and
-/// `atan2` uses both, so it is good at every angle.
-pub fn angle_between(a: Vec3, b: Vec3) -> f64 {
-    a.cross(b).length().atan2(a.dot(b))
 }
 
 /// How fast the distance grows, in km/s.

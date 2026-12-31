@@ -11,7 +11,8 @@
 //! 4. [`geometry`]: incidence, side and squint, the angles that decide everything.
 //! 5. [`orbit`]: where a satellite is. The one long recipe that is not written here.
 //! 6. [`sun`]: how high the Sun stands over a place, and when it is day there.
-//! 7. [`search`]: the moments when those angles are inside the limits.
+//! 7. [`reach`]: from one moment, the area that those angles allow.
+//! 8. [`search`]: from one place, the moments when those angles are inside the limits.
 //!
 //! [`limits`] holds every limit, and [`sourced`] makes each one say where it comes from.
 
@@ -20,6 +21,7 @@ pub mod frames;
 pub mod geometry;
 pub mod limits;
 pub mod orbit;
+pub mod reach;
 pub mod search;
 pub mod sourced;
 pub mod sun;

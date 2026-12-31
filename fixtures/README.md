@@ -10,5 +10,6 @@ Frozen data that the tests read. None of it is fetched again.
 | `past-elements.json` | 3,952 sets of orbit elements around those images, for gates A2 and A3, by `checks/images.py elements` | Orbits: USSPACECOM, from Space-Track.org, via CelesTrak |
 | `phase1-record.json` | What the engine of commit `ebdb1f6` answers to gate A1's questions, by `checks/record.py`. Gate B4 holds later engines to it | Made by this project from the list above |
 | `sun-reference.json` | The Sun over 2,000 random places and moments, and the days of six places around each equinox and solstice of 2027, worked out with Skyfield and JPL's ephemeris DE421, by `checks/sun.py`. The reference of gate B1 | Made by this project. [DE421](https://ssd.jpl.nasa.gov/planets/eph_export.html): NASA/JPL |
+| `ground-reference.json` | Points below the 64 satellites at 32 random moments each, by Skyfield, and the way between 200 pairs of places, by GeographicLib, from `checks/ground.py`. For gates B2 and B13 | Made by this project from the list above |
 
 Space-Track gives blanket approval to pass its elements on, on condition that it is cited.

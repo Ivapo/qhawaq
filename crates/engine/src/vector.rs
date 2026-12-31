@@ -42,6 +42,15 @@ impl Vec3 {
     }
 }
 
+/// The angle between two unit vectors, in radians.
+///
+/// `acos` of the dot product is the textbook way, but the cosine is flat near zero: at 0.01 deg
+/// it differs from 1 by 1.5e-8, and most of the digits are gone. The sine is steep there, and
+/// `atan2` uses both, so it is good at every angle.
+pub fn angle_between(a: Vec3, b: Vec3) -> f64 {
+    a.cross(b).length().atan2(a.dot(b))
+}
+
 impl Add for Vec3 {
     type Output = Self;
     fn add(self, o: Self) -> Self {
