@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { test as base, type Page } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 
 import type { FleetResult } from "../src/engine";
 
@@ -29,6 +29,44 @@ export const PLACES = {
   southPole: [-90, 0],
 } as const;
 
+/** Longer than the page takes to load. Until then its clock runs. */
+const LOADING_MS = 60_000;
+
+/** Opens the page and stops its clock. A place chosen now is searched from exactly this moment. */
+export async function open(page: Page, at = START_MS) {
+  await page.clock.install({ time: at - LOADING_MS });
+  await page.goto("");
+  await ready(page, at);
+}
+
+/** After a load: waits until the page is there, and stops its clock at a moment. */
+export async function ready(page: Page, at: number) {
+  await page.locator("footer").waitFor();
+  await page.clock.pauseAt(at - 48);
+  await page.clock.runFor(48);
+}
+
+/** Types into the search field and takes the first thing that it offers. */
+export async function type(page: Page, text: string) {
+  await page.getByLabel("Find a place or a satellite").fill(text);
+  await page.getByRole("option").first().waitFor();
+  await page.keyboard.press("Enter");
+}
+
+export const typed = ([latitude, longitude]: readonly [number, number]) => `${latitude}, ${longitude}`;
+
+/** Chooses a place and waits for its answer. */
+export async function choose(page: Page, text: string) {
+  await type(page, text);
+  await answered(page);
+}
+
+export async function answered(page: Page) {
+  await page.clock.runFor(32);
+  await expect(page.locator(".list[aria-busy=false], .none")).toBeVisible();
+  await page.clock.runFor(32);
+}
+
 type Answer = { status: number; body: string } | "dropped";
 
 export interface CelesTrak {
@@ -36,13 +74,26 @@ export interface CelesTrak {
   answer: Answer;
 }
 
-export const test = base.extend<{ celestrak: CelesTrak; foreign: string[]; running: boolean }>({
+export const test = base.extend<{
+  celestrak: CelesTrak;
+  foreign: string[];
+  images: string[];
+  running: boolean;
+  stepped: boolean;
+}>({
   // Playwright's stand-in clock also replaces `performance`, and then no duration is recorded. A
   // test that measures one sets this: the page's clock then runs, from the same start.
   running: [false, { option: true }],
+  /** The test sets the page's clock itself, with `open`. */
+  stepped: [false, { option: true }],
   celestrak: async ({}, use) => use({ requests: 0, answer: { status: 200, body: elements } }),
   foreign: async ({}, use) => use([]),
-  page: async ({ page, baseURL, celestrak, foreign, running }, use) => {
+  /** Every image file that the page asked for: there should be none. */
+  images: async ({}, use) => use([]),
+  page: async ({ page, baseURL, celestrak, foreign, images, running, stepped }, use) => {
+    page.on("request", (r) => {
+      if (r.resourceType() === "image" && !r.url().startsWith("data:")) images.push(r.url());
+    });
     await page.context().route("**/*", async (route) => {
       const url = new URL(route.request().url());
       if (url.origin === new URL(baseURL!).origin) return route.continue();
@@ -66,14 +117,14 @@ export const test = base.extend<{ celestrak: CelesTrak; foreign: string[]; runni
         source: `{ const real = Date.now.bind(Date), ahead = ${START_MS} - real();
           Date.now = () => real() + ahead; }`,
       });
-    } else {
+    } else if (!stepped) {
       await page.clock.setFixedTime(START_MS);
     }
     const problems: string[] = [];
     page.on("pageerror", (e) => problems.push(String(e)));
     await use(page);
-    base.expect(foreign, "requests to other hosts").toEqual([]);
-    base.expect(problems, "errors on the page").toEqual([]);
+    expect(foreign, "requests to other hosts").toEqual([]);
+    expect(problems, "errors on the page").toEqual([]);
   },
 });
 
@@ -83,13 +134,27 @@ export async function askFor(page: Page, [latitude, longitude]: readonly [number
   await page.getByRole("button", { name: "Find opportunities" }).click();
 }
 
-/** The native engine's answers to the same questions. */
-export function native(places: readonly (readonly [number, number])[]): FleetResult[] {
-  const args = ["run", "-q", "--offline", "--example", "results", "--", LIST, START, "72"];
-  const text = execFileSync("cargo", [...args, ...places.map((p) => p.join(","))], {
+function cargo(example: string, args: string[], input?: string) {
+  const text = execFileSync("cargo", ["run", "-q", "--offline", "--example", example, "--", ...args], {
     cwd: repo,
+    input,
     maxBuffer: 1 << 28,
     encoding: "utf8",
   });
   return JSON.parse(text);
+}
+
+/** The native engine's answers to the same questions. */
+export function native(
+  places: readonly (readonly [number, number])[],
+  hours = 72,
+  from = START,
+  list = LIST,
+): FleetResult[] {
+  return cargo("results", [list, from, String(hours), ...places.map((p) => p.join(","))]);
+}
+
+/** The native engine's answers to calls of the live map: a name, then the arguments. */
+export function calls(list: readonly (readonly [string, ...unknown[]])[], elements = LIST) {
+  return cargo("live", [elements], JSON.stringify(list));
 }

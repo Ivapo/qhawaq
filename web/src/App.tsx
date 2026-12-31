@@ -34,7 +34,7 @@ export function App({ constants, orbits }: { constants: PageConstants; orbits: O
 
   function ask(latitude: number, longitude: number, move: boolean) {
     backToNow();
-    setResult(search(engine, constants, latitude, longitude, now()));
+    setResult(search(engine, constants, latitude, longitude, now(), constants.search_length.value));
     globe.current?.setTarget(latitude, longitude, move);
   }
 
@@ -82,7 +82,7 @@ export function App({ constants, orbits }: { constants: PageConstants; orbits: O
     const wait = Math.max(1, Math.min(...ends) - now());
     const { latitude_deg, longitude_deg } = result.target;
     const timer = setTimeout(
-      () => setResult(search(engine, constants, latitude_deg, longitude_deg, now())),
+      () => setResult(search(engine, constants, latitude_deg, longitude_deg, now(), constants.search_length.value)),
       Math.min(wait * 1000, 3_600_000),
     );
     return () => clearTimeout(timer);
@@ -207,7 +207,7 @@ function Source({ orbits }: { orbits: Orbits }) {
   return (
     <p className="source" data-testid="source">
       Orbits: {from} ({when}).
-      {orbits.failure && <strong> {orbits.failure}</strong>}
+      {orbits.failure && <strong> {orbits.failure.what}</strong>}
     </p>
   );
 }

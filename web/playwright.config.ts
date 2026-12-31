@@ -1,23 +1,35 @@
 import { defineConfig } from "@playwright/test";
 
-const PORT = 4391;
+// Not the port of `npm start`, so that a page someone is looking at stays there.
+const PORT = 4392;
 
-// Gates A6 and A7 run on the built page: `npm run build` first. 1.62.1 of Playwright is pinned
-// because it uses a browser that is already on the build machine.
+const TALL = { width: 390, height: 844 };
+
+// The gates run on the built page: `npm run build` first. 1.62.1 of Playwright is pinned because it
+// uses a browser that is already on the build machine.
 export default defineConfig({
   testDir: "tests",
   timeout: 60_000,
-  workers: 2,
+  workers: 4,
+  fullyParallel: true,
   reporter: "list",
   use: {
     baseURL: `http://localhost:${PORT}/`,
-    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 2,
+    timezoneId: "Europe/Madrid",
+    // A test that watches something play or fly turns this off.
     contextOptions: { reducedMotion: "reduce" },
     launchOptions: { args: ["--use-angle=metal", "--ignore-gpu-blocklist"] },
     channel: "chromium",
   },
+  projects: [
+    { name: "wide", use: { viewport: { width: 1440, height: 900 } } },
+    { name: "low", use: { viewport: { width: 1280, height: 640 } }, testMatch: /b6/ },
+    { name: "phone", use: { viewport: TALL }, testMatch: /b6/ },
+  ],
   webServer: {
-    command: `npx vite preview --port ${PORT}`,
+    // Vite allows one preview to a project unless told otherwise, and `npm start` may be running.
+    command: `npx vite preview --port ${PORT} --strictPort --bypass-lock`,
     port: PORT,
     reuseExistingServer: false,
   },

@@ -2,7 +2,8 @@
 // original: `search.rs`, `sourced.rs`, `orbit.rs`, `sun.rs`, `reach.rs`, `time.rs` and `limits.rs`.
 // Nothing is worked out here.
 
-import start, { Engine, page_constants } from "../../crates/wasm/pkg/qhawaq_wasm.js";
+import { Engine, initSync, page_constants } from "../../crates/wasm/pkg/qhawaq_wasm.js";
+import address from "../../crates/wasm/pkg/qhawaq_wasm_bg.wasm?url";
 
 export { Engine };
 
@@ -167,30 +168,29 @@ export interface Reach {
   good: Area;
 }
 
-/** Loads the WebAssembly, once, and gives the constants the page needs. */
-export async function loadEngine(): Promise<PageConstants> {
-  await start();
-  return JSON.parse(page_constants());
+/** Loads and compiles the WebAssembly, once. The worker is handed the compiled module. */
+export async function loadEngine(): Promise<{ module: WebAssembly.Module; constants: PageConstants }> {
+  const answer = await fetch(address);
+  if (!answer.ok) throw new Error(`the engine did not load (${answer.status})`);
+  const module = await WebAssembly.compile(await answer.arrayBuffer());
+  startEngine(module);
+  return { module, constants: JSON.parse(page_constants()) };
 }
 
+export function startEngine(module: WebAssembly.Module) {
+  initSync({ module });
+}
+
+/** Takes up to half a second for 72 h: the page asks its worker for it. */
 export function search(
   engine: Engine,
   constants: PageConstants,
   latitude: number,
   longitude: number,
   from: Utc,
+  hours: number,
 ): FleetResult {
-  performance.mark("search-start");
-  const text = engine.search(
-    latitude,
-    longitude,
-    constants.target_height.value,
-    from,
-    constants.search_length.value,
-  );
-  const result = JSON.parse(text) as FleetResult;
-  performance.measure("search", "search-start");
-  return result;
+  return JSON.parse(engine.search(latitude, longitude, constants.target_height.value, from, hours));
 }
 
 // `ground_points`, `ground_track`, `sun_elevations` and `sun_elevations_at` give a Float64Array and are

@@ -7,7 +7,6 @@
 // an error, and not when the page was closed half way.
 
 import { Engine, type Utc } from "./engine";
-import { clock } from "./format";
 import snapshot from "./snapshot/iceye.json?raw";
 
 const ADDRESS = "https://celestrak.org/NORAD/elements/gp.php?NAME=ICEYE&FORMAT=json";
@@ -18,10 +17,12 @@ const TIMEOUT_MS = 20_000;
 
 export interface Orbits {
   engine: Engine;
+  /** The list itself, from which the worker makes its own engine. */
+  text: string;
   source: "fetched" | "stored" | "snapshot";
   fetchedAt: Utc;
-  /** What went wrong with the last attempt, in a sentence. */
-  failure: string | null;
+  /** What went wrong with the last attempt, in two or three words, and when the next one may be. */
+  failure: { what: string; next: Utc | null } | null;
 }
 
 interface Stored {
@@ -59,9 +60,8 @@ export async function loadOrbits(refetchAfterHours: number): Promise<Orbits> {
   // The size of the difference, so that a clock that was once set ahead does not block for ever.
   if (last && Math.abs(now - last.at) < wait) return fromHere(last.failure, last.at + wait);
 
-  const interrupted = "The last request to CelesTrak was interrupted.";
-  if (!write(ATTEMPT, { at: now, failure: interrupted })) {
-    return fromHere("This browser stores nothing, so CelesTrak was not asked.", null);
+  if (!write(ATTEMPT, { at: now, failure: "broken off" })) {
+    return fromHere("not made, nothing stored here", null);
   }
 
   const { orbits, failure } = await ask(now);
@@ -76,33 +76,34 @@ async function ask(now: Utc): Promise<{ orbits?: Orbits; failure: string | null 
     answer = await fetch(ADDRESS, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     text = await answer.text();
   } catch {
-    return { failure: "CelesTrak could not be reached." };
+    return { failure: "not reached" };
   }
   if (answer.status !== 200) {
-    return { failure: `CelesTrak answered with an error (${answer.status}).` };
+    return { failure: `error ${answer.status}` };
   }
   try {
     const engine = new Engine(text); // Fails if it is not a list of elements.
     write(STORED, { text, fetchedAt: now });
-    return { orbits: { engine, source: "fetched", fetchedAt: now, failure: null }, failure: null };
+    const orbits: Orbits = { engine, text, source: "fetched", fetchedAt: now, failure: null };
+    return { orbits, failure: null };
   } catch {
-    return { failure: "CelesTrak's answer was not a list of orbits." };
+    return { failure: "no list" };
   }
 }
 
 /** The newer of what is stored and what is built in. */
-function fromHere(problem: string | null, nextTry: Utc | null): Orbits {
-  const failure =
-    problem && nextTry !== null ? `${problem} Next try after ${clock(nextTry)} UTC.` : problem;
+function fromHere(what: string | null, next: Utc | null): Orbits {
+  const failure = what === null ? null : { what, next };
   const stored = read<Stored>(STORED);
   if (stored && stored.fetchedAt > SNAPSHOT_FETCHED) {
     try {
       const engine = new Engine(stored.text);
-      return { engine, source: "stored", fetchedAt: stored.fetchedAt, failure };
+      const { text, fetchedAt } = stored;
+      return { engine, text, source: "stored", fetchedAt, failure };
     } catch {
       // Damaged. The snapshot is there for this.
     }
   }
   const engine = new Engine(snapshot);
-  return { engine, source: "snapshot", fetchedAt: SNAPSHOT_FETCHED, failure };
+  return { engine, text: snapshot, source: "snapshot", fetchedAt: SNAPSHOT_FETCHED, failure };
 }
