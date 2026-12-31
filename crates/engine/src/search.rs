@@ -19,15 +19,18 @@
 use serde::ser::SerializeStruct;
 use serde::{Serialize, Serializer};
 
-use crate::earth::{rough_height_km, Site, Target};
+use crate::earth::{
+    distance_along_ground_km, rough_height_km, GroundPoint, Site, Target, MEAN_RADIUS,
+};
 use crate::frames::FixedState;
 use crate::geometry::{climb_rate, range_rate, view, Side, View};
 use crate::limits::{
     timing_error, TimingError, ELEMENTS_AGE_MAX, HORIZON, INCIDENCE_MAX, INCIDENCE_MIN,
-    QUALITY_MAX, QUALITY_MIN, SQUINT_MAX,
+    LESS_SURE_OVER, QUALITY_MAX, QUALITY_MIN, SQUINT_MAX,
 };
 use crate::orbit::{Fleet, Identity, OrbitError, Satellite, Unreadable};
-use crate::sourced::Check;
+use crate::sourced::{Check, Sourced};
+use crate::sun::daylight;
 use crate::time::{bisect, Edge, Utc, SECONDS_PER_DAY, TIME_RESOLUTION};
 use crate::vector::Vec3;
 
@@ -77,6 +80,18 @@ pub struct ClosestApproach {
     pub incidence_deg: f64,
 }
 
+/// Where the satellite is on a map, and how far that is from the target.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct Ground {
+    /// Straight below the satellite.
+    pub latitude_deg: f64,
+    pub longitude_deg: f64,
+    pub height_km: f64,
+    /// From there to the target, along the ground of a round Earth of this radius.
+    pub distance_km: f64,
+    pub radius: Sourced,
+}
+
 /// A continuous stretch in which the satellite sees the target inside every limit.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Opportunity {
@@ -93,9 +108,23 @@ pub struct Opportunity {
     /// How far off these times can be, from the age of the elements and the height at the moment
     /// shown.
     pub timing: TimingError,
+    /// The Sun's elevation at the target at the start, which is the time that a list shows. Passed
+    /// means by day.
+    pub daylight: Check,
+    /// At the moment shown.
+    pub ground: Ground,
 }
 
 impl Opportunity {
+    /// Whether these times are too rough to be told to the minute: the error is large, or nobody
+    /// knows how large it is.
+    pub fn less_sure(&self) -> bool {
+        match self.timing {
+            TimingError::Measured { spread, .. } => spread.error.value() > LESS_SURE_OVER.value(),
+            TimingError::NotMeasured { .. } => true,
+        }
+    }
+
     pub fn in_quality_range(&self) -> bool {
         self.quality.iter().all(Check::passed)
     }
@@ -105,10 +134,10 @@ impl Opportunity {
     }
 }
 
-/// The label and the length are worked out here, while writing. They are not fields.
+/// The label, the length and the doubt are worked out here, while writing. They are not fields.
 impl Serialize for Opportunity {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let mut s = serializer.serialize_struct("Opportunity", 9)?;
+        let mut s = serializer.serialize_struct("Opportunity", 12)?;
         s.serialize_field("start", &self.start)?;
         s.serialize_field("end", &self.end)?;
         s.serialize_field("length_s", &self.length_s())?;
@@ -118,6 +147,9 @@ impl Serialize for Opportunity {
         s.serialize_field("in_quality_range", &self.in_quality_range())?;
         s.serialize_field("closest_approach", &self.closest_approach)?;
         s.serialize_field("timing", &self.timing)?;
+        s.serialize_field("daylight", &self.daylight)?;
+        s.serialize_field("ground", &self.ground)?;
+        s.serialize_field("less_sure", &self.less_sure())?;
         s.end()
     }
 }
@@ -774,6 +806,7 @@ impl Search<'_> {
     ) -> Result<Opportunity, Failure> {
         let v = self.view(shown)?;
         let shown = self.moment(shown)?;
+        let below = GroundPoint::below(shown.satellite_position_km);
         Ok(Opportunity {
             start,
             end,
@@ -785,6 +818,14 @@ impl Search<'_> {
                 shown.elements_age_days * 24.0,
                 rough_height_km(shown.satellite_position_km),
             ),
+            daylight: daylight(start.time, &self.target),
+            ground: Ground {
+                latitude_deg: below.latitude_deg,
+                longitude_deg: below.longitude_deg,
+                height_km: below.height_km,
+                distance_km: distance_along_ground_km(&below.on_the_ground(), &self.target),
+                radius: MEAN_RADIUS,
+            },
         })
     }
 

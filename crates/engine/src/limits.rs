@@ -55,6 +55,22 @@ pub const SEARCH_LENGTH: Sourced = Sourced::assumed(
      orbits to hold.",
 );
 
+const PERIOD: &str = "A choice: the next day, two or three. Three is as far as the page looks.";
+
+/// The periods a visitor can choose.
+pub const PERIODS: [Sourced; 3] = [
+    Sourced::assumed(24.0, "h", PERIOD),
+    Sourced::assumed(48.0, "h", PERIOD),
+    Sourced::assumed(72.0, "h", PERIOD),
+];
+
+/// From this age on the page says how old the orbit data is without being asked.
+pub const ORBITS_OLD_AFTER: Sourced = Sourced::assumed(
+    24.0,
+    "h",
+    "A choice. New orbits come 2 to 3 times a day, so by then several have been missed.",
+);
+
 /// How long the page keeps the orbit data before it asks again.
 pub const REFETCH_AFTER: Sourced = Sourced::published(
     6.0,
@@ -104,6 +120,14 @@ pub const LOW_ORBIT: Sourced = Sourced::assumed(
 
 /// No image tests the times of a satellite lower than this.
 pub const LOWEST_TESTED: Sourced = Sourced::measured(390.0, "km", TIMING_DATA);
+
+/// Over this error a time is marked as less sure.
+pub const LESS_SURE_OVER: Sourced = Sourced::assumed(
+    30.0,
+    "s",
+    "A choice. A list gives times to the minute, and half a minute of error is already too much \
+     for that.",
+);
 
 /// The error of 95% of the times, and the number of images behind it.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
@@ -196,6 +220,10 @@ pub struct PageConstants {
     pub refetch_after: Sourced,
     pub elements_age_max: Sourced,
     pub target_height: Sourced,
+    pub daylight_limit: Sourced,
+    pub periods: [Sourced; 3],
+    pub less_sure_over: Sourced,
+    pub orbits_old_after: Sourced,
 }
 
 pub const PAGE_CONSTANTS: PageConstants = PageConstants {
@@ -203,4 +231,8 @@ pub const PAGE_CONSTANTS: PageConstants = PageConstants {
     refetch_after: REFETCH_AFTER,
     elements_age_max: ELEMENTS_AGE_MAX,
     target_height: TARGET_HEIGHT,
+    daylight_limit: DAYLIGHT,
+    periods: PERIODS,
+    less_sure_over: LESS_SURE_OVER,
+    orbits_old_after: ORBITS_OLD_AFTER,
 };
