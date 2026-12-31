@@ -8,5 +8,6 @@ Frozen data that the tests read. None of it is fetched again.
 | `r1-reference.json` | Windows worked out from that list with Skyfield, by `checks/reference.py`. The reference of gate A1 | Made by this project from the file above |
 | `images.json` | Fields from the metadata of 344 open images: time, place, side, angles and one orbit state each, by `checks/images.py`. No pixels | ICEYE Open Data, © ICEYE, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Fields were chosen and renamed |
 | `past-elements.json` | 3,952 sets of orbit elements around those images, for gates A2 and A3, by `checks/images.py elements` | Orbits: USSPACECOM, from Space-Track.org, via CelesTrak |
+| `phase1-record.json` | What the engine of commit `ebdb1f6` answers to gate A1's questions, by `checks/record.py`. Gate B4 holds later engines to it | Made by this project from the list above |
 
 Space-Track gives blanket approval to pass its elements on, on condition that it is cited.
