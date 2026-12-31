@@ -13,12 +13,17 @@ phases:
     shipped: null
     cut: null
     by: null
-  - name: "Phase 2 — the live map"
+  - name: "Phase 2 — the engine for the live map"
     reviewed: null
     shipped: null
     cut: null
     by: null
-  - name: "Phase 3 — the public site"
+  - name: "Phase 3 — the live map"
+    reviewed: null
+    shipped: null
+    cut: null
+    by: null
+  - name: "Phase 4 — the public site"
     reviewed: null
     shipped: null
     cut: null
@@ -38,7 +43,7 @@ reference: null
 **The observable: pick a place on the globe and see which real satellite can image it next,
 when, and why the others cannot.**
 
-*Note, 2026-12-30: from Phase 2, "on the map" (§2.11). The globe comes back later, as a phase of
+*Note, 2026-12-30: from Phase 3, "on the map" (§2.11). The globe comes back later, as a phase of
 its own (§4).*
 
 The end state, with invented values:
@@ -75,7 +80,7 @@ own learning of orbital mechanics. The second is why §2.6 writes some parts by 
 - A timeline to scrub, saved targets, accounts, a server, a desktop app.
 - Publishing the page (§2.10).
 
-*Note, 2026-12-30: Phase 2 changes one of these, the timeline to scrub (§2.11). Phase 3 changes
+*Note, 2026-12-30: Phase 3 changes one of these, the timeline to scrub (§2.11). Phase 4 changes
 another, publishing (§2.12). The rest stay non-goals.*
 
 ### 1.2 How facts are marked
@@ -135,7 +140,7 @@ Sources: [imaging modes](https://sar.iceye.com/6.0.7/productspecification/imagin
   side are those at that moment.
 - **The list has one row per satellite: its next opportunity**, the one that starts first, in
   order of start. The engine returns every opportunity in the period; the page does not list
-  the later ones. *(Note, 2026-12-30: from Phase 2 the page lists them all, §2.11.)*
+  the later ones. *(Note, 2026-12-30: from Phase 3 the page lists them all, §2.11.)*
 - **No minimum length.** The limits apply to the centre of an image, so a short window is
   still valid. Spot typically collects for 10 s (published); the length is shown so that a
   reader can judge.
@@ -161,7 +166,7 @@ not public.
 
 - One sentence, always visible above the results in every state, not in a tooltip or a
   footer: **"Geometry from public orbits. Not known: whether a satellite is working, busy
-  or for sale."** *(Note, 2026-12-31, by the owner: from Phase 2 the app has a line in its place, in
+  or for sale."** *(Note, 2026-12-31, by the owner: from Phase 3 the app has a line in its place, in
   sight with every answer, "Details and what is not known". It opens the same content as facts. The
   whole sentence stands on the landing page and in the README, §2.11, §2.12.)*
 - The words are "can image" and "opportunity". Never "will image", "available", "scheduled"
@@ -275,8 +280,8 @@ R2 does the comparison it could not.
 ### 2.5 Orbit data
 
 **Decision: the browser asks CelesTrak directly, at most once every 6 hours, and keeps the
-answer.** No server, no key. *(Note, 2026-12-30: Phase 3 replaces this with a copy served by the site,
-§2.12. Phase 2 keeps it.)*
+answer.** No server, no key. *(Note, 2026-12-30: Phase 4 replaces this with a copy served by the site,
+§2.12. Phases 2 and 3 keep it.)*
 
 - URL: `https://celestrak.org/NORAD/elements/gp.php?NAME=ICEYE&FORMAT=json`. 27 KB for 64
   satellites (checked). JSON rather than TLE, because new objects have six-digit catalogue
@@ -390,8 +395,8 @@ Model pages in Phase 1, each with its equation, limits and check: `orbit.md`,
 
 ### 2.9 The globe
 
-*Note, 2026-12-31: from Phase 2 the page has no globe and no CesiumJS (§2.11). A globe may come
-back after Phase 3 (§4).*
+*Note, 2026-12-31: from Phase 3 the page has no globe and no CesiumJS (§2.11). A globe may come
+back after Phase 4 (§4).*
 
 - **CesiumJS**, Apache-2.0, on WebGL. The `@cesium/engine` package alone: 28 MB unpacked
   against 81 MB for `cesium` (npm, checked).
@@ -415,9 +420,12 @@ owner, 2026-12-30), from this repository: static files, no account for visitors,
 (1 GB a site, 100 GB a month,
 [checked](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits))
 far above this page's needs. Publishing is a separate step after the gate, and needs a
-separate yes from the owner (OQ-2). *(Note, 2026-12-30: that step is Phase 3, §2.12.)*
+separate yes from the owner (OQ-2). *(Note, 2026-12-30: that step is Phase 4, §2.12.)*
 
-### 2.11 The live map (Phase 2)
+### 2.11 The live map (Phases 2 and 3)
+
+Phase 2 builds what the engine must give, Phase 3 the page. What passes between them is under
+"What the engine gives the page".
 
 **The rule for everything here: calm.** The app is a tool, not a text about one. It explains
 nothing by itself; explaining is the landing page's work (§2.12). What a visitor sees first is the
@@ -534,8 +542,8 @@ when it closes. Escape closes it, and so does its cross.
 
 #### The small sphere, and the globe that is not here (decision, recorded)
 
-**The globe leaves this phase,** by the owner's decision. It gets its own later, once the site is
-public (§4). The sphere holds its place until then.
+**There is no globe in the live map,** by the owner's decision. It gets its own later, once the
+site is public (§4). The sphere holds its place until then.
 
 - **Drawn by hand** on a plain canvas, from the map's own land. No library.
 - **It shows nothing that the map does not know:** the same points for the satellites, and its
@@ -561,7 +569,7 @@ no pointer, on a phone or with a keyboard, uses the search field.
 
 Phase 1's text stays as the record.
 
-| Section | It said | From Phase 2 |
+| Section | It said | From Phase 3 |
 |---|---|---|
 | 1, observable | pick a place on the globe | pick a place **on the map** |
 | 1.1 | no timeline to scrub | the time strip |
@@ -620,6 +628,81 @@ engine gives both, and the page only turns degrees into pixels and colours.
 
 Model pages: `sunlight.md` and `reach.md` are new; the longest wait is a section of
 `opportunity-search.md`, and the distance along the ground one of `viewing-geometry.md`.
+
+#### What the engine gives the page (decision, recorded)
+
+**This is what passes from Phase 2 to Phase 3, and Phase 3 is planned from it, not from the
+code.** If Phase 2's build has to depart from it, a dated note here says so before Phase 3 is
+planned.
+
+Everything that Phase 1's binding gives stays, by the same names: `Engine`, `names`, `positions`,
+`search`, `page_constants`. New calls on `Engine`; every angle is in degrees, every moment in
+seconds since 1970, UTC:
+
+| Call | Gives |
+|---|---|
+| `ground_points(utc)` | `Float64Array`: latitude, longitude and height in km, three numbers for each satellite in the order of `names`; NaN where it has no position |
+| `sun_elevations(utc, latitudes, longitudes)` | `Float64Array`: for each latitude in turn, the Sun's elevation at every longitude. A table for the map's shade, or one place |
+| `day_and_night(latitude, longitude, from, hours)` | `DayAndNight`, as JSON text |
+| `reach(satellite, utc)` | `Reach` as JSON text, or `null` where the satellite has no position. `satellite` is its place in `names` |
+
+A latitude or a longitude out of range, or a satellite that is not in the list, is an error, as in
+`search`. The shapes, in the terms of `web/src/engine.ts`, where `Edge`, `Check`, `Sourced` and
+`Utc` are Phase 1's:
+
+```ts
+interface DayAndNight {
+  limit: Sourced;                 // -0.8333 deg
+  periods: { day: boolean; start: Edge; end: Edge }[];
+                                  // in order, no gap; the first start and the last end are cut
+}
+
+type Corner = [latitude: number, longitude: number];
+
+interface Reach {
+  height_km: number;
+  nearest_km: number;             // at 5 deg of incidence, straight to the side, along the
+                                  // ground on the same round Earth as `ground` below
+  farthest_km: number;            // the same, at 45 deg
+  allowed: Area;                  // 5 to 45 deg
+  good: Area;                     // 20 to 40 deg
+}
+interface Area {
+  left: Corner[] | null;          // closed: the last corner joins the first
+  right: Corner[] | null;         // null when it holds a pole and cannot be drawn
+}
+
+// added to Opportunity
+  daylight: Check;                // the Sun's elevation at `start`; passed means by day
+  ground: {                       // at the moment shown
+    latitude_deg: number; longitude_deg: number; height_km: number;  // below the satellite
+    distance_km: number;          // from there to the place, along the ground
+    radius: Sourced;              // 6,371 km, assumed
+  };
+  less_sure: boolean;             // the mark "~"
+
+// added to FleetResult
+  longest_wait: { start: Edge; end: Edge; length_s: number } | null;  // null if all_too_old
+
+// added to PageConstants
+  daylight_limit: Sourced;
+  periods: Sourced[];             // 24, 48 and 72 h
+  less_sure_over: Sourced;        // 30 s
+  orbits_old_after: Sourced;      // 24 h
+```
+
+- **Longitudes of an area run on from the satellite's own,** without a jump at 180 deg, so they
+  can pass it. The page shifts the whole by 360.
+- **An `Edge` that is cut** lies at an end of the period. The longest wait reads "at least" when
+  its `end` is cut.
+- **`less_sure` is worked out from `timing`,** as `in_quality_range` is from `quality`, and is not
+  stored beside it (§2.8).
+- **The page makes the rest,** and none of it is physics: counts, the gaps of the list, the first
+  row's "in 7 min", which searches stopped early (`stopped_by`), and the age of the orbits against
+  its limit.
+- **The map's projection is written twice,** in B2's test and in the page: across, the longitude
+  in radians; up, 1.25 ln tan(45 deg + 0.4 x latitude). B6's first point catches a page that has
+  another.
 
 #### How good the times are (the condition on A2)
 
@@ -716,9 +799,9 @@ The switch for city names changes its picture between on and off, not only its c
 - **The build works from any sub-folder of a site.** Every address is relative.
 
 **Left out:** cloud cover, any radar image or its resolution, satellites under other names (OQ-6),
-and ordering an image. Publishing is Phase 3.
+and ordering an image. Publishing is Phase 4.
 
-### 2.12 The public site (Phase 3)
+### 2.12 The public site (Phase 4)
 
 **Two pages from one build.** A landing page at the site's root, and the app in `app/` beside it.
 **The app explains nothing, so the landing page does.** First what it is, in a sentence or two, a
@@ -824,7 +907,7 @@ page). That line is what shows it; the owner turns it on again.
   (§2.10). **Still open:** may the page be published, which needs a separate yes; and does a
   scheduled job refresh the built-in snapshot, so that a first visit works while CelesTrak
   is down? *(design calls: the owner; they block publishing, not Phase 1)*
-  **2026-12-30:** the owner wants a public demo. Phase 3 plans it: a scheduled job whose copy the site
+  **2026-12-30:** the owner wants a public demo. Phase 4 plans it: a scheduled job whose copy the site
   serves (§2.12), and the separate yes as gate CM1. The yes itself is still open.
 - **OQ-3** — ICEYE's definition of squint. *(needs-input: a source; does not block)* The one
   used can be off by several degrees near the 45 deg limit, which moves a window's start or
@@ -844,9 +927,9 @@ page). That line is what shows it; the owner turns it on again.
   s. By the owner's decision the limit does not change in Phase 1; it is the next change to this
   spec.
   **2026-12-30:** Phase 2 leaves the limit alone, because its gate B4 needs the search unchanged; a low
-  satellite's chances are marked there as less sure (§2.11).
+  satellite's chances are marked as less sure from Phase 3 on (§2.11).
   **2026-12-31, by the owner:** so it is not the next change to this spec after all. It is settled after
-  Phase 2 and before anything is published, and it blocks Phase 3.
+  Phase 3 and before anything is published, and it blocks Phase 4.
 - **OQ-8** — ~~How does gate A2 treat satellites that manoeuvred, and low ones?~~ **RESOLVED
   2026-12-30, in review:** by a rule fixed in advance (§2.4). A2 counts the images with no
   manoeuvre between elements and image, leaves out at most a third, and prints the left out
@@ -867,8 +950,9 @@ page). That line is what shows it; the owner turns it on again.
   **Later on 2026-12-31, by the owner:** the line is now "Details and what is not known", and what
   it said is one click behind it. It stays in sight with every answer.
 - **OQ-10** — ~~How does Phase 1 ship?~~ **RESOLVED 2026-12-31, by the owner:** M1 to M3 are asked
-  again on Phase 2's page, as BM4, with "the first row" read as the first chance. When that
-  passes, Phase 1 gets its `shipped` date with Phase 2.
+  again on Phase 3's page, as BM4, with "the first row" read as the first chance. When that
+  passes, Phase 1 gets its `shipped` date with Phase 3. Phase 2 does not wait for that: it gets
+  its own when its gate passes.
 - **OQ-11** — ~~Do the speed buttons come before a place is chosen, and is there a box "only good
   quality"?~~ **RESOLVED 2026-12-31, by the owner:** Live, 60x and 300x are there from the start,
   because watching the satellites move is part of the first view; the strip comes with a place.
@@ -886,17 +970,13 @@ page). That line is what shows it; the owner turns it on again.
   owner; nothing is tried again. The answer itself is still open.
 - **OQ-14** — ~~A still picture of the map on the landing page, or the live one?~~ **RESOLVED
   2026-12-31, by the owner: a still.**
-- **OQ-15** — Is Phase 2 cut in two? *(design call: the owner; **blocks Phase 2's review**, since
-  a cut changes what is reviewed)* Without the globe it is still more than one plan can hold well:
-  four new parts of the engine with two outside references, then a whole page with three panels,
-  two themes and its own map data. *Proposed: cut after B5.* The first part is the engine, its
-  binding and B1 to B5. It shows nobody the observable, and is argued for because every picture
-  and number of the second part rests on it. The second is the page, with B6 to B11 and BM, and
-  the site after it moves down one number.
+- **OQ-15** — ~~Is Phase 2 cut in two?~~ **RESOLVED 2026-12-31, by the owner: yes, after B5.** The
+  engine is Phase 2 and the page Phase 3, and the public site moves to Phase 4. As one phase it
+  was more than one plan could hold well.
 
 ## 4. Implementation phases
 
-*Note, 2026-12-30: three are specified now. They are strictly sequential.*
+*Note, 2026-12-30: four are specified now. They are strictly sequential.*
 
 One phase is specified here. Work on image geometry and quality, a first simulated radar
 image, operations, and real scenes is expected later, and is not designed here.
@@ -1023,39 +1103,34 @@ record each prediction's outcome and A2's figures in a dated note at the end of 
 and on the model pages; state the commit plan in the phase's plan. Publishing is not part
 of it.
 
-### Phase 2 — the live map
+### Phase 2 — the engine for the live map
 
-*Produces the observable: yes, the whole of it, in the form that a visitor can use.*
+*Produces the observable: no. Nobody sees anything new at its end.* **Why it is worth doing
+alone:** every picture and number of Phase 3 rests on it, and each part has an outside reference
+or a second calculation to hold it to. A page built first would be judged by how it looks, and a
+wrong Sun or area looks like a right one. With this done, Phase 3 is planned on a fixed ground.
 
-**Scope.** §2.11. It depends on Phase 1's engine, binding and working, which stay.
+**Scope.** Of §2.11: "All physics in the engine" and "What the engine gives the page". **Phase 1's
+page stays as it is, and works.** Nothing in it uses the new calls yet.
 
-**Built in order.** It is written as one phase, for Phase 1's reason: the engine's part alone
-shows nobody anything. Whether it is cut after B5 is open (OQ-15). The order: `sun.rs`,
-`reach.rs`, the longest wait and their references, until B1 to B5 pass; then the binding and the
-worker; then the map, the list and the strip; then the panels and the sphere. No page work starts
-before B1 to B5 pass.
+**Built in order.** First B4's record of the engine as it is, before any change. Then `sun.rs` and
+B1; `reach.rs`, the points on the ground and B2; the longest wait and B3; B4 and B5; then the
+binding.
 
 - `crates/engine/src/`: `sun.rs` (the Sun's direction, its elevation at a place, the periods of
   day and night); `reach.rs` (outlines, height, nearest and farthest reach to the side);
   `earth.rs` (a point back to latitude, longitude and height, and a distance along the ground);
   `limits.rs` (the daylight limit, published; the periods of 24, 48 and 72 h, the 24 h after which
-  the age is in sight and the 30 s of the mark "~", assumed); `search.rs` (an `Opportunity` gains
-  `daylight`, a `FleetResult` gains `longest_wait`; nothing else in it changes).
-- `crates/wasm/src/lib.rs`: ground points of all satellites at a time; the Sun's elevation for
-  lists of latitudes and longitudes; day and night at a place for a period; the reach of one
-  satellite.
-- `web/src/`: the map and its projection, the sphere, the two themes, the strip, the clock (live,
-  60x, 300x, paused, playing), the worker, the card (search, examples, list), the one place for
-  panels and its three contents, the footer. `Working.tsx` stays, fitted to the panel, and loses
-  its line about the globe. `orbits.ts` stays as it is.
-- **Deleted:** `globe.ts`, `Results.tsx`, the old `App.tsx` and its styles, `a6-page.spec.ts`,
-  `@cesium/engine` in `package.json`, and in `vite.config.ts` the part that copies its files.
-- `web/map-data/`: the script that prepares the map, with the version and SHA-256 of each Natural
-  Earth file, and its result, about 1.2 MB.
+  the age is in sight and the 30 s of the mark "~", assumed); `search.rs` (`Opportunity` and
+  `FleetResult` gain what is listed above; nothing else in them changes).
+- `crates/engine/tests/`: one test file for each of B1 to B4, with B5's faults beside them.
+- `crates/wasm/src/lib.rs`: the four new calls. `crates/wasm/tests/native_vs_wasm.mjs`: the same
+  comparison for them.
+- `web/src/engine.ts`: the new shapes and calls, and no other file of the page.
 - `checks/sun.py`: writes B1's reference with Skyfield and JPL's DE421, a 17 MB file that the
   script fetches and the repository does not hold. `checks/distance.py`: writes B2's distances.
-- New dependencies: `@photostructure/tz-lookup` and `@fontsource/b612`, argued for in §2.11. No
-  other.
+- `docs/models/`: the pages and sections named in §2.11.
+- No new dependency.
 
 **Predictions**, written before any build.
 
@@ -1063,25 +1138,12 @@ before B1 to B5 pass.
 - **PR7** — The area and the search disagree at no moment that B2 judges.
 - **PR8** — The longest wait is within 1 s of the second calculation in all 18 cases, and none
   needs the tightened or loosened windows.
-- **PR9** — A frame takes under 8 ms for 95% of frames on the build machine, and under 30 ms on
-  the slowed phone size. *This one can miss:* the sketch's 2.6 and 4.0 ms were averages without a
-  satellite followed, city names or the sphere, and its area did not come from the engine.
-- **PR10** — The page loads 620 to 700 KB, compressed. Phase 1 loads 1,231 KB of script and engine
-  alone (measured).
-- **PR11** — A 72 h search takes under 2.5 s at the slowed phone size, and the map does not stop.
-- **PR12** — If a gate of the owner's fails at the first try, it is BM1's third part: what is not
-  known is one click away, behind a line that a visitor in a hurry does not open.
-- **PR15** — The first thing that B8 finds is on the phone: the controls of the sketch are 26 to
-  36 px high, and 44 is asked.
-- **PR16** — Glass costs more than drawing: if B9 fails, it is the count of frames shown and not
-  the drawing time, and the blur behind the card, the panel and the time controls is what has to
-  go.
 
-**Exit gate.** All of B and BM pass. These numbers were fixed on 2026-12-30, and those of B6 to
-B10 again on 2026-12-31 after two changes of design, before any code and any review. No automated
-test uses the network. A failed gate stops the build and goes to the owner; no number moves.
-
-*B — automated:*
+**Exit gate.** B1 to B5 pass. **Phase 1's automated gates end as they did:** A2 failed, all others
+passed, and among them A6 and A7 on Phase 1's page, unchanged, and A8 with the new calls in it, at
+its own tolerances. The numbers of B1 to B5 were fixed on 2026-12-30, and that of B2's distance on
+2026-12-31, before any code and any review. No automated test uses the network. A failed gate
+stops the build and goes to the owner; no number moves.
 
 - **B1 the Sun.** Against Skyfield with DE421, apparent position, no bending: 2,000 random moments
   from 2026 to 2035, each at a random place, **elevation within 0.02 deg**. And for A1's six
@@ -1113,6 +1175,57 @@ test uses the network. A failed gate stops the build and goes to the owner; no n
 - **B5 the checks can fail.** B1 must fail with the Sun 0.1 deg too far along its path; B2 with
   left and right swapped, and with the outer limit at 44 deg; B3 with the chance at the end of the
   longest wait left out.
+
+**Close-out.** `rules/`: `physics.md`, `search.md` and `binding.md` corrected; `page.md` needs
+nothing, and neither does the README, which links to the model pages as a whole. The outcome of
+PR6 to PR8 goes into a dated note in §5. When the exit gate passes, this phase gets its own
+`shipped` date.
+
+### Phase 3 — the live map
+
+*Produces the observable: yes, the whole of it, in the form that a visitor can use.*
+
+**Scope.** §2.11, all but what Phase 2 built. It depends on "What the engine gives the page", and
+on Phase 1's working, which stays.
+
+**Built in order.** The worker and the map; then the list and the strip; then the panels, the
+sphere and the choices kept in the browser; the old page goes last.
+
+- `web/src/`: the map and its projection, the sphere, the two themes, the strip, the clock (live,
+  60x, 300x, paused, playing), the worker, the card (search, examples, list), the one place for
+  panels and its three contents, the footer. `Working.tsx` stays, fitted to the panel, and loses
+  its line about the globe. `orbits.ts` stays as it is.
+- **Deleted:** `globe.ts`, `Results.tsx`, the old `App.tsx` and its styles, `a6-page.spec.ts`,
+  `@cesium/engine` in `package.json`, and in `vite.config.ts` the part that copies its files.
+- `web/map-data/`: the script that prepares the map, with the version and SHA-256 of each Natural
+  Earth file, and its result, about 1.2 MB.
+- `crates/`: nothing changes. If something must, the build stops and asks the owner.
+- New dependencies: `@photostructure/tz-lookup` and `@fontsource/b612`, argued for in §2.11. No
+  other.
+
+**Predictions**, written before any build.
+
+- **PR9** — A frame takes under 8 ms for 95% of frames on the build machine, and under 30 ms on
+  the slowed phone size. *This one can miss:* the sketch's 2.6 and 4.0 ms were averages without a
+  satellite followed, city names or the sphere, and its area did not come from the engine.
+- **PR10** — The page loads 620 to 700 KB, compressed. Phase 1 loads 1,231 KB of script and engine
+  alone (measured).
+- **PR11** — A 72 h search takes under 2.5 s at the slowed phone size, and the map does not stop.
+- **PR12** — If a gate of the owner's fails at the first try, it is BM1's third part: what is not
+  known is one click away, behind a line that a visitor in a hurry does not open.
+- **PR15** — The first thing that B8 finds is on the phone: the controls of the sketch are 26 to
+  36 px high, and 44 is asked.
+- **PR16** — Glass costs more than drawing: if B9 fails, it is the count of frames shown and not
+  the drawing time, and the blur behind the card, the panel and the time controls is what has to
+  go.
+
+**Exit gate.** B6 to B11 and BM1 to BM4 pass, and the gates of Phase 2 end as they did, but for
+A6, whose page is gone. These numbers were fixed on 2026-12-30, and those of B6 to B10 again on
+2026-12-31 after two changes of design, before any code and any review. No automated test uses the
+network. A failed gate stops the build and goes to the owner; no number moves.
+
+*B — automated, continued:*
+
 - **B6 the page, point by point.** Playwright on the built page, with the frozen list, a fixed
   clock and a stub, in three windows, **1440 x 900, 1280 x 640 and 390 x 844**, in the dark theme.
   One test or more for each numbered point of §2.11:
@@ -1229,18 +1342,19 @@ test uses the network. A failed gate stops the build and goes to the owner; no n
 - **BM3** — The first two questions of BM1, on your own phone. Fails as BM1 does.
 - **BM4** — M1 to M3 of Phase 1 (OQ-10). M2 is where you say why one satellite cannot.
 
-**Close-out.** `rules/`: `page.md` is written anew, `physics.md`, `search.md` and `binding.md`
-corrected, and a rule for the map, its data and its colours added. The model pages of §2.11. In
-the README: what it does, "on the map" for "on the globe", how it is built, §2.3's sentence, and
-the new credits, with CesiumJS out. **In `CLAUDE.md`, in the first paragraph and the observable,
-"on the globe" becomes "on the map"**, not before: until this phase is built the page is a globe.
-The predictions' outcome goes into a dated note in §5.
+**Close-out.** `rules/`: `page.md` is written anew, and a rule for the map, its data and its
+colours added. In `reach.md`, how Miller's map stretches an area near the poles. In the README:
+what it does, "on the map" for "on the globe", how it is built, §2.3's sentence, and the new
+credits, with CesiumJS out. **In `CLAUDE.md`, in the first paragraph and the observable, "on the
+globe" becomes "on the map"**, not before: until this phase is built the page is a globe. The
+outcome of PR9 to PR12, PR15 and PR16 goes into a dated note in §5. When BM4 passes, Phase 1 gets
+its `shipped` date with this phase (OQ-10).
 
-### Phase 3 — the public site
+### Phase 4 — the public site
 
 *Produces the observable: yes, for people other than the owner.*
 
-**Scope.** §2.12. It starts when Phases 1 and 2 are merged and OQ-7 is settled: GitHub runs a
+**Scope.** §2.12. It starts when Phases 1 to 3 are merged and OQ-7 is settled: GitHub runs a
 schedule only from the default branch.
 
 - `.github/workflows/site.yml`: build, test, fetch, publish, as in §2.12. Actions are pinned to a
@@ -1260,9 +1374,9 @@ schedule only from the default branch.
 **Exit gate.** C1 to C7 pass, then the owner says yes at CM1, then C8 passes on the live site.
 Numbers fixed on 2026-12-30. No test asks CelesTrak.
 
-- **C1 automatic run.** On the pull request, every automated gate of Phases 1 and 2 but B9 ends on
-  GitHub as it does on the build machine. The publishing step is skipped without `PUBLISH`, shown
-  by that run. *A failure means* that the result depends on one computer.
+- **C1 automatic run.** On the pull request, every automated gate of Phases 1 to 3 that still
+  stands, but B9, ends on GitHub as it does on the build machine. The publishing step is skipped
+  without `PUBLISH`, shown by that run. *A failure means* that the result depends on one computer.
 - **C2 links and content.** The five parts of §2.12 are there in that order, in at most 400 words,
   and the failed gate is in the same type size as the passed one. Served from `/qhawaq/`, every
   link inside the site leads to a page and a section that exist. Links to other sites are listed,
@@ -1297,7 +1411,7 @@ dated note. OQ-2, OQ-12 and OQ-13 are closed.
 
 ### Later — the globe
 
-*Not a phase yet: no plan, no gates, nothing to review. It comes after Phase 3, and gets its
+*Not a phase yet: no plan, no gates, nothing to review. It comes after Phase 4, and gets its
 number and its place in the list above when it is specified.*
 
 A click on the sphere makes it large: the globe fills the window and the map goes to the sphere's
@@ -1412,6 +1526,8 @@ under 5 deg shorter than that. It now looks every 0.01 s near a limit. No tolera
 
 ### 2026-12-30 — How Phase 1's page was received: the manual gate did not pass
 
+*Phases are numbered here as before the cut: Phase 2 is now 2 and 3.*
+
 **The owner did gate M on 2026-12-30. It did not pass:**
 
 - **Motion was too slow to see.** The page has real time only. The globe was also hard to move
@@ -1430,12 +1546,16 @@ before anything is merged, so both phases merge together. How Phase 1 then ships
 
 ### 2026-12-30 — Phases 2 and 3 added
 
+*Phases are numbered here as before the cut: Phase 2 is now 2 and 3, and Phase 3 is now 4.*
+
 Both were added after acceptance and neither has been reviewed. The text of Phase 1 is unchanged,
 except for dated notes beside sentences that the new phases change. The measurements marked as
 such in §2.11 used throwaway scripts that are not in the repository; the gates repeat those that
 matter.
 
 ### 2026-12-31 — Phase 2's design changed before its review
+
+*Phases are numbered here as before the cut: Phase 2 is now 2 and 3, and Phase 3 is now 4.*
 
 **Decided by the owner, before any code and before any review.** The first draft of §2.11 put the
 answer in a panel at the side, with a heading and sentences. The owner judged that panel to be a
@@ -1460,6 +1580,8 @@ in B2. B1, B3 to B5, B10 and B11 do not change.
 
 ### 2026-12-31 — Phase 2 changed again before its review: a list, facts, no globe
 
+*Phases are numbered here as before the cut: Phase 2 is now 2 and 3, and Phase 3 is now 4.*
+
 **Decided by the owner, before any code and before any review.** §2.11 and the gates are written
 for it. The entry above stands as the record of the step before.
 
@@ -1483,3 +1605,18 @@ working. City names are off at first. CesiumJS and Phase 1's page are deleted.
 | C5, C6 | with the globe; age in sight | without; age in the panel, in sight from 24 h on | follow §2.11 |
 
 B1 to B5, B8 and B11 keep their numbers. B8 gains the list, the switches and where the focus goes.
+
+### 2026-12-31 — Phase 2 cut in two before its review
+
+**Decided by the owner** (OQ-15), before any code and before any review.
+
+| Phase | What | Gates | Predictions |
+|---|---|---|---|
+| 2 | the engine for the live map, its binding and references | B1 to B5 | PR6 to PR8 |
+| 3 | the page | B6 to B11, BM1 to BM4 | PR9 to PR12, PR15, PR16 |
+| 4 | the public site | C1 to C8, CM1 | PR13, PR14 |
+
+**No number of any gate moved,** and gates and predictions keep their names. New are the list of
+what passes from Phase 2 to Phase 3 (§2.11), and that Phase 2 ends with Phase 1's gates as they
+were. Phase 1's page and CesiumJS are deleted in Phase 3. Notes and answers in §1 to §4 that named
+a phase by its old number have the new one; the entries above keep the old, and say so.
