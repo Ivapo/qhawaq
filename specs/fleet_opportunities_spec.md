@@ -15,7 +15,7 @@ phases:
     by: null
   - name: "Phase 2 — the engine for the live map"
     reviewed: 2026-12-31
-    shipped: null
+    shipped: 2026-12-31
     cut: null
     by: null
   - name: "Phase 3 — the live map"
@@ -1767,3 +1767,58 @@ B1, B3 and B4 keep their numbers. B1 now names its four moments and B4 its recor
 limits, radius and the age of the elements), and the table of where each thing on the page comes
 from. **Corrected:** the squint error of an area's edge was given as 0.04 deg and is 0.09 with
 corners 2.5 deg apart; the edges of one squint now have twice as many.
+
+### 2026-12-31 — Phase 2 as built: the numbers, the predictions, and where the text was read closely
+
+**The exit gate passes:** B1 to B5, B12 and B13. Phase 1's automated gates end as they did before the first
+change: A2 failed with the same 88.4%, all others passed, A6 and A7 on the unchanged page among them.
+
+| Prediction | Outcome |
+|---|---|
+| PR6, the Sun within 0.01 deg everywhere B1 looks | **Missed,** by one case of 2,000: 0.0110 deg. The rest are under 0.01. The formula itself is published as good to 0.017, and B1 allows 0.02. The review had found 0.0104 |
+| PR7, area and search disagree nowhere | **Held.** 57,240 cases, none wrong on either side or either outline |
+| PR8, the longest wait within 1 s, without need of the tightened or loosened windows | **Held.** 18 of 18, at most 0.57 s from the nominal count |
+| PR17, a frame of 2 to 3.5 ms | **Missed, on the good side:** 1.5 ms at the median, 1.58 at 95%. The estimate came from a stand-in in JavaScript and from a search in the browser. Both probably overstate what the engine's sines and SGP4 cost |
+
+**B2, by set:**
+
+| Set | Cases | Not judged, outer and inner | Inside, outer: left, right | Inside, inner: left, right |
+|---|---|---|---|---|
+| A1's windows | 32,440 | 0.60%, 0.67% | 5,829, 3,797 | 3,081, 2,089 |
+| Random places | 20,000 | 0.43%, 0.36% | 991, 989 | 571, 578 |
+| Edges | 4,800, 400 for each of 12 kinds | none | half of the cases, by design | the same |
+
+Of each 400 at the edges, 132 to 158 are above 70 deg of latitude and 48 to 58 have an outline across 180 deg. The
+distance along the ground is within 0.560% of GeographicLib's.
+
+**B13:** the point below a satellite is within 0.041 km of Skyfield's on the ground, 2,048 cases. The reach is within
+0.411% of the triangle. Of A1's 1,621 chances, 373 are by day and 43 carry "~".
+
+**B12,** in ms, 600 rounds, in Node 24.12 on an Apple M3, nothing else running:
+
+| Call | Times a frame | Median | 95% | Largest |
+|---|---|---|---|---|
+| `ground_points`, 64 satellites | 13, together | 0.388 | 0.403 | 0.510 |
+| `reach`, one satellite, its JSON read | 1 | 0.233 | 0.259 | 0.326 |
+| `sun_elevations`, 176 x 240 | 1 | 0.232 | 0.244 | 0.256 |
+| `sun_elevations_at`, 7,407 points | 1 | 0.250 | 0.260 | 0.346 |
+| `sun_elevations_at`, 9,000 points | 1 | 0.305 | 0.315 | 1.437 |
+| `ground_track`, 231 moments | 1 | 0.104 | 0.108 | 0.116 |
+| **The whole frame**, 4 allowed | | 1.515 | **1.577** | 2.676 |
+| `day_and_night`, 72 h, in the worker | | 0.160 | 0.172 | 0.181 |
+| `search`, Helsinki, 72 h, in the worker | | 169 | 171 | 171 |
+
+**A corner of the reach** comes from the triangle on a round Earth, corrected with `view` and the triangle's own slope.
+Three or four looks are enough, where bisection needs over 20.
+
+**Where the text was read closely:**
+
+- **"Not judged" in B2** is taken literally: near a limit of incidence **or** of squint, whatever the other
+  is. Each outline is counted against its own limits, and the 1% holds for each.
+- **A change from day to night** is one moment, the first of the period that begins there. So two periods share it, and
+  there is no gap.
+- **The longest wait where a chance is always open** has a length of 0. It is not `null`.
+- **More files changed than the scope names.** `bisect` and `Edge` moved from `search.rs` to `time.rs`,
+  because the Sun uses both. The points on the ground are in `orbit.rs`, and `angle_between` is in `vector.rs`. B4
+  finds the same chances after it as before.
+- **What the engine gives the page** is as §2.11 says, with no departure.

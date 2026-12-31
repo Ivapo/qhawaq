@@ -2,5 +2,5 @@
 
 # Specs
 
-- **[fleet-opportunities](fleet_opportunities_spec.md)** — `qhw-001` · accepted · pending
+- **[fleet-opportunities](fleet_opportunities_spec.md)** — `qhw-001` · accepted · partial
   The live ICEYE fleet on a map in the browser; pick a place and get the next chances to image it, or the reason a satellite has none, with the working shown; then the public site.

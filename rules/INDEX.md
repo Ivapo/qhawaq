@@ -2,13 +2,13 @@
 
 # Rules
 
-- **[binding](binding.md)** — generated 2026-12-30 · 4 sources · 17/40 lines
+- **[binding](binding.md)** — generated 2026-12-31 · 5 sources · 29/40 lines
   what crosses between the engine and the page, in which form, and what has to stay in step
 - **[orbit-data](orbit-data.md)** — generated 2026-12-30 · 2 sources · 17/40 lines
   when the page asks CelesTrak, what it keeps, what it falls back on and what it says about it
 - **[page](page.md)** — generated 2026-12-30 · 8 sources · 28/60 lines
   what the page shows and draws, where its numbers come from, its clock, and how it is built
-- **[physics](physics.md)** — generated 2026-12-30 · 10 sources · 43/60 lines
-  the engine's building blocks below the search: units, time scale, frames, Earth shape, viewing angles and their signs, the orbit model and its errors, and how constants and checks carry origin
-- **[search](search.md)** — generated 2026-12-30 · 2 sources · 35/60 lines
-  how opportunities are found, what a result carries, where a search stops, and which reason a satellite without an opportunity gets
+- **[physics](physics.md)** — generated 2026-12-31 · 12 sources · 59/60 lines
+  the engine's building blocks below the search: units, time scale, frames, Earth shape, viewing angles and their signs, the orbit model and its errors, the Sun and the days, the area a satellite can reach, and how constants and checks carry origin
+- **[search](search.md)** — generated 2026-12-31 · 3 sources · 41/60 lines
+  how opportunities are found, what a result carries, where a search stops, and which reason a satellite without an opportunity gets; the longest wait; the native answers on the command line
