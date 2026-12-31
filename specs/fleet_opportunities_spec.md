@@ -5,7 +5,7 @@ note: >
   The live ICEYE fleet on a map in the browser; pick a place and get the next chances to
   image it, or the reason a satellite has none, with the working shown; then the public site.
 status: accepted
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 
 phases:
   - name: "Phase 1 — the live fleet and its imaging opportunities"
@@ -38,7 +38,8 @@ reference: null
 **The observable: pick a place on the globe and see which real satellite can image it next,
 when, and why the others cannot.**
 
-*Note, 2026-12-30: from Phase 2, "on the map" (§2.11). The globe becomes a second view.*
+*Note, 2026-12-30: from Phase 2, "on the map" (§2.11). The globe comes back later, as a phase of
+its own (§4).*
 
 The end state, with invented values:
 
@@ -160,8 +161,9 @@ not public.
 
 - One sentence, always visible above the results in every state, not in a tooltip or a
   footer: **"Geometry from public orbits. Not known: whether a satellite is working, busy
-  or for sale."** *(Note, 2026-12-31, by the owner: from Phase 2 this is one quiet line in the card, in sight
-  whenever an answer is, and the whole sentence is behind the name, §2.11.)*
+  or for sale."** *(Note, 2026-12-31, by the owner: from Phase 2 the app has a line in its place, in
+  sight with every answer, "Details and what is not known". It opens the same content as facts. The
+  whole sentence stands on the landing page and in the README, §2.11, §2.12.)*
 - The words are "can image" and "opportunity". Never "will image", "available", "scheduled"
   or "book".
 - The page says it is independent of ICEYE.
@@ -388,7 +390,8 @@ Model pages in Phase 1, each with its equation, limits and check: `orbit.md`,
 
 ### 2.9 The globe
 
-*Note, 2026-12-30: from Phase 2 this is the second view, and its base map changes (§2.11).*
+*Note, 2026-12-31: from Phase 2 the page has no globe and no CesiumJS (§2.11). A globe may come
+back after Phase 3 (§4).*
 
 - **CesiumJS**, Apache-2.0, on WebGL. The `@cesium/engine` package alone: 28 MB unpacked
   against 81 MB for `cesium` (npm, checked).
@@ -424,45 +427,44 @@ map, a field to type in and three places to try.
 
 1. **The map is the page.** It fills the window above a footer of one line. It has every satellite
    at its present position, with its last 7 minutes of path as a fading trail, and shade where it
-   is night. Coastlines, lakes, borders and city names are drawn as lines and text, and listed
-   cities are small lights at night; no picture of the Earth is loaded.
+   is night. Coastlines, lakes and borders are drawn as lines, and listed cities are small lights
+   at night; no picture of the Earth is loaded. City names are off at first (point 12).
 2. **One small card floats at the top left.** It holds the search field and, under it, three
    example places, each with the time to its next chance. There is no heading and no sentence. A
-   place is chosen by a click on the map, a name, or typed coordinates. A click within 12 pixels
-   of a listed city takes the city. The field finds satellites by name too, so that one can be
-   followed without a mouse.
-3. **A chosen place turns the card into its answer:** the name, with the time there if it differs;
-   the time to the next chance, in large type; the number of chances and the longest wait; the
-   next three chances. Each of those has its time, good or lower, by day or at night, and how long
-   until then. "Show all" gives every chance, in groups by day and by night. A cross goes back to
-   the examples.
-4. **Time floats at the bottom centre:** Pause, Live, 60x, 300x and the clock, from the start.
-   When a place is chosen the strip joins them, with "Next chance" and the period: 24 hours, or 48
-   or 72. The strip carries the place's day and night, a mark for each chance, and a handle at the
-   moment on the map, which can be dragged.
+   place is chosen by a click on the map, a name, or typed coordinates. The field finds satellites
+   by name too, so that one can be followed without a mouse.
+3. **A chosen place turns the card into a list.** Its head has the name, a small clock with the
+   time there and the difference from the visitor's, as in "04:54 +1 h", and a cross that brings
+   the examples back. Where the two clocks agree there is no difference to show. A long name puts
+   the clock under it; no name is cut short. Under the head is every chance of the period in one
+   list, which scrolls inside the card. The card ends above the time controls. How a row reads is
+   below.
+4. **Time floats at the bottom:** Pause, Live, 60x, 300x and the clock, from the start. When a
+   place is chosen the strip joins them, with "Next chance" and the period: 24 hours, or 48 or 72.
+   The strip carries the place's day and night, a mark for each chance, and a handle at the moment
+   on the map, which can be dragged.
 5. **A chosen chance is played.** The radar's area moves across the ground, and the place is lit
    from the chance's start to its end. The play starts 2 minutes before and goes slower while the
-   chance is open. Under the chance's row the card says what is happening ("On its way, 640 km
-   from here", "Can image it now", "Out of reach again"), then the satellite, its distance, the
-   length of the chance and how good its time is.
-6. **A click on a satellite follows it.** The map draws its path and its present area. The card
-   gives its height, how near and how far it reaches to each side, and what green and amber mean.
-7. **Behind a click, in the card:** "Why n satellites cannot" and "How this was worked out". The
-   first groups the satellites by reason, and each name opens its numbers. The second is Phase 1's
-   working, whole: every value with its origin, the assumed ones marked.
-8. **Times are the visitor's own,** with the place's beside them when the two differ.
-9. **The globe is a second view,** opened by a button beside the zoom buttons. It shows the same
-   moment, place and chosen chance, and nothing of it is loaded until it is opened.
+   chance is open. Its row in the list shows how good its time is, and says "on its way", "now" or
+   "passed".
+6. **A click on a satellite follows it.** The map draws its path and its present area, and a panel
+   gives its facts.
+7. **One line stands under the list: "Details and what is not known".** It opens a panel of facts
+   (below). It does not scroll away.
+8. **Times are the visitor's own,** in the list and on the strip. The place's clock is in the
+   card's head.
+9. **A small live sphere sits at the bottom left,** beside the time controls. The middle of the
+   map is its middle. On it are the shade of night, the satellites and the chosen place. **It is a
+   picture and not a control** (below).
 10. **It works on a phone,** from 390 px wide. The card is at the top, time at the bottom, the map
-    between.
-11. **The footer holds four things:** the number of satellites on the left; on the right the
-    position under the pointer, the switch between dark and light, and the name "Qhawaq". On a
-    phone there is no pointer and no position. **The name opens a small panel** with the credits,
-    "not affiliated with ICEYE", the full sentence of §2.3, where the orbits came from, and the
-    evidence: 276 of 276 images inside, and A2's failure (88.4%, where 95% was needed), side by
-    side in the same size.
-12. **Two themes, dark first.** The choice is kept in the browser and is set before the first
-    picture. Night is darker than day in both.
+    between. There is no sphere.
+11. **The footer holds five things:** the number of satellites on the left; on the right the
+    position under the pointer, the switch for city names, the one between dark and light, and the
+    name "Qhawaq". On a phone there is no pointer and no position. **The name opens a panel** with
+    the sources and the checks.
+12. **Two themes, dark first, and city names on request.** Both choices are kept in the browser
+    and are set before the first picture. Night is darker than day in both themes. The chosen
+    place always has its name.
 
 On a trackpad two fingers move the map and a pinch zooms. A mouse wheel zooms, dragging moves, and
 there are buttons for zooming in, zooming out and the whole world.
@@ -473,18 +475,102 @@ Live, wherever it had been moved to. While time is live and no chance is chosen,
 again when the first chance ends, and every 10 minutes. Without a place, 60x and 300x run up to 72
 h ahead and stop there; with one, to the end of the period.
 
-**What this changes in the sections above.** Phase 1's text stays as the record.
+#### A row of the list (decision, recorded)
+
+| Part | What it shows |
+|---|---|
+| Band, at the left edge | light by day, dark at night |
+| Time | the start, to the minute |
+| Quality | a tall bar and "good", or a short one and "lower" |
+| Right end, first row | how long from now: "in 7 min"; "in a moment" under a minute; "now" if it is open |
+| Right end, later rows | how long after the start of the row above: "+16 min" |
+
+- **The gaps are for the rhythm, and they add up.** Each is the difference between two times as
+  they are shown, not of the exact ones rounded: from 04:52 to 04:55 is "+3 min" at any seconds.
+  Two starts in one minute give "+0 min". Only a night on which the visitor's clock changes breaks
+  the sum.
+- **A gap is not the longest wait.** A gap runs from start to start, between chances. The wait
+  runs from end to start and counts both ends of the period. The wait is a fact in the panel.
+- **The first row counts from the visitor's own clock,** also while the map shows another moment.
+- **Day turns to night on a thin line of its own,** with a small sun or moon and the time. The
+  line of the rows now on top stays in sight while they scroll. Without it a long night would show
+  a dark band alone, which in the dark theme has 1.3 to 1 against the card (worked out).
+- **A new date gets a thin line too,** "Fri 1 Jan". Times repeat after 24 h, and where the Sun
+  neither rises nor sets nothing else would tell the days apart.
+- **A screen reader hears each row whole:** time, quality, "by day" or "at night", and the gap
+  with what it is measured from.
+- **The chosen row** adds the measured error of its time, "±1.2 s", or "not measured". At its
+  right end the state (point 5) stands in place of the gap.
+- When the page searches again, the list stays where the reader had scrolled it.
+- With no chance at all the list says "No chance in 24 h", and nothing else.
+
+#### The panels: facts only (decision, recorded)
+
+**Three things open a panel:** the line under the list, a satellite, and the name in the footer.
+All three use one place, at the right edge, half way up, between the zoom buttons and the time
+controls. **One is open at a time, and nothing on the page lies over anything else.** A panel too
+long for its place scrolls inside. On a phone it stands where the card was, and the card is back
+when it closes. Escape closes it, and so does its cross.
+
+**A fact is a short name and a short value.** No sentences.
+
+| Panel | Facts, in this order |
+|---|---|
+| Details: the chosen chance | distance and side, how long it is in reach, angle, the angles allowed and good, time error with its number of images, age of its orbit; **"All values"** opens Phase 1's working, whole |
+| Details: the period | chances and how many good, longest wait, satellites with a chance, orbits (public, and their age); and only when there are any, times marked "~", searches that stopped early |
+| Details: "Cannot" | each reason with its number of satellites. One click opens them, each with the numbers of §2.7; a satellite's name opens Phase 1's working for it |
+| Details: "Not known" | working, busy, for sale: "not public" |
+| A satellite | height, reach to each side, next chance at the place, what green and amber mean |
+| Qhawaq: checks | inside a chance, "276 of 276"; within 2 s, "88%, target 95%: missed"; age of the orbits in that test; its data, with credit and license |
+| Qhawaq: sources | orbits, when and how fetched, map, time zones with their credit, typeface, "about an hour off near a border", ICEYE: "not affiliated" |
+
+- **Without a chosen chance the first part is absent,** and the panel starts with the period.
+- **The names of the reasons:** "Too far", "Never side-on", "Never rises", "Old orbit", "Orbit
+  unusable". The second is §2.7's reason 5. The sketch calls it "Overhead", which §2.7 rules out,
+  because it is not true of every case.
+- **Distance and angle are those at the moment shown** (§2.2), as in the working.
+- Closing the satellite's panel stops following it. The cross on the card closes "Details". A
+  satellite or a chance chosen anew changes what is open and adds nothing.
+
+#### The small sphere, and the globe that is not here (decision, recorded)
+
+**The globe leaves this phase,** by the owner's decision. It gets its own later, once the site is
+public (§4). The sphere holds its place until then.
+
+- **Drawn by hand** on a plain canvas, from the map's own land. No library.
+- **It shows nothing that the map does not know:** the same points for the satellites, and its
+  night from the same table of the Sun's elevation. So it adds no physics to the page.
+- **It must not look like a button.** The pointer stays an arrow, nothing lights up under it, the
+  keyboard passes it by, and a screen reader is not told of it. A click on it does nothing, and
+  above all does not choose the place on the map behind it, as it would in the sketch.
+
+**What happens to Phase 1's page.** It is not in the built site, and neither is `@cesium/engine`.
+Once the new page stands nothing uses either, so both are deleted, with the files and settings
+that served them (§4). They stay in the history, at `ebdb1f6`. A later globe need not use
+CesiumJS.
+
+#### City names
+
+A name covers map, and most visitors need few of them. With names off, **a listed city under the
+pointer shows its name, and a click there takes that city.** Only cities of a rank that is named
+at the present zoom count, so more of them do as one zooms in. Without that limit, 12 pixels on
+the whole map are about 3 deg, and nearly every click on land would jump to some town. Whoever has
+no pointer, on a phone or with a keyboard, uses the search field.
+
+#### What changes in the sections above
+
+Phase 1's text stays as the record.
 
 | Section | It said | From Phase 2 |
 |---|---|---|
 | 1, observable | pick a place on the globe | pick a place **on the map** |
 | 1.1 | no timeline to scrub | the time strip |
 | 2.2 | one row per satellite, its next opportunity | every chance of every satellite, in order of start |
-| 2.3 | its sentence above the results in every state | a line with every answer (below); the whole sentence behind the name |
-| 2.5 | source, time and any failure of the orbits always shown | their age with every answer; the rest behind the name |
+| 2.3 | its sentence above the results in every state | "Details and what is not known" with every answer (below) |
+| 2.5 | source, time and any failure of the orbits always shown | their age one click away, and in sight from 24 h on; the rest behind the name |
 | 2.5, 2.7 | 72 h | 24 h, or 48 or 72 h by choice. A reason holds for the period shown, and says which |
-| 2.8 | every value on screen links to its model page | every value in the working does |
-| 2.9 | the globe is the view, on Natural Earth II tiles | the map is; the globe is drawn from the map's data |
+| 2.8 | every value on screen links to its model page | every value in the working does, behind "All values" |
+| 2.9 | the globe is the view, on Natural Earth II tiles | the map is; there is no globe |
 | 2.9, A6 | the credit line is in sight | behind the name, one click away (below) |
 | 5, the condition on A2 | every opportunity shows how good its time is | shown when a chance is chosen (below) |
 
@@ -506,7 +592,8 @@ engine gives both, and the page only turns degrees into pixels and colours.
 - **Day at a place:** the Sun's centre is above -0.8333 deg, no bending added. Published: [US
   Naval Observatory](https://aa.usno.navy.mil/faq/RST_defs), 16 arcminutes for the Sun's radius
   and 34 for the air. It is a `Check`, so each chance carries the Sun's elevation and the limit.
-  It is taken at the moment shown (§2.2). The shade on the map begins at the same limit, so that
+  It is taken at the chance's start, the time that the row and the strip show, so that a row is on
+  the right side of the line for sunrise. The shade on the map begins at the same limit, so that
   picture and word agree; how fast it darkens below that is a choice of drawing.
 - **The area a satellite can reach**, in `reach.rs`: on each side, the outline of 5 to 45 deg of
   incidence and up to 45 deg of squint, and inside it that of 20 to 40 deg. A corner is found by
@@ -521,10 +608,10 @@ engine gives both, and the page only turns degrees into pixels and colours.
   visitor waits through them. One that is cut by the end of the period is marked, and reads "at
   least". With no chance the wait is the whole period. If the search of any satellite stopped
   early (§2.7), the page says so beside it. It is measured from the end of one chance to the start
-  of the next, not from start to start. For Helsinki it is 2 h 37 min in the first 24 h of A1's
-  period, with 72 chances (from A1's reference).
+  of the next, not from start to start as the list's gaps are. For Helsinki it is 2 h 37 min in
+  the first 24 h of A1's period, with 72 chances (from A1's reference).
 - **Where a satellite is on the map:** latitude, longitude and height above the ellipsoid come
-  from the engine too. So does the distance that the card gives, from the point under the
+  from the engine too. So does the distance that the panel gives, from the point under the
   satellite to the place along the ground, on a round Earth of 6,371 km: up to about 0.6% off
   (assumed; B2 checks it), and shown to 10 km.
 - **Search in a worker** (decision, recorded). A 72 h search takes up to 536 ms on the build
@@ -536,26 +623,28 @@ Model pages: `sunlight.md` and `reach.md` are new; the longest wait is a section
 
 #### How good the times are (the condition on A2)
 
-The condition stays: a page must not show more precision than is known. The examples, the answer
-and the lists give times **to the minute**. Seconds, and the length of a chance, appear only on
-the chosen one, and there the measured figure stands beside them, or, where there is none, "how
-far off its time can be was not measured". **A chance whose figure is over 30 s, or not measured,
-says "time less sure" in the list itself**, because there a minute is already too fine. In the
-2026-12-30 list 3 of the 64 satellites are under 390 km, where nothing was measured.
+The condition stays: a page must not show more precision than is known. The examples and the list
+give times **to the minute**. Seconds, and the length of a chance, appear only for the chosen one,
+and there the measured figure stands beside them, or that there is none: in its row, and with the
+number of images in the panel. **A time whose figure is over 30 s, or not measured, has "~" before
+it in the list, "~04:52"**, because there a minute is already too fine. A screen reader hears
+"about". The panel says what the mark means and how many have it. In the 2026-12-30 list 3 of the
+64 satellites are under 390 km, where nothing was measured.
 
 #### What stays in sight, and the credits
 
-- **With every answer, at the foot of the card: "Public orbits, 5 h old. Not known: if a satellite
-  is working, busy or for sale."** (OQ-9). It keeps every part of §2.3's sentence, in fewer words
-  and quiet type. It does not scroll away: a long list, or a small phone, scrolls above it. Over
-  24 h the age becomes a warning in the same place: "These orbits are 2 days old. The times are
-  less sure."
-- **The examples do not carry it** (decision, recorded). "Helsinki, in 7 min" names no satellite
-  and offers nothing to act on. Whoever wants more clicks, and meets the line with the answer.
-  When every satellite's elements are too old, the examples say "orbits too old" in place of a
-  time.
+- **With every answer: the line "Details and what is not known"** (OQ-9), whole, under the list.
+  It names the gap in what the page knows, and one click gives its content: every part of §2.3's
+  sentence, as facts.
+- **Old orbits are said without a click.** The age of the orbits is a fact in the panel. Over 24 h
+  the line itself begins with it: "Orbits 2 days old. Details and what is not known". Otherwise a
+  visitor could read a list of poor times and never know.
+- **The examples do not carry the line** (decision, recorded). "Helsinki, in 7 min" names no
+  satellite and offers nothing to act on. Whoever wants more clicks, and meets the line with the
+  answer. When every satellite's elements are too old, the examples say "orbits too old" in place
+  of a time, and so does the list of a chosen place, with the age and the limit.
 - **The credits and "not affiliated" are behind the name "Qhawaq"**, which is always in sight. To
-  a screen reader the button is called "Qhawaq: credits and checks". Checked against what the
+  a screen reader the button is called "Qhawaq: sources and checks". Checked against what the
   sources ask:
 
 | Source | Asks for | Here |
@@ -565,7 +654,6 @@ says "time less sure" in the list itself**, because there a minute is already to
 | Open image metadata, CC BY 4.0 | credit, license and changes, in any reasonable manner | behind the name, beside the figures from it |
 | Time zone borders, ODbL | a notice that the data is from it (OQ-12) | behind the name |
 | B612, OFL 1.1 | its copyright and license go with the font files | a text file beside them, linked from behind the name |
-| CesiumJS | its own credit | on the globe, as it comes |
 
 §2.9 gives the credit's wording and never said that it must always be in sight; only gate A6 did.
 
@@ -573,14 +661,15 @@ says "time less sure" in the list itself**, because there a minute is already to
 
 Satellites are small points in cyan with a soft glow and a trail as thin as a hair. The followed
 one is white with a ring, or, by day in the light theme, dark cyan with a ring. The chosen place
-is pink. **Green and amber mean good and lower, and nothing else.** The card, the time controls
-and the buttons are glass: the map shows through a little.
+is pink. **Green and amber mean good and lower, and nothing else.** The card, the panels, the time
+controls and the buttons are glass: the map shows through a little.
 
 | | Dark | Light |
 |---|---|---|
 | Sea, land | `#142744`, `#33496a` | `#cfdfe9`, `#f3f5f1` |
 | Night, laid over at 86% | `#040810` | `#142042` |
 | Strip: day, night | `#52709c`, `#0a1222` | `#d6e5ee`, `#1b284e` |
+| The list's band: day, night | `#8fb1e0`, `#1b2a45` | `#a9c6da`, `#1b284e` |
 | Text, quiet text | `#d8e0f0`, `#8a9bbd` | `#0f172a`, `#526174` |
 | Card (opacity), footer | `#0b1324` (88%), `#070e1a` | `#ffffff` (92%), `#ffffff` |
 | Links and the pressed row | `#22d3ee` | `#0c6b86` |
@@ -597,6 +686,8 @@ out the same way). Three things are added for the same reason:
   2.9 to 1;
 - the strip's handle has a thin dark outline in the dark theme and a white one in the light;
 - the good part of an area has its own edge, so that good and lower do not differ by colour alone.
+
+The switch for city names changes its picture between on and off, not only its colour.
 
 #### Drawing and data
 
@@ -618,13 +709,10 @@ out the same way). Three things are added for the same reason:
   them, for 2.8% of random points on land and 24% at sea (measured). So:
   - the script that prepares the map stores the right zone for those places, found with `geo-tz`,
     which is not shipped;
-  - for any other point the page writes "about" before the place's time, and the text behind the
+  - for any other point the place's clock has the same "~" before it, and the panel behind the
     name says that near a border it can be an hour or more off.
 - **Typeface: B612**, regular and bold, Latin, from `@fontsource/b612` 6.0.0: 34 KB, served by the
   page itself. It was drawn for aircraft screens: figures stay apart at small sizes.
-- **Globe:** CesiumJS as in §2.9, loaded when opened. Its Earth is the map's own land, lakes and
-  borders, painted once on a canvas, in place of the coarse tiles. That CesiumJS takes a canvas as
-  its picture is **assumed**. If it does not, the tiles stay.
 - **The build works from any sub-folder of a site.** Every address is relative.
 
 **Left out:** cloud cover, any radar image or its resolution, satellites under other names (OQ-6),
@@ -645,14 +733,13 @@ picture of the map, and the way into the app. Then five short parts, in this ord
    apart
    ([source](https://doc.esri.com/en/arcgis-pro/latest/help/analysis/image-analyst/introduction-to-synthetic-aperture-radar.html)).
    So a satellite right overhead cannot image the place below it, and one far to the side is too
-   low in the sky. This is the part that visitors do not expect, and two of the reasons in "Why
-   the others cannot" rest on it. It also says why day or night does not matter to a radar, though
-   the app shows it.
+   low in the sky. This is the part that visitors do not expect, and two of the reasons under
+   "Cannot" rest on it. It also says why day or night does not matter to a radar, though the app
+   shows it.
 4. **How it was checked:** against another calculation, and against real images. The failed gate
    stands as large as the passed one, with ICEYE's credit for the images' data.
-5. **What is not known:** whether a satellite is working, busy or for sale; how good the times
-   are, and that they get worse as orbits age; that the limits come from a public document and
-   some of their use is assumed.
+5. **What is not known:** §2.3's sentence, whole; how good the times are, and that they get worse
+   as orbits age; that the limits come from a public document and some of their use is assumed.
 
 Then a link to the code, the credits, and "independent project, not affiliated with ICEYE" in
 plain sight. The five parts have **at most 400 words** in all. The picture is a still of the real
@@ -690,13 +777,13 @@ recorded). A visitor never calls CelesTrak.
   page reads the copy beside it, else the snapshot. For a local run the same script fetches when
   it is called by hand, and refuses within 6 h of its last attempt.
 
-**What the page says about age.** With every answer, the age stands beside "not known" (§2.11);
-the fetch time is behind the name. Over **24 h**, four fetches missed, the age becomes §2.11's
-warning. Each chance's own figure grows with the age of its elements in any case. Past 7 days the
-satellite has no chances, and when all are past it the page lists nothing and says why (§2.5).
+**What the page says about age.** The age is a fact in "Details", and the fetch time is behind the
+name (§2.11). Over **24 h**, four fetches missed, the line under the list begins with the age.
+Each chance's own figure grows with the age of its elements in any case. Past 7 days the satellite
+has no chances, and when all are past it the page lists nothing and says why (§2.5).
 
 GitHub turns a schedule off after 60 days without activity in a public repository (checked, same
-page). The warning is what shows it; the owner turns it on again.
+page). That line is what shows it; the owner turns it on again.
 
 ## 3. Open questions
 
@@ -757,7 +844,7 @@ page). The warning is what shows it; the owner turns it on again.
   s. By the owner's decision the limit does not change in Phase 1; it is the next change to this
   spec.
   **2026-12-30:** Phase 2 leaves the limit alone, because its gate B4 needs the search unchanged; a low
-  satellite's chances say "time less sure" there.
+  satellite's chances are marked there as less sure (§2.11).
   **2026-12-31, by the owner:** so it is not the next change to this spec after all. It is settled after
   Phase 2 and before anything is published, and it blocks Phase 3.
 - **OQ-8** — ~~How does gate A2 treat satellites that manoeuvred, and low ones?~~ **RESOLVED
@@ -777,6 +864,8 @@ page). The warning is what shows it; the owner turns it on again.
 - **OQ-9** — ~~Does the sentence of §2.3 stay in sight in every state?~~ **RESOLVED 2026-12-31, by
   the owner:** as one quiet line in the card, whenever an answer is in sight (§2.3's note, §2.11).
   Whether the examples need it was left to this spec: they do not, for the reason in §2.11.
+  **Later on 2026-12-31, by the owner:** the line is now "Details and what is not known", and what
+  it said is one click behind it. It stays in sight with every answer.
 - **OQ-10** — ~~How does Phase 1 ship?~~ **RESOLVED 2026-12-31, by the owner:** M1 to M3 are asked
   again on Phase 2's page, as BM4, with "the first row" read as the first chance. When that
   passes, Phase 1 gets its `shipped` date with Phase 2.
@@ -797,6 +886,13 @@ page). The warning is what shows it; the owner turns it on again.
   owner; nothing is tried again. The answer itself is still open.
 - **OQ-14** — ~~A still picture of the map on the landing page, or the live one?~~ **RESOLVED
   2026-12-31, by the owner: a still.**
+- **OQ-15** — Is Phase 2 cut in two? *(design call: the owner; **blocks Phase 2's review**, since
+  a cut changes what is reviewed)* Without the globe it is still more than one plan can hold well:
+  four new parts of the engine with two outside references, then a whole page with three panels,
+  two themes and its own map data. *Proposed: cut after B5.* The first part is the engine, its
+  binding and B1 to B5. It shows nobody the observable, and is argued for because every picture
+  and number of the second part rests on it. The second is the page, with B6 to B11 and BM, and
+  the site after it moves down one number.
 
 ## 4. Implementation phases
 
@@ -933,24 +1029,27 @@ of it.
 
 **Scope.** §2.11. It depends on Phase 1's engine, binding and working, which stay.
 
-**One phase, built in order (decision, recorded).** It is large, for Phase 1's reason: the
-engine's part alone shows nobody anything. The order: `sun.rs`, `reach.rs`, the longest wait and
-their references, until B1 to B5 pass; then the binding and the worker; then the map, the answer
-and the strip; then the globe as a second view. No page work starts before B1 to B5 pass.
+**Built in order.** It is written as one phase, for Phase 1's reason: the engine's part alone
+shows nobody anything. Whether it is cut after B5 is open (OQ-15). The order: `sun.rs`,
+`reach.rs`, the longest wait and their references, until B1 to B5 pass; then the binding and the
+worker; then the map, the list and the strip; then the panels and the sphere. No page work starts
+before B1 to B5 pass.
 
 - `crates/engine/src/`: `sun.rs` (the Sun's direction, its elevation at a place, the periods of
   day and night); `reach.rs` (outlines, height, nearest and farthest reach to the side);
   `earth.rs` (a point back to latitude, longitude and height, and a distance along the ground);
-  `limits.rs` (the daylight limit, published; the periods of 24, 48 and 72 h, the 24 h of the
-  warning and the 30 s of "time less sure", assumed); `search.rs` (an `Opportunity` gains
+  `limits.rs` (the daylight limit, published; the periods of 24, 48 and 72 h, the 24 h after which
+  the age is in sight and the 30 s of the mark "~", assumed); `search.rs` (an `Opportunity` gains
   `daylight`, a `FleetResult` gains `longest_wait`; nothing else in it changes).
 - `crates/wasm/src/lib.rs`: ground points of all satellites at a time; the Sun's elevation for
   lists of latitudes and longitudes; day and night at a place for a period; the reach of one
   satellite.
-- `web/src/`: the map and its projection, the two themes, the strip, the clock (live, 60x, 300x,
-  paused, playing), the worker, the card (search, examples, answer, followed satellite, reasons),
-  the footer and the panel behind the name. `Working.tsx` stays, fitted to the card. `globe.ts` is
-  loaded on demand. `orbits.ts` stays as it is.
+- `web/src/`: the map and its projection, the sphere, the two themes, the strip, the clock (live,
+  60x, 300x, paused, playing), the worker, the card (search, examples, list), the one place for
+  panels and its three contents, the footer. `Working.tsx` stays, fitted to the panel, and loses
+  its line about the globe. `orbits.ts` stays as it is.
+- **Deleted:** `globe.ts`, `Results.tsx`, the old `App.tsx` and its styles, `a6-page.spec.ts`,
+  `@cesium/engine` in `package.json`, and in `vite.config.ts` the part that copies its files.
 - `web/map-data/`: the script that prepares the map, with the version and SHA-256 of each Natural
   Earth file, and its result, about 1.2 MB.
 - `checks/sun.py`: writes B1's reference with Skyfield and JPL's DE421, a 17 MB file that the
@@ -966,20 +1065,21 @@ and the strip; then the globe as a second view. No page work starts before B1 to
   needs the tightened or loosened windows.
 - **PR9** — A frame takes under 8 ms for 95% of frames on the build machine, and under 30 ms on
   the slowed phone size. *This one can miss:* the sketch's 2.6 and 4.0 ms were averages without a
-  satellite followed, and its area did not come from the engine.
-- **PR10** — The page loads 550 to 750 KB, compressed, before the globe is opened. Phase 1 loads
-  1,231 KB of script and engine alone (measured).
+  satellite followed, city names or the sphere, and its area did not come from the engine.
+- **PR10** — The page loads 620 to 700 KB, compressed. Phase 1 loads 1,231 KB of script and engine
+  alone (measured).
 - **PR11** — A 72 h search takes under 2.5 s at the slowed phone size, and the map does not stop.
-- **PR12** — If a gate of the owner's fails at the first try, it is BM1's third part: why another
-  satellite cannot is one click away, and calm hides it.
+- **PR12** — If a gate of the owner's fails at the first try, it is BM1's third part: what is not
+  known is one click away, behind a line that a visitor in a hurry does not open.
 - **PR15** — The first thing that B8 finds is on the phone: the controls of the sketch are 26 to
   36 px high, and 44 is asked.
 - **PR16** — Glass costs more than drawing: if B9 fails, it is the count of frames shown and not
-  the drawing time, and the blur behind the card and the time controls is what has to go.
+  the drawing time, and the blur behind the card, the panel and the time controls is what has to
+  go.
 
-**Exit gate.** All of B and BM pass. These numbers were fixed on 2026-12-30, and those of B6 to B9
-again on 2026-12-31 after a change of design, before any code. No automated test uses the network.
-A failed gate stops the build and goes to the owner; no number moves.
+**Exit gate.** All of B and BM pass. These numbers were fixed on 2026-12-30, and those of B6 to
+B10 again on 2026-12-31 after two changes of design, before any code and any review. No automated
+test uses the network. A failed gate stops the build and goes to the owner; no number moves.
 
 *B — automated:*
 
@@ -996,14 +1096,15 @@ A failed gate stops the build and goes to the owner; no number moves.
   page draws it. A case is not judged when incidence is within 0.05 deg of a limit or squint
   within 0.1 deg of its own, about 1 km on the ground. **At most 2% of cases may go unjudged**,
   and the number is printed. The same for the inner outline and 20 to 40 deg. And the distance
-  that the card gives is within 1% of the ellipsoid's own for 200 random pairs of places up to
+  that the panel gives is within 1% of the ellipsoid's own for 200 random pairs of places up to
   3,000 km apart, by GeographicLib, which is not shipped. *A failure means* that the picture and
   the list tell a visitor different things.
 - **B3 the longest wait.** For A1's six targets and 24, 48 and 72 h, against a count of every
   second made from A1's reference windows, which are Skyfield's: **not longer than with the
   tightened windows, not shorter than with the loosened ones, within 1 s**. Both cuts are compared
-  too. The South Pole must give the whole period. *A failure means* that chances are joined or cut
-  wrongly, and the sentence on screen is false.
+  too. The South Pole must give the whole period. This is the number in the panel; the gaps in the
+  list are another one, made by the page, and B6's point 3 tests them. *A failure means* that
+  chances are joined or cut wrongly, and the number on screen is false.
 - **B4 the same chances as Phase 1.** Before any change, the engine of `ebdb1f6` writes, for A1's
   inputs, each chance (start, end, moment shown, incidence, squint, side) and each reason. The new
   engine gives the same number, order and reasons, **within 1 ms and 1e-6 deg**. A1 to A5 and A8
@@ -1013,88 +1114,127 @@ A failed gate stops the build and goes to the owner; no number moves.
   left and right swapped, and with the outer limit at 44 deg; B3 with the chance at the end of the
   longest wait left out.
 - **B6 the page, point by point.** Playwright on the built page, with the frozen list, a fixed
-  clock and a stub, at **1440 x 900 and 390 x 844**, in the dark theme. One test or more for each
-  numbered point of §2.11:
+  clock and a stub, in three windows, **1440 x 900, 1280 x 640 and 390 x 844**, in the dark theme.
+  One test or more for each numbered point of §2.11:
   1. the map covers the window down to the footer; a click where the native engine puts a
      satellite selects that satellite, for five of them; the map is darker at the point opposite
      the Sun than below it; no image file is asked for;
   2. the card has the field and three examples, whose times are the native engine's, and no other
      text; a click, a city's name and typed coordinates each choose the place; a satellite's name
      follows it; the cross brings the examples back;
-  3. the answer, the count and the wait are the native engine's; 24, 48 and 72 h each give its
-     chances; three are listed, "show all" gives all, and each has the right quality and the right
-     day or night;
+  3. for A1's six targets and 24, 48 and 72 h, the list has every chance of the native engine and
+     no other, in order, each with the right quality, the right day or night and the right side of
+     the line for sunrise or sunset. **Every gap equals the difference of the two times as they
+     are written, and all gaps together the last time less the first.** The test must fail with
+     gaps rounded from the exact times. The first row is right for a chance 7 minutes away, one 30
+     seconds away and one that is open. The place's clock and its difference are right for a zone
+     ahead, one behind, one 45 minutes off the hour and the visitor's own, which shows none. With
+     72 h a line marks each new date. With the list scrolled to its middle, the sun or moon of the
+     rows in sight is there;
   4. Pause, Live, 60x and 300x are there before a place and do what they say; the strip is not,
      and is there after; dragging sets the time to within 2 pixels; "Next chance" goes to the
      first that has not ended; choosing a place with time moved ahead gives the same answer as
      with time live;
-  5. a chosen chance plays, and the place is lit and the card says "Can image it now" at 1 s after
-     the start and 1 s before the end, and not at 1 s outside either;
-  6. following a satellite shows the engine's height and reach;
-  7. every satellite with no chance has its reason, and M2's numbers, within two clicks; a chosen
-     chance shows its timing figure; "time less sure" is on exactly the rows that §2.11 names;
-  8. with the browser set to another time zone, its time comes first and the place's second; Pago
-     Pago has its own clock;
-  9. nothing of CesiumJS is asked for before the globe is opened; after, it shows the same moment
-     and place;
-  10. at 390 px nothing scrolls sideways;
-  11. the footer holds its four things, three on a phone, and no other word; the name opens the
-      credits, the whole sentence of §2.3 and the evidence, with 276 and 88.4% in sight together
-      in the same size;
-  12. a first visit is dark; the switch gives the light theme, which is still there after a
-      reload, with no dark picture before it; in both, the sea at night has a contrast of at least
-      1.25 to 1 with the sea by day, and is the darker one.
+  5. a chosen chance plays, and the place is lit and its row says "now" at 1 s after the start and
+     1 s before the end, and not at 1 s outside either; the row has its timing figure, or "not
+     measured";
+  6. following a satellite shows the engine's height and reach; closing its panel ends it;
+  7. **the line under the list is whole and in sight with every answer,** at the three sizes, with
+     the list scrolled to either end, a chance open and no chance at all; the one exception is a
+     phone with a panel open. "Details" gives the engine's count, good ones, longest wait and
+     satellites, and has the parts of §2.11 in their order; every satellite with no chance is
+     under its reason, with M2's numbers, two clicks from the list; "All values" gives the whole
+     of Phase 1's working; "~" is on exactly the rows that §2.11 names;
+  8. with the browser set to another time zone the list and the strip are in its time; Pago Pago
+     has its own clock in the head;
+  9. the sphere is there at the two larger sizes and not at 390 px. With the chosen place in the
+     middle of the map, its mark is within 2 pixels of the sphere's middle, for five places; with
+     the map turned half round the mark is gone. The sphere is darker opposite the Sun than below
+     it. A click on it changes nothing, the pointer over it is an arrow, and neither the Tab key
+     nor a screen reader meets it;
+  10. at 390 px nothing scrolls sideways, and an open panel stands in the card's place, with the
+      card not there until it closes;
+  11. the footer holds its five things, four on a phone, and no other word; the name opens the
+      sources and the checks, with "276 of 276" and "88%, target 95%: missed" in sight together in
+      the same size, at every size of window;
+  12. a first visit is dark and without city names. Each switch does what it says, and its choice
+      is still there after a reload, with no other picture before it. With names off the chosen
+      place has its name, five cities show theirs under the pointer, and a click there chooses the
+      city named. In both themes the sea at night has a contrast of at least 1.25 to 1 with the
+      sea by day, and is the darker one. The two colours of the list's band differ by at least 3
+      to 1.
 
-  **Always in sight:** the name that opens the credits, in every state. **With every answer:** the
-  line on age and on what is not known, whole, at both sizes, also with "show all" and a chance
-  open. The card, the time controls and the zoom buttons never overlap. No request goes to another
-  host. These tests take the place of A6's; A7 stays, with a place chosen where it reads the age,
-  and its words changed.
-- **B7 calm.** Words in sight, details closed, everything counted but what is drawn on the map and
-  the strip: the field's own hint, the buttons, the clock and the footer too. **At most 40 before
-  a place is chosen, 105 with an answer, and 135 with a chance open.** A word is anything between
-  two spaces with a letter or a digit in it. Checked at A1's six places, by name and by
-  coordinates. Counted in §2.11's texts, a usual case needs 35, 92 and 114, and the longest 39,
-  105 and 134. Before a place there is no heading and no sentence; after, at most three chances.
-  *A failure means* that something belongs behind a click.
+  **Nothing overlaps.** The card, the panel, the time controls, the zoom buttons, the sphere and
+  the footer are each whole inside the window and never touch each other, at the three sizes and
+  in every state: the start, search results open, an answer, a chance open, each of the three
+  panels with all its parts opened, city names on, 72 h at Longyearbyen, and orbits over 24 h old.
+  Opening one panel closes the other. **The name in the footer is in sight in every state.** No
+  request goes to another host. These tests take the place of A6's; A7 stays, with a place chosen
+  and "Details" open where it reads the age, and its words changed.
+- **B7 calm.** A word is anything between two spaces with a letter or a digit in it. What is drawn
+  on the map, the strip and the sphere is not counted; the field's own hint, the buttons, the
+  clock and the footer are. Checked at A1's six places, by name and by coordinates.
+
+  | Where | At most | Counted in §2.11's texts: usual, longest |
+  |---|---|---|
+  | Before a place, outside the examples | 25 words | 21, 21 |
+  | With an answer, outside the list, chance open or not | 52 | 39, 48 |
+  | One example, or one row of the list, chosen or not | 9 | 4, 7 |
+  | A thin line in the list | 5 | 1, 3 |
+  | "Details", its parts closed | 110 | 79, 102 |
+  | The panel behind the name | 80 | 72, 72 |
+  | One value in a panel | 9 | 3, 7 |
+
+  No heading before a place, and no sentence in any state but in Phase 1's working. *A failure
+  means* that something belongs behind a click.
 - **B8 for everyone.** By keyboard alone: find a city, choose a chance, move time, follow a
-  satellite, open every detail, change the theme, open the panel behind the name, open the globe
-  and come back. Focus is always visible. With reduced motion nothing plays or flies: a chosen
-  chance shows its moment, held still. **In both themes** text has a contrast of at least 4.5 to
-  1, and satellites, the place, the areas' edges and the strip's marks and handle 3 to 1. It is
+  satellite, open every panel and every part of it, switch the theme and the city names, and come
+  back to the examples. **The list is one stop for the Tab key:** arrows, Home and End move in it,
+  Enter plays, and one more Tab reaches the line under it, also with 300 rows. **A panel that
+  opens takes the focus, and gives it back to what opened it when it closes,** by Escape or its
+  cross; if that is gone, to the search field. A panel that changes because a chance was chosen
+  takes nothing. Focus is always visible. A screen reader gets each row as §2.11 says, "by day" or
+  "at night" in every one. With reduced motion nothing plays or flies: a chosen chance shows its
+  moment, held still. **In both themes** text has a contrast of at least 4.5 to 1, and satellites,
+  the place, the areas' edges, the list's bars and the strip's marks and handle 3 to 1. It is
   worked out from the page's own colour table, **against the worst ground each can lie on**: glass
   over the lightest and the darkest map, and names on the map over sea and land, day and night.
-  Coastlines, borders, trails and glow are not counted: nothing is told by them alone. At phone
-  size every control answers to a finger over at least 44 px of height, the footer's too. Quality,
-  and day or night, are never told by colour alone.
-- **B9 speed**, on the build machine, with glow, trails, glass, a satellite followed, a place
-  chosen and time at 300x, 600 frames, in the slower theme. Drawing with all engine calls: **95%
-  of frames under 10 ms** at 1440 x 900 with 2 pixels to the point; **under 33 ms** at 390 x 844
-  with 3, and the processor slowed 4 times. Glass is drawn by the browser after that, so what is
-  shown is counted too: **at 1440 x 900 at most 5% of frames come more than 25 ms after the one
-  before**. No task over 100 ms while a 72 h search runs, not slowed. *A failure means* that
-  motion is not smooth, and something must be drawn less often or not at all.
-- **B10 weight.** Everything asked for before the globe is opened: **at most 800 KB compressed
-  (gzip), 2.5 MB not**. A9 holds: tracked files under 10 MB in all.
+  Coastlines, borders, trails, glow and the sphere are not counted: nothing is told by them alone.
+  At phone size every control answers to a finger over at least 44 px of height, the rows of the
+  list and the footer's switches too. Quality, day or night, and on or off are never told by
+  colour alone.
+- **B9 speed**, on the build machine, with glow, trails, glass, city names on, the sphere, a
+  satellite followed, "Details" open, the 72 h list of Longyearbyen and time at 300x, 600 frames,
+  in the slower theme. Drawing with all engine calls: **95% of frames under 10 ms** at 1440 x 900
+  with 2 pixels to the point; **under 33 ms** at 390 x 844 with 3, and the processor slowed 4
+  times, where there is no sphere. The sphere may be drawn less often than the map, but at least 5
+  times a second, and **the frames that draw it must meet the 10 ms when counted alone**, so that
+  they cannot hide among the others. Glass is drawn by the browser after that, so what is shown is
+  counted too: **at 1440 x 900 at most 5% of frames come more than 25 ms after the one before**.
+  No task over 100 ms while a 72 h search runs, not slowed. *A failure means* that motion is not
+  smooth, and something must be drawn less often or not at all.
+- **B10 weight.** The page asks for **at most 750 KB compressed (gzip)** in all, and every file of
+  the built site together, asked for or not, is **at most 2.5 MB not compressed**. A9 holds:
+  tracked files under 10 MB in all. *A failure means* that something came along that no one needs.
 - **B11 sub-folder.** B6 and A7 run with the built page served from a folder two levels deep, not
   from the root.
 
 *BM — by the owner, about 10 minutes, with live data and no notes:*
 
-- **BM1** — Open the page. Choose a place you know. Name the next satellite that can image it and
-  the time, and give the reason for one that cannot. Fails if you had to ask, guess, or read a
-  manual, if you did not know what to do first, or if the first view looked dead.
+- **BM1** — Open the page. Choose a place you know. Say three things: the time of the next chance,
+  how often chances come, and what the page does not know. Fails if you had to ask, guess, or read
+  a manual, if you did not know what to do first, or if the first view looked dead.
 - **BM2** — Play one chance. Say when the satellite could see the place and when not. Fails if the
   picture does not tell you.
 - **BM3** — The first two questions of BM1, on your own phone. Fails as BM1 does.
-- **BM4** — M1 to M3 of Phase 1 (OQ-10).
+- **BM4** — M1 to M3 of Phase 1 (OQ-10). M2 is where you say why one satellite cannot.
 
 **Close-out.** `rules/`: `page.md` is written anew, `physics.md`, `search.md` and `binding.md`
 corrected, and a rule for the map, its data and its colours added. The model pages of §2.11. In
-the README: what it does, "on the map" for "on the globe", how it is built, and the new credits.
-**In `CLAUDE.md`, in the first paragraph and the observable, "on the globe" becomes "on the
-map"**, not before: until this phase is built the page is a globe. The predictions' outcome goes
-into a dated note in §5.
+the README: what it does, "on the map" for "on the globe", how it is built, §2.3's sentence, and
+the new credits, with CesiumJS out. **In `CLAUDE.md`, in the first paragraph and the observable,
+"on the globe" becomes "on the map"**, not before: until this phase is built the page is a globe.
+The predictions' outcome goes into a dated note in §5.
 
 ### Phase 3 — the public site
 
@@ -1128,14 +1268,15 @@ Numbers fixed on 2026-12-30. No test asks CelesTrak.
   link inside the site leads to a page and a section that exist. Links to other sites are listed,
   and opened once by hand.
 - **C3 weight.** The landing page: **at most 300 KB compressed**, picture and typeface included.
-  The app: B10's limits, with `orbits.json` counted.
+  The app: B10's limits, with `orbits.json` counted and the landing page not.
 - **C4 phone.** At 390 x 844 the landing page does not scroll sideways, and what this is, the
   picture and the way into the app are in the first screen.
-- **C5 no other site.** From the landing page through the app, a place, a chance and the globe,
+- **C5 no other site.** From the landing page through the app, a place, a chance and every panel,
   **no request goes to another host**, CelesTrak included.
 - **C6 age on screen.** With a copy 1 h, 25 h and 8 days old, and with none, and a place chosen:
-  the age is in sight in all four; the warning is there from 25 h on and not at 1 h; at 8 days no
-  chance is listed and the page says why; with none the snapshot is used and named.
+  the age is in "Details" in all four, and in the line under the list from 25 h on and not at 1 h;
+  at 8 days no chance is listed and the page says why; with none the snapshot is used, and named
+  behind the name.
 - **C7 the fetch.** Against a stub: a 200 writes the file; a 403, a dropped connection, a text
   that is no list, and an empty list each make exactly one request, write nothing and end as
   failed. A push, a pull request and a repeated run make none. A second call by hand within 6 h
@@ -1153,6 +1294,17 @@ Numbers fixed on 2026-12-30. No test asks CelesTrak.
 **Close-out.** `rules/orbit-data.md` is written anew and a rule for the site and its workflow
 added. The README gets the address, and its paragraph on CelesTrak changes. §2.5 and §2.10 get a
 dated note. OQ-2, OQ-12 and OQ-13 are closed.
+
+### Later — the globe
+
+*Not a phase yet: no plan, no gates, nothing to review. It comes after Phase 3, and gets its
+number and its place in the list above when it is specified.*
+
+A click on the sphere makes it large: the globe fills the window and the map goes to the sphere's
+place. A click there swaps them back. **The globe stays in the middle of the window. It turns, and
+is never pushed to a side.** Moment, place and chosen chance are the same in both. How it is drawn
+is open, and so is its weight, which needs a limit of its own beside B10. Until then the sphere is
+a picture (§2.11).
 
 ## 5. Notes after acceptance
 
@@ -1305,3 +1457,29 @@ in B2. B1, B3 to B5, B10 and B11 do not change.
 | B6 | night darker, by eye | sea at least 1.25 to 1 | the dark theme's day and night are close: 1.31 (worked out) |
 | B2 | the area | and the distance on the card, within 1% | the card now gives one |
 | C2 | links | and five parts in at most 400 words | the landing page explains |
+
+### 2026-12-31 — Phase 2 changed again before its review: a list, facts, no globe
+
+**Decided by the owner, before any code and before any review.** §2.11 and the gates are written
+for it. The entry above stands as the record of the step before.
+
+**What changed.** The globe leaves Phase 2 and is left for later, after the site; a small sphere
+holds its place. The card is one list of every chance, with the gaps between them. One line under
+it opens a panel of facts, which holds what the card said in sentences, the reasons and the
+working. City names are off at first. CesiumJS and Phase 1's page are deleted.
+
+**Numbers that moved,** all in Phases 2 and 3:
+
+| Gate | Before | Now | Why |
+|---|---|---|---|
+| B6 | two sizes of window | three, with 1280 x 640 | a low window is where the card, the panel and the time controls meet first |
+| B6 | the wait and the count | and every gap in the list | gap and wait are two numbers; the wait stays in B3, against its reference |
+| B6 | three boxes never overlap | six, in every state listed | there are panels and a sphere now |
+| B7 | 40 words before a place, 105 with an answer, 135 with a chance open | 25, 52 and 52 outside the list and the examples; 9 a row; limits for the panels | a list grows with its chances, so its rows are counted one by one. The old limits had one word to spare at most; these have 2 to 4, and the panels 8 |
+| B9 | without city names, panel or sphere | with them; 10 ms, 33 ms and 5% stay | it must be the heaviest picture that the page can show |
+| B10 | 800 KB before the globe is opened | 750 KB in all | the globe was never in the 800, so its leaving saves nothing there. The parts measured or estimated come to about 650 KB, and 750 leaves 15% |
+| B10 | 2.5 MB before the globe is opened | 2.5 MB for every file of the site | with CesiumJS the built folder is 13 MB (measured); nothing may stay behind unseen |
+| BM1 | the next satellite, its time, one reason | the next chance, how often, what is not known | the owner's words. The reason is in BM4, by M2 |
+| C5, C6 | with the globe; age in sight | without; age in the panel, in sight from 24 h on | follow §2.11 |
+
+B1 to B5, B8 and B11 keep their numbers. B8 gains the list, the switches and where the focus goes.
