@@ -14,7 +14,7 @@ phases:
     cut: null
     by: null
   - name: "Phase 2 — the engine for the live map"
-    reviewed: null
+    reviewed: 2026-12-31
     shipped: null
     cut: null
     by: null
@@ -547,7 +547,9 @@ site is public (§4). The sphere holds its place until then.
 
 - **Drawn by hand** on a plain canvas, from the map's own land. No library.
 - **It shows nothing that the map does not know:** the same points for the satellites, and its
-  night from the same table of the Sun's elevation. So it adds no physics to the page.
+  night from the engine too, asked for the points of the sphere (`sun_elevations_at`, one for each
+  pixel of the page). A table of latitudes and longitudes does not fit a round picture. So it adds
+  no physics to the page.
 - **It must not look like a button.** The pointer stays an arrow, nothing lights up under it, the
   keyboard passes it by, and a screen reader is not told of it. A click on it does nothing, and
   above all does not choose the place on the map behind it, as it would in the sketch.
@@ -596,7 +598,8 @@ engine gives both, and the page only turns degrees into pixels and colours.
   Observatory](https://aa.usno.navy.mil/faq/sun_approx), published as good to about 1 arcminute
   (0.017 deg) within two centuries of 2000. The sidereal angle and the vertical are those the
   engine has. A trial against the IAU's own routines, at 200,000 random moments and places from
-  2026 to 2035, was never more than 0.0086 deg off (measured).
+  2026 to 2035, was never more than 0.0086 deg off (measured). Against B1's own reference it was
+  0.0104 at most, in 2,000 cases (measured in review).
 - **Day at a place:** the Sun's centre is above -0.8333 deg, no bending added. Published: [US
   Naval Observatory](https://aa.usno.navy.mil/faq/RST_defs), 16 arcminutes for the Sun's radius
   and 34 for the air. It is a `Check`, so each chance carries the Sun's elevation and the limit.
@@ -606,11 +609,14 @@ engine gives both, and the page only turns degrees into pixels and colours.
 - **The area a satellite can reach**, in `reach.rs`: on each side, the outline of 5 to 45 deg of
   incidence and up to 45 deg of squint, and inside it that of 20 to 40 deg. A corner is found by
   turning a line of sight away from straight down, at a fixed squint, until it meets the ellipsoid
-  at the wanted incidence. The angles are those of §2.2, from the same function. Corners are at
-  most 2.5 deg apart. Joined by straight lines on the map, the edge is then at most 0.02 deg of
-  incidence and 0.04 deg of squint off (measured, 120 random satellites and times). An area that
-  holds a pole cannot be drawn on this map. None did in the trial, the highest edge being at 86.9
-  deg; if one does, the engine says so and the page says that it is not drawn.
+  at the wanted incidence. The angles are those of §2.2, from the same function. **Two neighbouring
+  corners differ by at most 2.5 deg of squint along an edge of one incidence, and by at most 1.25
+  deg of incidence along an edge of one squint.** Joined by straight lines on the map, the edge is
+  then at most 0.02 deg of incidence and 0.03 deg of squint off (measured, 150 random satellites and
+  times, both sides). With 2.5 deg on both kinds of edge the squint is up to 0.09 deg off near 87 deg
+  of latitude, too close to the 0.1 that B2 does not judge. An area that holds a pole cannot be drawn
+  on this map. None did in 12,000 outlines, the highest edge being at 87.2 deg (measured); if one
+  does, the engine says so and the page says that it is not drawn.
 - **The longest wait**, in `search.rs`: the longest stretch of the period with no chance open for
   any satellite. **The stretches before the first chance and after the last count**, because a
   visitor waits through them. One that is cut by the end of the period is marked, and reads "at
@@ -642,7 +648,9 @@ seconds since 1970, UTC:
 | Call | Gives |
 |---|---|
 | `ground_points(utc)` | `Float64Array`: latitude, longitude and height in km, three numbers for each satellite in the order of `names`; NaN where it has no position |
-| `sun_elevations(utc, latitudes, longitudes)` | `Float64Array`: for each latitude in turn, the Sun's elevation at every longitude. A table for the map's shade, or one place |
+| `ground_track(satellite, from, step_s, count)` | `Float64Array`: the same three numbers for one satellite, at `count` moments |
+| `sun_elevations(utc, latitudes, longitudes)` | `Float64Array`: for each latitude in turn, the Sun's elevation at every longitude. The table for the map's shade |
+| `sun_elevations_at(utc, points)` | `Float64Array`: the Sun's elevation at each point. `points` is latitude, longitude, latitude, longitude, and so on |
 | `day_and_night(latitude, longitude, from, hours)` | `DayAndNight`, as JSON text |
 | `reach(satellite, utc)` | `Reach` as JSON text, or `null` where the satellite has no position. `satellite` is its place in `names` |
 
@@ -660,16 +668,25 @@ interface DayAndNight {
 type Corner = [latitude: number, longitude: number];
 
 interface Reach {
+  time: Utc;
+  elements_age: Check;            // at `time`, against the 7 days
   height_km: number;
-  nearest_km: number;             // at 5 deg of incidence, straight to the side, along the
-                                  // ground on the same round Earth as `ground` below
+  nearest_km: number;             // from the point below the satellite to 5 deg of incidence,
+                                  // straight out to the right, along the ground on `radius`
   farthest_km: number;            // the same, at 45 deg
+  radius: Sourced;                // 6,371 km, assumed
+  limits: {                       // what the outlines were drawn from
+    allowed: [Sourced, Sourced];  // 5 and 45 deg
+    good: [Sourced, Sourced];     // 20 and 40 deg
+    squint: Sourced;              // 45 deg
+  };
   allowed: Area;                  // 5 to 45 deg
   good: Area;                     // 20 to 40 deg
 }
 interface Area {
   left: Corner[] | null;          // closed: the last corner joins the first
-  right: Corner[] | null;         // null when it holds a pole and cannot be drawn
+  right: Corner[] | null;         // null when it holds a pole and cannot be drawn, and when
+                                  // `elements_age` fails
 }
 
 // added to Opportunity
@@ -691,18 +708,57 @@ interface Area {
   orbits_old_after: Sourced;      // 24 h
 ```
 
+- **No area for old elements.** Past 7 days the search gives no chance (§2.5), so an area would
+  promise what the list denies. Its outlines are then `null`, `elements_age` says why, and the
+  height and the two distances stay.
+- **"To each side" is worked out to the right.** To the left it differs by at most 0.4 km
+  (measured), and the panel shows 10 km.
 - **Longitudes of an area run on from the satellite's own,** without a jump at 180 deg, so they
   can pass it. The page shifts the whole by 360.
 - **An `Edge` that is cut** lies at an end of the period. The longest wait reads "at least" when
   its `end` is cut.
 - **`less_sure` is worked out from `timing`,** as `in_quality_range` is from `quality`, and is not
   stored beside it (§2.8).
+- **`sun_elevations_at` and `ground_track` are there for speed and for truth.** Without the first
+  the page would ask 9,000 points one by one, or read them out of a coarse table. Without the
+  second a followed satellite's path, 231 points in the sketch, would work out all 64 satellites at
+  each: 14,784 positions for 231.
 - **The page makes the rest,** and none of it is physics: counts, the gaps of the list, the first
   row's "in 7 min", which searches stopped early (`stopped_by`), and the age of the orbits against
   its limit.
 - **The map's projection is written twice,** in B2's test and in the page: across, the longitude
   in radians; up, 1.25 ln tan(45 deg + 0.4 x latitude). B6's first point catches a page that has
   another.
+
+**Where each thing on the page comes from.** Phase 3 may not change the engine, so nothing that it
+draws or says may be missing here:
+
+| On the page | From |
+|---|---|
+| Satellites on the map and the sphere, and which one a click means | `ground_points` |
+| The number of satellites, their names, and finding one by name | `names` |
+| Their trails | `ground_points`, at earlier moments |
+| The followed satellite's path | `ground_track` |
+| Night on the map | `sun_elevations`, `daylight_limit` |
+| Night on the sphere; the lights of cities; day or night under a satellite, a place or a name, for its colour | `sun_elevations_at`, `daylight_limit` |
+| A satellite's areas, and "not drawn" | `reach`: `allowed`, `good`, `elements_age` |
+| A satellite's panel: height, reach, what green and amber mean | `reach`: `height_km`, `nearest_km`, `farthest_km`, `limits` |
+| Its next chance at the place; the examples' times; the list and its order; the strip's marks; when the place is lit; "now" and "passed" | `search`: `start`, `end` |
+| Good or lower | `in_quality_range` |
+| A row's band, and a mark by day or night | `daylight` |
+| The lines for sunrise and sunset, and the strip's day and night, in its two colours | `day_and_night` |
+| "~"; the chosen row's "±1.2 s" and its number of images | `less_sure`; `timing` |
+| The chosen chance: distance, side, in reach, angle, allowed, good, age | `ground.distance_km`, `shown.side`, `length_s`, `shown.incidence_deg`, `limits`, `quality`, `shown.elements_age_days` |
+| A chosen chance held still, with reduced motion | `shown.time` |
+| The period: chances, good ones, satellites, longest wait, stopped early | counts over `search`; `longest_wait`; `stopped_by` |
+| "Cannot" | `outcome.reason` |
+| "All values" | the whole answer of `search` |
+| "Orbits too old", its age and limit | `all_too_old`, `elements_age_days`, `elements_age_max` |
+| The choice of 24, 48 or 72 h; when the age comes into sight | `periods`, `orbits_old_after` |
+
+**Not from the engine, and not physics:** both projections, and so the point under a pixel or under
+the pointer; land, borders and cities; clocks and time zones; when the orbits were fetched
+(`orbits.ts`); and the figures under "checks", which are fixed text, taken from `orbit.md`.
 
 #### How good the times are (the condition on A2)
 
@@ -1114,21 +1170,33 @@ wrong Sun or area looks like a right one. With this done, Phase 3 is planned on 
 page stays as it is, and works.** Nothing in it uses the new calls yet.
 
 **Built in order.** First B4's record of the engine as it is, before any change. Then `sun.rs` and
-B1; `reach.rs`, the points on the ground and B2; the longest wait and B3; B4 and B5; then the
-binding.
+B1; the points on the ground, `reach.rs` and B2; the longest wait and B3; B4, B5 and B13; then the
+binding, A8 and B12.
 
-- `crates/engine/src/`: `sun.rs` (the Sun's direction, its elevation at a place, the periods of
-  day and night); `reach.rs` (outlines, height, nearest and farthest reach to the side);
-  `earth.rs` (a point back to latitude, longitude and height, and a distance along the ground);
-  `limits.rs` (the daylight limit, published; the periods of 24, 48 and 72 h, the 24 h after which
-  the age is in sight and the 30 s of the mark "~", assumed); `search.rs` (`Opportunity` and
-  `FleetResult` gain what is listed above; nothing else in them changes).
-- `crates/engine/tests/`: one test file for each of B1 to B4, with B5's faults beside them.
-- `crates/wasm/src/lib.rs`: the four new calls. `crates/wasm/tests/native_vs_wasm.mjs`: the same
-  comparison for them.
+- `crates/engine/src/`: `sun.rs` (the Sun's direction, its elevation at a place, the periods of day
+  and night); `reach.rs` (outlines, height, nearest and farthest reach to the side), from one state
+  and not from a satellite, so that a test can hand it a made-up one; `lib.rs` (both, in its reading
+  order); `earth.rs` (a point back to latitude, longitude and height, and a distance along the
+  ground); `limits.rs` (the daylight limit, published; the periods of 24, 48 and 72 h, the 24 h
+  after which the age is in sight and the 30 s of the mark "~", assumed); `search.rs` (`Opportunity`
+  and `FleetResult` gain what is listed above; nothing else in them changes).
+- `crates/engine/tests/`: one test file for each of B1 to B4 and B13, with B5's faults beside them.
+- `crates/engine/examples/live.rs`: the native answers of the new calls, as JSON. A8 needs them now
+  and B6 in Phase 3, which may not add them. `results.rs` keeps its form, because A6 reads it.
+- `crates/wasm/src/lib.rs`: the six new calls. `crates/wasm/tests/native_vs_wasm.mjs`: the same
+  comparison for them. `crates/wasm/tests/speed.mjs`: B12.
 - `web/src/engine.ts`: the new shapes and calls, and no other file of the page.
-- `checks/sun.py`: writes B1's reference with Skyfield and JPL's DE421, a 17 MB file that the
-  script fetches and the repository does not hold. `checks/distance.py`: writes B2's distances.
+- **References, each a small file in `fixtures/`, committed, with a row in its README.** The tests
+  read these and nothing else: **no test needs Python, DE421 or the network.**
+
+  | File | Written by | For |
+  |---|---|---|
+  | `sun-reference.json` | `checks/sun.py`, Skyfield and JPL's DE421 | B1 |
+  | `ground-reference.json` | `checks/ground.py`, Skyfield and GeographicLib | B2's distances, B13's points |
+  | `phase1-record.json` | `checks/record.py`, from the output of `results.rs` at `ebdb1f6` | B4 |
+
+  DE421 is 17 MB. `checks/sun.py` fetches it once into `data/`, which git ignores, and looks for it
+  there first. Under 1 MB for the three files. Versions are pinned in each script, as in Phase 1.
 - `docs/models/`: the pages and sections named in §2.11.
 - No new dependency.
 
@@ -1138,29 +1206,46 @@ binding.
 - **PR7** — The area and the search disagree at no moment that B2 judges.
 - **PR8** — The longest wait is within 1 s of the second calculation in all 18 cases, and none
   needs the tightened or loosened windows.
+- **PR17** — B12's heaviest frame takes 2 to 3.5 ms. *This one can miss:* it is put together from a
+  stand-in in JavaScript and from PR4, not from the engine.
 
-**Exit gate.** B1 to B5 pass. **Phase 1's automated gates end as they did:** A2 failed, all others
-passed, and among them A6 and A7 on Phase 1's page, unchanged, and A8 with the new calls in it, at
-its own tolerances. The numbers of B1 to B5 were fixed on 2026-12-30, and that of B2's distance on
-2026-12-31, before any code and any review. No automated test uses the network. A failed gate
-stops the build and goes to the owner; no number moves.
+**Exit gate.** B1 to B5, B12 and B13 pass. (B6 to B11 are Phase 3's.) **Phase 1's automated gates
+end as they did:** A2 failed, all others passed, and among them A6 and A7 on Phase 1's page,
+unchanged, and A8 with the new calls in it, at its own tolerances. The numbers of B1 to B5 were
+fixed on 2026-12-30, and that of B2's distance on 2026-12-31, before any code and any review. The
+review of 2026-12-31 added B12, B13 and B2's third set and made B2 stricter (§5), also before any
+code. No automated test uses the network. A failed gate stops the build and goes to the owner; no
+number moves.
 
 - **B1 the Sun.** Against Skyfield with DE421, apparent position, no bending: 2,000 random moments
   from 2026 to 2035, each at a random place, **elevation within 0.02 deg**. And for A1's six
-  targets, 72 h from each equinox and solstice of 2027: every reference day with the limit raised
-  by 0.02 deg lies inside an engine day, and every engine day inside one with it lowered by as
-  much. *A failure means* that the Sun's place, the sidereal angle or the vertical is wrong, and
-  no "by day" can be trusted.
-- **B2 the area agrees with the search.** For each of A1's windows, 20 moments from 60 s before
-  its start to 60 s after its end; and 20,000 random cases of a satellite, a time in A1's period
-  and a place within 10 deg of the point below it. **The place is inside the outline exactly when
-  the search has a chance open.** The outline is joined by straight lines on Miller's map, as the
-  page draws it. A case is not judged when incidence is within 0.05 deg of a limit or squint
-  within 0.1 deg of its own, about 1 km on the ground. **At most 2% of cases may go unjudged**,
-  and the number is printed. The same for the inner outline and 20 to 40 deg. And the distance
-  that the panel gives is within 1% of the ellipsoid's own for 200 random pairs of places up to
-  3,000 km apart, by GeographicLib, which is not shipped. *A failure means* that the picture and
-  the list tell a visitor different things.
+  targets, 72 h from each equinox and solstice of 2027 (20 March 20:25, 21 June 14:11, 23 September
+  06:02 and 22 December 02:42 UTC): every reference day with the limit raised by 0.02 deg lies
+  inside an engine day, and every engine day inside one with it lowered by as much. *A failure
+  means* that the Sun's place, the sidereal angle or the vertical is wrong, and no "by day" can be
+  trusted.
+- **B2 the area agrees with the search.** **The place is inside the left outline exactly when the
+  search has a chance open to the left, and inside the right one exactly when it has one to the
+  right.** The outline is joined by straight lines on Miller's map, as the page draws it. For the
+  inner outlines the search has no answer of its own, since its label is for a whole chance: there
+  the place is inside exactly when `geometry.rs:view` gives that side, 20 to 40 deg of incidence and
+  at most 45 deg of squint at that moment. Three sets:
+  1. for each of A1's windows, 20 moments from 60 s before its start to 60 s after its end;
+  2. 20,000 random cases of a satellite, a time in A1's period and a place within 10 deg of the
+     point below it. Only about one in ten of these is inside;
+  3. **the edges.** For each outline, outer and inner, for each of its three limits (the lower
+     incidence, the upper one, and squint), and just inside and just outside: **at least 400 cases**
+     within 0.5 deg of incidence, or 1 deg of squint, of that limit, with the other limits met. Of
+     each 400, **at least 100 above 70 deg of latitude**, north or south, and **at least 40 whose
+     outline crosses 180 deg**. How the places are found is free; what a case counts as is decided by
+     `view`, never by the outline.
+
+  A case is not judged when incidence is within 0.05 deg of a limit or squint within 0.1 deg of its
+  own, about 1 km on the ground. **At most 1% may go unjudged in the first set, and at most 1% in
+  the second**; in the third every case is a judged one. The number judged, inside and near each edge
+  is printed. **And the distance that the panel gives** is within 1% of the ellipsoid's own for 200
+  random pairs of places up to 3,000 km apart, by GeographicLib, which is not shipped. *A failure
+  means* that the picture and the list tell a visitor different things.
 - **B3 the longest wait.** For A1's six targets and 24, 48 and 72 h, against a count of every
   second made from A1's reference windows, which are Skyfield's: **not longer than with the
   tightened windows, not shorter than with the loosened ones, within 1 s**. Both cuts are compared
@@ -1168,18 +1253,58 @@ stops the build and goes to the owner; no number moves.
   list are another one, made by the page, and B6's point 3 tests them. *A failure means* that
   chances are joined or cut wrongly, and the number on screen is false.
 - **B4 the same chances as Phase 1.** Before any change, the engine of `ebdb1f6` writes, for A1's
-  inputs, each chance (start, end, moment shown, incidence, squint, side) and each reason. The new
-  engine gives the same number, order and reasons, **within 1 ms and 1e-6 deg**. A1 to A5 and A8
-  are run again, and end as they did: A2 failed, the others passed. *A failure means* that this
-  phase changed the search, which it must not.
+  inputs, each chance (start, end, moment shown, incidence, squint, side) and each reason, with its
+  numbers. The new engine gives the same number, order and reasons, **within 1 ms and 1e-6 deg**. A1
+  to A5 and A8 are run again, and end as they did: A2 failed, the others passed. *A failure means*
+  that this phase changed the search, which it must not.
 - **B5 the checks can fail.** B1 must fail with the Sun 0.1 deg too far along its path; B2 with
   left and right swapped, and with the outer limit at 44 deg; B3 with the chance at the end of the
-  longest wait left out.
+  longest wait left out; B13 with the latitude measured from the Earth's centre, 0.18 deg off at
+  most.
+- **B12 speed of the new calls.** In the WebAssembly as the page gets it, in Node on the build
+  machine, with nothing else running. 600 rounds after 60 to warm up. Each call is timed as Phase 3
+  will use it, with reading its JSON counted, and its median and 95% are printed:
 
-**Close-out.** `rules/`: `physics.md`, `search.md` and `binding.md` corrected; `page.md` needs
-nothing, and neither does the README, which links to the model pages as a whole. The outcome of
-PR6 to PR8 goes into a dated note in §5. When the exit gate passes, this phase gets its own
-`shipped` date.
+  | Call | As the page uses it | How often |
+  |---|---|---|
+  | `ground_points` | 64 satellites | every frame; 12 more when the trails are made anew |
+  | `reach` | one satellite | every frame |
+  | `sun_elevations` | 176 x 240, the map's shade | once a minute of the map's time |
+  | `sun_elevations_at` | 7,342 cities, 64 satellites, one place | with the shade |
+  | `sun_elevations_at` | 9,000 points of the sphere | 5 times a second |
+  | `ground_track` | 231 moments | every 10 minutes of the map's time |
+
+  **All of them together, 13 times `ground_points` and once each of the others, take under 4 ms in
+  95% of rounds.** No frame asks the engine for more. B9 allows 10 ms with drawing, and the
+  sketch drew in 4.0 ms in its slower run, so 6 ms leave half as much again. At phone size B9 allows
+  33 ms with the processor slowed 4 times, which is 8.25 ms not slowed; there 4.25 are left, and no
+  sphere is drawn. `day_and_night` and `search` for 72 h run in the worker and are printed only. *A
+  failure means* that the page cannot be smooth, found while the engine is still open.
+- **B13 what is handed over is right.** What B1 to B3 do not touch:
+  1. **the point below a satellite:** for each of the 64 satellites at 32 random moments of A1's
+     period, against Skyfield, **within 0.1 km on the ground and 0.1 km in height**. The frame alone
+     allows 45 m (§2.6). `ground_track` gives the same as `ground_points`, to the last digit;
+  2. **the reach:** at zero squint, `view` finds 5 and 45 deg at the two places, within 0.001 deg;
+     and `nearest_km` and `farthest_km` are **within 1% of the triangle on a round Earth**, R (i -
+     asin(R sin i / (R + h))), for the same 2,048 cases;
+  3. **in every chance of A1's results,** `ground` is what `ground_points` gives at the moment shown,
+     and its distance the one from there to the place; `daylight` holds the elevation at `start`, and
+     its verdict is that of the period of `day_and_night` in which `start` lies; `less_sure` is true
+     when the timing is over 30 s or not measured, and only then. One made-up case for each of 15.4 s,
+     38.5 s and not measured;
+  4. `sun_elevations_at` gives what the table gives at the same points, to the last digit;
+  5. **what cannot be given:** an area made to hold a pole is `null`, and one that ends 1 deg short
+     of it is not; a satellite with elements over 7 days old has a height and no outline; one with no
+     position gives NaN and `null`; a latitude of 91, a longitude of 181, a satellite not in the list
+     and points of an odd length are errors.
+
+  *A failure means* that the page would draw a satellite, a colour or a number in the wrong place,
+  and no gate of Phase 3 could tell, because those compare the page with this engine.
+
+**Close-out.** `rules/`: `physics.md` (with `sun.rs` and `reach.rs` among its sources), `search.md`
+(with `live.rs`) and `binding.md` corrected; `page.md` needs nothing, and neither does the README,
+which links to the model pages as a whole. B12's times and the outcome of PR6 to PR8 and PR17 go
+into a dated note in §5. When the exit gate passes, this phase gets its own `shipped` date.
 
 ### Phase 3 — the live map
 
@@ -1368,15 +1493,16 @@ schedule only from the default branch.
 **Predictions.**
 
 - **PR13** — The first test run on GitHub fails, for a reason that is not the engine: the
-  browser's graphics or a missing tool. A1 to A5 and B1 to B4 pass there unchanged.
+  browser's graphics or a missing tool. A1 to A5, B1 to B4 and B13 pass there unchanged.
 - **PR14** — CelesTrak answers the runner's first request with a 200. *This one can miss* (OQ-13).
 
 **Exit gate.** C1 to C7 pass, then the owner says yes at CM1, then C8 passes on the live site.
 Numbers fixed on 2026-12-30. No test asks CelesTrak.
 
 - **C1 automatic run.** On the pull request, every automated gate of Phases 1 to 3 that still
-  stands, but B9, ends on GitHub as it does on the build machine. The publishing step is skipped
-  without `PUBLISH`, shown by that run. *A failure means* that the result depends on one computer.
+  stands, but B9 and B12, which measure time, ends on GitHub as it does on the build machine. The
+  publishing step is skipped without `PUBLISH`, shown by that run. *A failure means* that the result
+  depends on one computer.
 - **C2 links and content.** The five parts of §2.12 are there in that order, in at most 400 words,
   and the failed gate is in the same type size as the passed one. Served from `/qhawaq/`, every
   link inside the site leads to a page and a section that exist. Links to other sites are listed,
@@ -1620,3 +1746,24 @@ B1 to B5, B8 and B11 keep their numbers. B8 gains the list, the switches and whe
 what passes from Phase 2 to Phase 3 (§2.11), and that Phase 2 ends with Phase 1's gates as they
 were. Phase 1's page and CesiumJS are deleted in Phase 3. Notes and answers in §1 to §4 that named
 a phase by its old number have the new one; the entries above keep the old, and say so.
+
+### 2026-12-31 — Phase 2's review: what changed in the gates and the handover
+
+Changed in review, before any code. The rounds are in the review record.
+
+| Gate | Before | Now | Why |
+|---|---|---|---|
+| B2 | inside "the outline" when a chance is open | each side on its own | with one outline for both, B5's swap of left and right could not fail |
+| B2 | A1's windows and 20,000 random cases | and at least 4,800 cases close to an edge, on both sides of it, some far north or south and some across 180 deg | nine in ten of the random cases are far outside and agree wherever the edge is |
+| B2 | at most 2% unjudged, all together | at most 1% in each of the first two sets | 0.4 to 0.7% was measured, so 2% would hide a fault in the selection |
+| B2, inner outline | the search | `view`, at that moment | the search labels a whole chance and has no answer for one moment |
+| B12, new | the engine's speed seen first in B9 | under 4 ms for one frame's calls, in this phase | in Phase 3 the engine is closed |
+| B13, new | no gate for the point below a satellite, the reach, `ground`, `daylight`, `less_sure` | each against a reference or a second way | a latitude from the Earth's centre, 20 km off, would have passed everything |
+| C1 | all but B9 | all but B9 and B12 | both measure time, on the build machine |
+
+B1, B3 and B4 keep their numbers. B1 now names its four moments and B4 its record's file.
+
+**The handover gained** `ground_track` and `sun_elevations_at`, the working of `Reach` (its moment,
+limits, radius and the age of the elements), and the table of where each thing on the page comes
+from. **Corrected:** the squint error of an area's edge was given as 0.04 deg and is 0.09 with
+corners 2.5 deg apart; the edges of one squint now have twice as many.
