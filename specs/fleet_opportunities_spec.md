@@ -1137,11 +1137,14 @@ page). That line is what shows it; the owner turns it on again.
 - **OQ-15** — ~~Is Phase 2 cut in two?~~ **RESOLVED 2026-12-31, by the owner: yes, after B5.** The
   engine is Phase 2 and the page Phase 3, and the public site moves to Phase 4. As one phase it
   was more than one plan could hold well.
-- **OQ-16** — Is Phase 3 built in one go or cut in two? *(design call: the owner; blocks the start
-  of the build, not the review)* It is at the upper edge of one plan. The natural seam is after step
-  2 of its order: map, card, list and strip, seen by the owner before the panels are built. The
-  first half would still need a small "Details" with "Not known", because §2.3 wants it with every
-  answer. A third way is one phase that stops after step 2 to be looked at.
+- **OQ-16** — ~~Is Phase 3 built in one go or cut in two?~~ **RESOLVED 2026-12-31, by the owner: one
+  phase and one plan, with one stop after step 2 of its order.** The owner looks at the page there,
+  before the panels are built. Until step 3 the line under the list may open nothing. Nothing is
+  pushed at the stop, and no gate moves. What the question said:
+  - It is at the upper edge of one plan. The natural seam is after step 2 of its order: map, card, list
+    and strip, seen by the owner before the panels are built. The first half would still need a small
+    "Details" with "Not known", because §2.3 wants it with every answer. A third way is one phase
+    that stops after step 2 to be looked at.
 
 ## 4. Implementation phases
 
@@ -1436,7 +1439,7 @@ on Phase 1's working, which stays.
 Two parts wait for what they need: in point 1 the satellite's panel, for step 3; in point 12 the
 chosen place's name, the click that chooses a city and the list's band, for step 2. After step 3 the whole of B6 passes together.
 
-Whether this is one build or two is the owner's to say, before it starts (OQ-16).
+It is one build, with one stop after step 2, where the owner looks at the page (OQ-16).
 
 - `web/src/`: the map and its projection, the sphere, the two themes, the strip, the clock (live,
   60x, 300x, paused, playing), the worker, the card (search, examples, list), the one place for
