@@ -13,6 +13,8 @@
 
 use std::f64::consts::TAU;
 
+use serde::Serialize;
+
 /// A moment in UTC, as seconds since 1970-01-01 00:00. Leap seconds are not counted, exactly as
 /// in a computer's clock, so every day has 86,400 of them.
 ///
@@ -111,9 +113,49 @@ pub fn sidereal_rate(utc: Utc) -> f64 {
     seconds_per_century / SECONDS_PER_DAY * TAU / (DAYS_PER_CENTURY * SECONDS_PER_DAY)
 }
 
+// ---- Finding a moment ----
+
+/// Bisection stops when it has a moment to within this, in seconds. A satellite moves 8 mm in it.
+pub const TIME_RESOLUTION: f64 = 1e-6;
+
+/// Halves the stretch from `a` to `b` until it is [`TIME_RESOLUTION`] long, keeping a change of
+/// the test's answer inside it. Returns the moments just before and just after the change.
+///
+/// Both are returned because they differ in what is true there. A window that opens at a limit
+/// starts at the moment just after the crossing, where the limit is truly met, and not at a
+/// moment rounded to the wrong side of it.
+pub fn bisect(a: Utc, b: Utc, test: impl Fn(Utc) -> bool) -> (Utc, Utc) {
+    let (mut before, mut after) = (a, b);
+    let answer_before = test(before);
+    while after - before > TIME_RESOLUTION {
+        let middle = before + (after - before) / 2.0;
+        if test(middle) == answer_before {
+            before = middle;
+        } else {
+            after = middle;
+        }
+    }
+    (before, after)
+}
+
+/// A start or an end. `cut` says that no limit was crossed here: the time asked about
+/// began or ended while the stretch was open.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct Edge {
+    pub time: Utc,
+    pub cut: bool,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bisection_returns_both_sides_of_the_change() {
+        let (before, after) = bisect(0.0, 100.0, |t| t < 33.3);
+        assert!(before < 33.3 && after >= 33.3);
+        assert!(after - before <= TIME_RESOLUTION);
+    }
 
     #[test]
     fn known_dates_land_on_known_seconds() {

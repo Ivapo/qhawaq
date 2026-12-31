@@ -28,7 +28,7 @@ use crate::limits::{
 };
 use crate::orbit::{Fleet, Identity, OrbitError, Satellite, Unreadable};
 use crate::sourced::Check;
-use crate::time::{Utc, SECONDS_PER_DAY};
+use crate::time::{bisect, Edge, Utc, SECONDS_PER_DAY, TIME_RESOLUTION};
 use crate::vector::Vec3;
 
 /// A satellite's path: Earth-fixed position and velocity as a function of time.
@@ -46,9 +46,6 @@ const FINE_STEP: f64 = 10.0;
 /// end may have its closest approach outside. The longest pass of a low satellite, from horizon
 /// to horizon, is about 15 minutes.
 const MARGIN: f64 = 1_200.0;
-
-/// Bisection stops when it has a moment to within this, in seconds. A satellite moves 8 mm in it.
-const TIME_RESOLUTION: f64 = 1e-6;
 
 /// Two moments with squints this close, in degrees, count as equal, and the earlier is shown.
 /// Without it the last digit of a sine would choose between them.
@@ -71,14 +68,6 @@ pub struct Moment {
     pub side: Side,
     pub elements_epoch: Utc,
     pub elements_age_days: f64,
-}
-
-/// A start or an end. `cut` says that no limit was crossed here: the search began or stopped
-/// while the opportunity was open.
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
-pub struct Edge {
-    pub time: Utc,
-    pub cut: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
@@ -370,26 +359,6 @@ pub fn search(
             }
         }
     }
-}
-
-/// Halves the stretch from `a` to `b` until it is [`TIME_RESOLUTION`] long, keeping a change of
-/// the test's answer inside it. Returns the moments just before and just after the change.
-///
-/// Both are returned because they differ in what is true there. A window that opens at a limit
-/// starts at the moment just after the crossing, where the limit is truly met, and not at a
-/// moment rounded to the wrong side of it.
-fn bisect(a: Utc, b: Utc, test: impl Fn(Utc) -> bool) -> (Utc, Utc) {
-    let (mut before, mut after) = (a, b);
-    let answer_before = test(before);
-    while after - before > TIME_RESOLUTION {
-        let middle = before + (after - before) / 2.0;
-        if test(middle) == answer_before {
-            before = middle;
-        } else {
-            after = middle;
-        }
-    }
-    (before, after)
 }
 
 /// The orbit model gave no position at this moment.
@@ -832,16 +801,4 @@ const LIMITS: [Limit; 5] = [
 
 fn incidence_max(incidence_deg: f64) -> Check {
     Check::at_most("incidence", incidence_deg, INCIDENCE_MAX)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn bisection_returns_both_sides_of_the_change() {
-        let (before, after) = bisect(0.0, 100.0, |t| t < 33.3);
-        assert!(before < 33.3 && after >= 33.3);
-        assert!(after - before <= TIME_RESOLUTION);
-    }
 }

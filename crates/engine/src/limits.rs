@@ -72,6 +72,18 @@ pub const TARGET_HEIGHT: Sourced = Sourced::assumed(
      moves incidence by at most 0.42 deg, for one at 7,370 m.",
 );
 
+/// How high the Sun's centre must stand for it to be day.
+///
+/// Below zero, for two reasons. The Sun is a disc, and its upper edge rises 16 arcminutes before its
+/// centre. And the air bends its light by 34 arcminutes near the horizon, so it is seen before it is
+/// there. Together 50 arcminutes, or 0.8333 deg.
+pub const DAYLIGHT: Sourced = Sourced::published(
+    -0.8333,
+    "deg",
+    "US Naval Observatory, Rise, Set, and Twilight Definitions",
+    "https://aa.usno.navy.mil/faq/RST_defs",
+);
+
 // ---- How good the times are ----
 //
 // Measured by gate A2 on real images: where ICEYE's precise orbits say the satellite was, against

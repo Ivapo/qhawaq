@@ -24,6 +24,9 @@ pub fn rough_height_km(position: Vec3) -> f64 {
     position.length() - 6_371.0
 }
 
+/// What is said when a latitude or a longitude is out of range.
+pub const NOT_A_PLACE: &str = "Latitude goes from -90 to 90, longitude from -180 to 180";
+
 /// A place, as a person gives it.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct Target {
@@ -52,7 +55,7 @@ impl Target {
         }
     }
 
-    /// Whether the numbers name a place on Earth.
+    /// Whether the numbers name a place on Earth. If not, the answer is [`NOT_A_PLACE`].
     pub fn is_valid(&self) -> bool {
         self.latitude_deg.abs() <= 90.0 && self.longitude_deg.abs() <= 180.0
     }
