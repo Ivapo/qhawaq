@@ -1,5 +1,6 @@
 // The engine's answers, as they cross from WebAssembly. The Rust types in crates/engine are the
-// original: `search.rs`, `sourced.rs` and `orbit.rs`. Nothing is worked out here.
+// original: `search.rs`, `sourced.rs`, `orbit.rs`, `sun.rs`, `reach.rs`, `time.rs` and `limits.rs`.
+// Nothing is worked out here.
 
 import start, { Engine, page_constants } from "../../crates/wasm/pkg/qhawaq_wasm.js";
 
@@ -70,6 +71,18 @@ export interface Opportunity {
   in_quality_range: boolean;
   closest_approach: { time: Utc; distance_km: number; incidence_deg: number } | null;
   timing: TimingError;
+  /** The Sun's elevation at `start`. Passed means by day. */
+  daylight: Check;
+  /** At the moment shown: the point below the satellite, and how far it is from there to the place. */
+  ground: {
+    latitude_deg: number;
+    longitude_deg: number;
+    height_km: number;
+    distance_km: number;
+    radius: Sourced;
+  };
+  /** The mark "~": the error of the times is over 30 s, or not measured. */
+  less_sure: boolean;
 }
 
 export type Reason =
@@ -108,6 +121,8 @@ export interface FleetResult {
   from: Utc;
   to: Utc;
   all_too_old: boolean;
+  /** The longest time with no opportunity open. `null` when `all_too_old`. */
+  longest_wait: { start: Edge; end: Edge; length_s: number } | null;
   satellites: SatelliteResult[];
   unreadable: { name: string; error: string }[];
 }
@@ -117,6 +132,39 @@ export interface PageConstants {
   refetch_after: Sourced;
   elements_age_max: Sourced;
   target_height: Sourced;
+  daylight_limit: Sourced;
+  /** 24, 48 and 72 h. */
+  periods: Sourced[];
+  less_sure_over: Sourced;
+  orbits_old_after: Sourced;
+}
+
+export interface DayAndNight {
+  limit: Sourced;
+  /** In order, with no gap. The first start and the last end are cut. */
+  periods: { day: boolean; start: Edge; end: Edge }[];
+}
+
+export type Corner = [latitude: number, longitude: number];
+
+/** Closed outlines: the last corner joins the first. `null` when one holds a pole, and when the
+ * elements are too old. Longitudes run on from the satellite's own, so they can pass 180. */
+export interface Area {
+  left: Corner[] | null;
+  right: Corner[] | null;
+}
+
+export interface Reach {
+  time: Utc;
+  elements_age: Check;
+  height_km: number;
+  /** From the point below the satellite, straight out to the right, along the ground. */
+  nearest_km: number;
+  farthest_km: number;
+  radius: Sourced;
+  limits: { allowed: [Sourced, Sourced]; good: [Sourced, Sourced]; squint: Sourced };
+  allowed: Area;
+  good: Area;
 }
 
 /** Loads the WebAssembly, once, and gives the constants the page needs. */
@@ -143,4 +191,22 @@ export function search(
   const result = JSON.parse(text) as FleetResult;
   performance.measure("search", "search-start");
   return result;
+}
+
+// `ground_points`, `ground_track`, `sun_elevations` and `sun_elevations_at` give a Float64Array and are
+// called on `Engine` itself. These two give JSON.
+
+export function dayAndNight(
+  engine: Engine,
+  latitude: number,
+  longitude: number,
+  from: Utc,
+  hours: number,
+): DayAndNight {
+  return JSON.parse(engine.day_and_night(latitude, longitude, from, hours));
+}
+
+/** `satellite` is its place in `names`. `null` where it has no position. */
+export function reach(engine: Engine, satellite: number, utc: Utc): Reach | null {
+  return JSON.parse(engine.reach(satellite, utc));
 }
