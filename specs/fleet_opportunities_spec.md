@@ -466,7 +466,7 @@ map, a field to type in and three places to try.
    minutes ahead, and its present area, and a panel gives its facts. Under the pointer any satellite
    shows its name.
 7. **One line stands under the list: "Details and what is not known".** It opens a panel of facts
-   (below). It does not scroll away.
+   (below). It does not scroll away. *(Now "Details": changed on 2027-01-01, see §5.)*
 8. **Times are the visitor's own,** in the list and on the strip. The place's clock is in the
    card's head.
 9. **A small live sphere sits at the bottom left,** beside the time controls. The point in the
@@ -561,6 +561,9 @@ As in the sketch. The scale is in pixels to a degree of longitude.
 - With no chance at all the list says "No chance in 24 h", and nothing else.
 
 #### The panels: facts only (decision, recorded)
+
+*("Details" has other words, two pages behind it and nothing that unfolds; the zoom buttons stand in a
+row: changed on 2027-01-01, see §5. What is said here of the other two panels holds.)*
 
 **Three things open a panel:** the line under the list, a satellite, and the name in the footer.
 All three use one place, at the right edge, half way up, between the zoom buttons and the time
@@ -849,7 +852,8 @@ it in the list, "~04:52"**, because there a minute is already too fine. A screen
 
 #### What stays in sight, and the credits
 
-- **With every answer: the line "Details and what is not known"** (OQ-9), whole, under the list.
+- **With every answer: the line "Details and what is not known"** (OQ-9), whole, under the list. *(Now
+  "Details": changed on 2027-01-01, see §5.)*
   It names the gap in what the page knows, and one click gives its content: every part of §2.3's
   sentence, as facts.
 - **Old orbits are said without a click.** The age of the orbits is a fact in the panel. Over 24 h
@@ -1552,7 +1556,7 @@ has tried this together with the pictures yet, so step 1 begins with it.
      five outside have that part's colour laid over the ground, or none; all are 10 pixels or more
      from an edge. The row has its timing figure, or "not measured". After 100 s the play pauses;
   6. following a satellite shows the engine's height and reach; closing its panel ends it;
-  7. **the line under the list is whole and in sight with every answer,** at the three sizes, with
+  7. *(changed on 2027-01-01, see §5)* **the line under the list is whole and in sight with every answer,** at the three sizes, with
      the list scrolled to either end, a chance open and no chance at all; the one exception is a
      phone with a panel open. "Details" gives the engine's count, good ones, longest wait and
      satellites, and has the parts of §2.11 in their order; every satellite with no chance is
@@ -1594,14 +1598,14 @@ has tried this together with the pictures yet, so step 1 begins with it.
       least 1.25 to 1 with the sea by day, and is the darker one, by pixels. The two colours of the
       list's band differ by at least 3 to 1.
 
-  **Nothing overlaps.** The card, the panel, the time controls, the zoom buttons, the sphere and
+  **Nothing overlaps.** *(Its panels and A7's words changed on 2027-01-01, see §5.)* The card, the panel, the time controls, the zoom buttons, the sphere and
   the footer are each whole inside the window and never touch each other, at the three sizes and
   in every state: the start, search results open, an answer, a chance open, each of the three
   panels with all its parts opened, city names on, 72 h at Longyearbyen, and orbits over 24 h old.
   Opening one panel closes the other. **The name in the footer is in sight in every state.** No
   request goes to another host. These tests take the place of A6's; A7 stays, with a place chosen
   and "Details" open where it reads the age, and its words changed.
-- **B7 calm.** A word is anything between two spaces with a letter or a digit in it. What stands
+- **B7 calm.** *(Its limits changed on 2027-01-01, see §5.)* A word is anything between two spaces with a letter or a digit in it. What stands
   on the map, the strip and the sphere, drawn or as text, is not counted; the field's own hint, the buttons, the
   clock and the footer are. Checked at A1's six places, by name and by coordinates.
 
@@ -1627,7 +1631,7 @@ has tried this together with the pictures yet, so step 1 begins with it.
   sentence is a run of text that ends in a full stop or has more than 9 words. The one exception is
   the line under the list when it begins with the age. *A failure means* that something belongs
   behind a click.
-- **B8 for everyone.** By keyboard alone: find a city, choose a chance, move time, follow a
+- **B8 for everyone.** *(Its panels changed on 2027-01-01, see §5.)* By keyboard alone: find a city, choose a chance, move time, follow a
   satellite, open every panel and every part of it, switch the theme and the city names, and come
   back to the examples. **The list is one stop for the Tab key:** arrows, Home and End move in it,
   Enter plays, and one more Tab reaches the line under it, also with 300 rows. **A panel that opens
@@ -1687,7 +1691,7 @@ has tried this together with the pictures yet, so step 1 begins with it.
   a manual, if you did not know what to do first, or if the first view looked dead.
 - **BM2** — Play one chance. Say when the satellite could see the place and when not. Fails if the
   picture does not tell you.
-- **BM3** — The first two questions of BM1, on your own phone. Fails as BM1 does. *The way there,
+- **BM3** *(postponed on 2027-01-01, see §5)* — The first two questions of BM1, on your own phone. Fails as BM1 does. *The way there,
   with nothing public:* `npm run phone` on the build machine, the phone in the same home network, and
   the address that it prints. It ends when the command is stopped. The phone asks CelesTrak once, as
   any browser does (§2.5).
@@ -1750,7 +1754,7 @@ Numbers fixed on 2026-12-30. No test asks CelesTrak.
   that is no list, and an empty list each make exactly one request, write nothing and end as
   failed. A push, a pull request and a repeated run make none. A second call by hand within 6 h
   makes none.
-- **CM1 the owner's yes.** **Nothing is published before it.** The owner opens the built site
+- **CM1 the owner's yes.** *(BM3 is asked before it: 2027-01-01, §5.)* **Nothing is published before it.** The owner opens the built site
   locally, with a phone too, reads the landing page to its end, and says yes or no. Before that
   the owner says, from the page alone, what "can image" means and why a satellite right overhead
   cannot. A no is an answer: the phase waits, and nothing is public. It fails if the owner cannot,
@@ -2138,3 +2142,95 @@ site is 1.96 MB. 97 listed places get a corrected time zone.
 
 **About the tests:** an action that finds no control fails after 10 s, and not after the test's whole time. At night
 on a phone the card covers one side of the map, so B6's point 1 zooms out to the whole world there.
+
+### 2027-01-01 — The owner's gate did not pass at the first try: "Details" is made simpler
+
+**What happened.** The owner looked at the finished page, in "Details" above all. In the owner's words: not sure what
+I am looking at; too much; I cannot see what is open. So the phase has not passed its manual gate.
+
+**PR12 came out half.** It said that if one of the owner's gates fails at the first try, it is BM1's third part,
+because what is not known stands behind a line that a visitor in a hurry does not open.
+
+- **Right:** a gate of the owner's did fail at the first try, and the fault is behind that line.
+- **Wrong:** the reason. The line was opened. What stood behind it was too much to read, and that held for the
+  whole panel and not for what is not known.
+
+**Decided by the owner:**
+
+- **The line under the list reads "Details".** Over 24 h of age it still begins with the age: "Orbits 35 h old.
+  Details".
+- **The zoom buttons stand in a row,** which gives the panel 64 px of height. The panel is 340 px wide.
+- **Nothing unfolds.** "Details" has two pages behind it, each with an arrow back.
+- **The phone:** no more work for now. What is built stays, and its automated tests go on running. **BM3 is
+  postponed.** It is not passed, it does not hold up this phase, and it is asked again before the site is public.
+- **BM1, BM2 and BM4 are asked again** on the new panel. BM1's third part stays: what the page does not know must
+  be found in "Details".
+
+**The words,** with invented values. They take the place of §2.11's four rows for "Details". What stands in brackets
+is there only when there is any. **A value marked ᵃ has the word "assumed" beside it:** always when the engine
+says that it, or a part of it, is assumed.
+
+| Page, part | Facts, in this order |
+|---|---|
+| Details: "08:59, ICEYE-X48", with a chance chosen | Quality: good, at 20.8° (or "lower, at ..."). Distance: 200 km, to its right. In reach: 56 s. Time error: ±1.2 s (or "not measured"). Then the way to **"How it is worked out"** |
+| Details: "Next 24 hours" | Chances: 71, 44 good. Longest wait: 2 h 54 min. Satellites: 42 of 64. Orbits: 23 h old. [Stopped early: 61]. Then the way to **"Why not the other 22"**, or "Why none of the 64" |
+| Details, its last line | "Not known: if working, busy or for sale" |
+| How it is worked out: "The angle, at 08:59:55" | From overhead: 20.82°. Allowed: 5° to 45°ᵃ. Good: 20° to 40°ᵃ. Off side-on: 0.00°, up to 45°ᵃ. Limits from: ICEYE specification, a link to the source |
+| How it is worked out: "The time" | In reach: 08:59:27 to 09:00:24. [Cut: where the search began, or where it stopped]. Error: ±1.2 s, 258 images. For orbits: above 500 kmᵃ (or "Error: not measured. Lowest tested: 390 km"). [Marked ~: 1: over 30 s or unknownᵃ] |
+| How it is worked out: "The positions" | Orbit data: 43 h old. Used up to: 7 daysᵃ. Satellite height: 570 km. Place's height: 0 mᵃ. Earth's radius: 6,371 kmᵃ |
+| Why not: a part for each reason that there is | The reason and how many, then what was measured and its limit, then each satellite with its own number: "Too far to the side: 15. Least angle from overhead, limit 45°ᵃ. X5 57.1°" |
+
+| Reason | What was measured, and the limit |
+|---|---|
+| Too far to the side | Least angle from overhead, limit 45°ᵃ |
+| Never side-on | Least angle off side-on, limit 45°ᵃ |
+| Never rises | Highest above the horizon, limit 0°ᵃ |
+| Old orbit | Age in days, limit 7ᵃ |
+| Orbit unusable | No position from its orbit data. No number |
+| Unreadable | Not read at all. No number |
+| Stopped early, last, though it is no reason | Searched until, orbit limit 7 daysᵃ: the moment for each. If the orbit model failed on the way: "Searched until, then no position" |
+
+- **Plain words for two angles.** "From overhead" is incidence and "off side-on" is the size of the squint. The
+  model pages use the proper names, and the words lead there.
+- **Each name on the two pages behind leads to its section of a model page.** What explains a value stands there and no
+  longer on screen. What those pages do not say yet is added to them.
+- **Where a satellite was never at an allowed angle from overhead** in the part searched, there is no angle off side-on.
+  It then has a dash in place of the number.
+- **Another chance changes what "How it is worked out" shows.** A page with nothing left to show gives way to the
+  first. Escape and the cross close the panel from any page.
+- **When every orbit is too old** "Details" has "Orbits: 7.4 days old, limit 7", the way to the reasons and the last
+  line.
+
+**What is no longer on screen:** positions, velocity and directions as x, y, z; the closest approach; the working of a
+satellite without a chance, with the time of its nearest pass and the tilt of its orbit; the engine's own words for an
+orbit that fails or a record that cannot be read; the reasons for what is assumed. The engine still gives all of
+it with each answer. **What "~" means is said only once a chance is chosen;** a screen reader hears "about" in the list.
+
+**The gates whose text changes.** No limit gets easier. Where a gate checks less, it is because the page shows less.
+
+| Gate | Before | Now |
+|---|---|---|
+| B6, 7, the line | "Details and what is not known" | "Details", and nothing else but the age over 24 h |
+| B6, 7, "Details" | the engine's count, good ones, longest wait and satellites, and the parts of §2.11 in their order | the same, with the parts above in their order, and the last line word for word and in sight without scrolling at 1440 x 900 |
+| B6, 7, the reasons | every satellite with no chance under its reason, with M2's numbers, two clicks from the list | the same, with the number that missed its limit, and **with the limit beside every reason that has one** |
+| B6, 7, the working | "All values" gives the whole of Phase 1's working; every value leads to a section of a model page that exists | "How it is worked out" gives every fact above, each as the native engine has it; every name on both pages leads to a section that exists; **"assumed" stands beside every value that the engine marks as assumed, wholly or in part, and beside no other** |
+| B6, 7, "~" | on exactly the rows that §2.11 names | the same, and their number in "How it is worked out" |
+| B6, 7, forms of the longest wait | "Stopped early: 61", each with when | the same, each with when in "Why not" |
+| B6, 10 | a panel stands in the card's place | the same, on each page of it |
+| B6, nothing overlaps | each of the three panels with all its parts opened | each of the three panels on each of its pages |
+| B8, keyboard | open every panel and every part of it | open every panel and every page of it, and come back with the arrow. **A page that opens takes the focus, and the arrow gives it back to what opened it** |
+| B8, contrast | text at 4.5 to 1 | the same, with "assumed" and the new grounds counted |
+| A7 | the age is read in "Details", a satellite's own there too | the fleet's in "Details", "8.2 days old, limit 7"; a satellite's own in "How it is worked out" |
+
+**B7's limits:** the new count and 10% more, cut to a whole word. The counts are of the words above, made from the
+native engine's answers for B7's own places and moments, before any code.
+
+| Where | Usual: before | Usual: now | Longest: before | Longest: now |
+|---|---|---|---|---|
+| With an answer, outside the list | 39, 43 | 37, **40** | 48, 52 | 43, **47** |
+| "Details", its first page | 78, 86 | 60, **66** | 102, 110 | 65, **71** |
+| "How it is worked out" | no limit | 86, **94** | no limit | 86, **94** |
+| "Why not", without its satellites | no limit | 25, **27** | no limit | 54, **59** |
+| One satellite in "Why not" | no limit | 2, **2** | no limit | 2, **2** |
+
+The other limits of B7 stay. So do B9, B10 and B11, which run again: the panel's glass is larger now.
