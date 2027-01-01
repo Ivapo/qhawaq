@@ -4,7 +4,7 @@
 import type { Page } from "@playwright/test";
 
 import { plain } from "./answers";
-import { choose, expect, HOUR_MS, open, PLACES, ready, START_MS, test, typed } from "./setup";
+import { choose, expect, HOUR_MS, line, open, PLACES, ready, START_MS, test, typed, way } from "./setup";
 
 test.use({ stepped: true });
 
@@ -65,14 +65,15 @@ for (const [name, answer, words] of [
       });
       expect(celestrak.requests).toBe(2);
     }
-    // The stored orbits still answer, and "Details" says how old they are, and how old one's own.
+    // The stored orbits still answer, "Details" says how old they are, and the page behind it how old the satellite's own.
     await choose(page, typed(PLACES.helsinki));
     await page.getByRole("group", { name: "Chances" }).getByRole("button").first().click();
     await page.clock.runFor(32);
-    await page.getByRole("button", { name: /Details and what is not known$/ }).click();
-    const details = page.getByRole("region", { name: "Details" });
-    await expect(details.getByText(/^public, \d+\sh old$/)).toBeVisible();
-    await expect(details.locator(".fact", { hasText: "Orbit data" })).toContainText(/^Orbit data\d+ h old$/);
+    await line(page).click();
+    await expect(page.getByRole("region", { name: "Details" }).getByText(/^\d+\sh old$/)).toBeVisible();
+    await way(page, "how").click();
+    const own = page.getByRole("region", { name: "How it is worked out" }).locator(".fact", { hasText: "Orbit data" });
+    await expect(own).toHaveText(/^Orbit data\d+ h old$/);
   });
 }
 
@@ -110,8 +111,8 @@ test("with orbits over 7 days old, nothing is listed and the page says why", asy
   await choose(page, typed(PLACES.helsinki));
   await expect(page.locator(".none")).toHaveText(/^Orbits too old: 8\.\d\sdays, limit 7$/);
   await expect(page.locator(".chance")).toHaveCount(0);
-  const line = page.getByRole("button", { name: /^Orbits 8\.\d\sdays old\. Details and what is not known$/ });
-  await expect(line).toBeInViewport({ ratio: 1 });
-  await line.click();
-  await expect(page.getByRole("region", { name: "Details" }).getByText(/^public, 8\.\d\sdays old, limit 7$/)).toBeVisible();
+  await expect(line(page)).toHaveText(/^Orbits 8\.\d\sdays old\. Details$/);
+  await expect(line(page)).toBeInViewport({ ratio: 1 });
+  await line(page).click();
+  await expect(page.getByRole("region", { name: "Details" }).getByText(/^8\.\d\sdays old, limit 7$/)).toBeVisible();
 });

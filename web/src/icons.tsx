@@ -71,3 +71,9 @@ export const Cross = () => (
     <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
   </Icon>
 );
+
+export const Back = () => (
+  <Icon size={14}>
+    <path d="M10.5 3 5.5 8l5 5" />
+  </Icon>
+);

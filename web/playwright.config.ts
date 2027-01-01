@@ -1,9 +1,9 @@
 import { defineConfig } from "@playwright/test";
 
 // Not the port of `npm start`, so that a page someone is looking at stays there.
-const PORT = 4392;
+const PORT = Number(process.env.TEST_PORT ?? 4392);
 /** For gate B11: the same built site, two folders deep. */
-const DEEP_PORT = 4393;
+const DEEP_PORT = PORT + 1;
 const DEEP = `http://localhost:${DEEP_PORT}/two/folders/`;
 
 const WIDE = { width: 1440, height: 900 };

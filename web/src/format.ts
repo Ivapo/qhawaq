@@ -3,25 +3,11 @@
 // Times and lengths of time are cut off and never rounded. So a row of the list, the clock and the
 // word "now" cannot contradict each other.
 
-import type { TimingError, Utc } from "./engine";
+import type { Utc } from "./engine";
 
 const DAYS = "Sun Mon Tue Wed Thu Fri Sat".split(" ");
 const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const two = (n: number) => String(n).padStart(2, "0");
-
-/** `14:07:31`, in UTC: the working uses it. */
-export function clock(utc: Utc): string {
-  const d = new Date(Math.floor(utc) * 1000);
-  return `${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())}`;
-}
-
-/** `30 Dec`, in UTC. */
-export function day(utc: Utc): string {
-  const d = new Date(Math.floor(utc) * 1000);
-  return `${two(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]}`;
-}
-
-export const dayAndClock = (utc: Utc) => `${day(utc)} ${clock(utc)}`;
 
 /** `14:07` on the visitor's clock. */
 export function minute(utc: Utc): string {
@@ -35,11 +21,11 @@ export function date(utc: Utc): string {
   return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
+/** `06:00:33`, the visitor's. */
+export const clock = (utc: Utc) => `${minute(utc)}:${two(new Date(Math.floor(utc) * 1000).getSeconds())}`;
+
 /** `Thu 31 Dec 06:00:33`, the visitor's. */
-export function second(utc: Utc): string {
-  const d = new Date(Math.floor(utc) * 1000);
-  return `${date(utc)} ${minute(utc)}:${two(d.getSeconds())}`;
-}
+export const second = (utc: Utc) => `${date(utc)} ${clock(utc)}`;
 
 const zones = new Map<string, Intl.DateTimeFormat>();
 
@@ -53,9 +39,6 @@ export function minuteIn(utc: Utc, zone: string): string {
   }
   return format.format(Math.floor(utc) * 1000);
 }
-
-/** The reader's own clock, for a moment given in UTC. */
-export const local = (utc: Utc) => `${date(utc)} ${minute(utc)}`;
 
 const SPACE = "\u00a0";
 
@@ -74,11 +57,5 @@ export function age(days: number): string {
   return days < 2 ? `${Math.floor(days * 24)} h` : `${(Math.floor(days * 10) / 10).toFixed(1)} days`;
 }
 
-/** How good the times are, in words. A whole number from 10 s on: more digits would claim too much. */
-export function timing(t: TimingError): string {
-  if (t.kind === "not_measured") return "not measured, larger";
-  return `about ${errorOf(t.spread.error.value)}, 95%`;
-}
-
-/** `1.2 s`, `39 s`. */
+/** `1.2 s`, `39 s`. A whole number from 10 s on: more digits would claim too much. */
 export const errorOf = (seconds: number) => `${seconds.toFixed(seconds < 10 ? 1 : 0)}${SPACE}s`;

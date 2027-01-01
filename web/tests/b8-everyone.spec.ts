@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test";
 import { depth, marks, type Marks, OUTLINE, type Theme, THEMES } from "../src/theme";
 import { chancesOf, expected, plain } from "./answers";
 import { contrast, over, rgb, type Rgb } from "./look";
-import { answered, calls, choose, expect, native, open, PLACES, START_MS, test, typed } from "./setup";
+import { answered, back, calls, choose, expect, line, LINE, native, open, PLACES, START_MS, test, typed, way } from "./setup";
 
 test.use({ stepped: true });
 
@@ -51,7 +51,6 @@ test("by keyboard alone", async ({ page }) => {
   const list = page.getByRole("group", { name: "Chances" });
   const chosen = page.locator(".chance[aria-pressed=true]");
   const FIELD = "Find a place or a satellite";
-  const LINE = /Details and what is not known$/;
 
   // A city.
   await tabTo(page, FIELD);
@@ -98,20 +97,30 @@ test("by keyboard alone", async ({ page }) => {
   await keys.press("Tab");
   expect(await focus(page)).toMatch(LINE);
 
-  // Its details, and every part of them. The focus goes in and comes back.
+  // Its details, and every page behind them. The focus goes in, and the arrow gives it back.
   const panel = page.locator(".panel");
+  const title = panel.getByRole("heading", { level: 2 });
   await keys.press("Enter");
   expect(await focus(page)).toBe("facts");
-  await tabTo(page, "All values");
+  for (const [way, name] of [
+    ["How it is worked out", "How it is worked out"],
+    [/^Why not the other \d+/, "Why not"],
+  ] as const) {
+    await tabTo(page, way);
+    await keys.press("Enter");
+    expect(await focus(page)).toBe("facts");
+    await expect(title).toHaveText(name);
+    // Everything on it can be reached.
+    await keys.press("Tab");
+    expect(await page.evaluate(() => document.activeElement!.closest(".facts") !== null)).toBe(true);
+    await focus(page);
+    await tabTo(page, "Back to Details", "Shift+Tab");
+    await keys.press("Enter");
+    await expect(title).toHaveText("Details");
+    expect(await focus(page)).toMatch(way);
+  }
   await keys.press("Enter");
-  await expect(panel.locator(".working")).toHaveCount(1);
-  await keys.press("Enter");
-  await expect(panel.locator(".working")).toHaveCount(0);
-  await tabTo(page, /^Never rises: \d+$/);
-  await keys.press("Enter");
-  await tabTo(page, /^ICEYE-X\d+$/);
-  await keys.press("Enter");
-  await expect(panel.locator(".working")).toHaveCount(1);
+  await expect(title).toHaveText("Why not");
   await keys.press("Escape");
   await expect(panel).toHaveCount(0);
   expect(await focus(page)).toMatch(LINE);
@@ -192,7 +201,7 @@ test("by keyboard alone", async ({ page }) => {
 test("a panel whose opener is gone gives the focus to the field", async ({ page }) => {
   await open(page);
   await choose(page, typed(PLACES.helsinki));
-  await page.getByRole("button", { name: /Details and what/ }).focus();
+  await line(page).focus();
   await page.keyboard.press("Enter");
   await page.clock.runFor(32);
   // The place is let go while its details are open, and the sources are opened from there.
@@ -320,6 +329,52 @@ for (const name of ["dark", "light"] as const) {
   });
 }
 
+for (const name of ["dark", "light"] as const) {
+  test(`the panel has those colours and no others, ${name}`, async ({ page }) => {
+    const t = THEMES[name];
+    await page.addInitScript((theme) => localStorage.setItem("qhawaq.theme", theme), name);
+    await open(page);
+    await choose(page, typed(PLACES.helsinki));
+    await page.getByRole("group", { name: "Chances" }).getByRole("button").nth(2).click();
+    await page.clock.runFor(32);
+    await line(page).click();
+    const texts = new Set<string>();
+    const look = async () => {
+      const found = await page.locator(".panel, .panel *").evaluateAll((all) =>
+        all
+          .filter((e) => [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim()))
+          .map((e) => {
+            const grounds: string[] = [];
+            for (let at: Element | null = e; at && !at.classList.contains("panel"); at = at.parentElement) {
+              const ground = getComputedStyle(at).backgroundColor;
+              if (ground !== "rgba(0, 0, 0, 0)") grounds.push(ground);
+            }
+            return `${getComputedStyle(e).color} on ${grounds.join(", ") || "glass"}`;
+          }),
+      );
+      for (const text of found) texts.add(text);
+    };
+    await look();
+    for (const to of ["how", "why"] as const) {
+      await way(page, to).click();
+      await expect(page.locator(".panel .assumed").first()).toBeVisible();
+      await look();
+      await back(page).click();
+    }
+    const css = (colour: string) => `rgb(${rgb(colour).join(", ")})`;
+    const [hover, alpha] = [rgb(t.hover).join(", "), Number.parseInt(t.hover.slice(7), 16) / 255];
+    const known = [t.text, t.strong, t.soft, t.accent].map(css);
+    for (const text of texts) {
+      const [colour, ground] = text.split(" on ");
+      expect(known, text).toContain(colour);
+      if (ground === "glass") continue;
+      expect(ground, text).toContain(hover);
+      expect(Math.abs(Number(ground.match(/([\d.]+)\)$/)![1]) - alpha), text).toBeLessThan(0.01);
+    }
+    console.log(`${texts.size} kinds of text`);
+  });
+}
+
 test("nothing is told by colour alone", async ({ page }) => {
   await open(page);
   await choose(page, typed(PLACES.helsinki));
@@ -363,10 +418,13 @@ test("at phone size everything answers to a thumb", async ({ page }) => {
   await choose(page, typed(PLACES.longyearbyen));
   await page.getByRole("group", { name: "Chances" }).getByRole("button").nth(2).click();
   await check("an answer");
-  await page.getByRole("button", { name: /Details and what/ }).click();
-  for (const more of await page.locator(".panel .opens").all()) await more.click();
-  await page.locator(".opened .opens").first().click();
-  await check("details, opened");
+  await line(page).click();
+  await check("details");
+  for (const to of ["how", "why"] as const) {
+    await way(page, to).click();
+    await check(`details, ${to}`);
+    await back(page).click();
+  }
   await page.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Qhawaq: sources and checks" }).click();
   await check("the sources");

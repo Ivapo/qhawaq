@@ -6,7 +6,7 @@
 
 import type { Page } from "@playwright/test";
 
-import { expect, PLACES, test, type, typed } from "./setup";
+import { expect, line, PLACES, test, type, typed } from "./setup";
 
 test.use({ running: true });
 
@@ -140,7 +140,7 @@ async function heaviest(page: Page, theme: string) {
   const rows = page.getByRole("group", { name: "Chances" }).getByRole("button");
   expect(await rows.count()).toBeGreaterThan(800);
   await rows.nth(3).click();
-  await page.getByRole("button", { name: /Details and what is not known$/ }).click();
+  await line(page).click();
   await page.getByRole("button", { name: "300×" }).click();
   // Until the map has arrived.
   await page.waitForTimeout(1500);

@@ -181,7 +181,7 @@ function Answered({ live, place }: { live: Live; place: Place }) {
           live.toggle("details");
         }}
       >
-        {old && `Orbits ${age(answer.age)} old. `}Details and what is not known
+        {old && `Orbits ${age(answer.age)} old. `}Details
       </button>
     </>
   );

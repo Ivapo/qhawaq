@@ -2,8 +2,8 @@
 // digits; every number is the engine's.
 
 import type { Answer, Chance } from "./chances";
-import type { Reason, SatelliteResult, Utc } from "./engine";
-import { age, date, degrees, minute, minutes } from "./format";
+import type { Check, Opportunity, Reason, SatelliteResult, Sourced, Utc } from "./engine";
+import { date, degrees, minute, minutes } from "./format";
 
 const SPACE = "\u00a0";
 
@@ -38,45 +38,134 @@ export const stoppedEarly = (satellites: SatelliteResult[]) =>
     return searched && s.stopped_by.kind !== "end_of_period";
   });
 
-const REASONS: [name: string, kind: Reason["kind"]][] = [
-  ["Too far", "too_far_to_the_side"],
-  ["Never side-on", "squint_beyond_limit"],
-  ["Never rises", "never_rises"],
-  ["Old orbit", "elements_too_old"],
-  ["Orbit unusable", "orbit_model_fails"],
-];
+const model = (section: string) => `./models/${section}`;
 
-/** The satellites with no chance, by reason. Reasons that none has are left out. */
-export const cannot = (satellites: SatelliteResult[]) =>
-  REASONS.map(([name, kind]) => ({ name, satellites: satellites.filter((s) => kindOf(s) === kind) })).filter(
-    (r) => r.satellites.length > 0,
-  );
+/** Where each name on the two pages behind "Details" leads. */
+export const PAGES = {
+  incidence: model("viewing-geometry.html#incidence"),
+  squint: model("viewing-geometry.html#squint"),
+  horizon: model("viewing-geometry.html#horizon"),
+  ground: model("viewing-geometry.html#distance-along-the-ground"),
+  limits: model("viewing-geometry.html#the-same-limits-for-every-satellite"),
+  quality: model("opportunity-search.html#quality-range"),
+  edges: model("opportunity-search.html#start-and-end"),
+  far: model("opportunity-search.html#how-far-ahead"),
+  timing: model("orbit.html#how-good-the-times-are"),
+  age: model("orbit.html#age-of-the-elements"),
+  fails: model("orbit.html#when-the-model-fails"),
+  unreadable: model("orbit.html#when-a-record-cannot-be-read"),
+  height: model("time-and-frames.html#height-of-the-target"),
+  below: model("time-and-frames.html#from-a-point-back-to-latitude-and-longitude"),
+};
 
-/** The numbers of a reason, each with the limit that it missed. */
-export function numbers(reason: Reason, now: Utc): string[] {
-  switch (reason.kind) {
-    case "too_far_to_the_side": {
-      const { incidence, at } = reason;
-      return [`${degrees(incidence.measured)} at ${moment(at.time, now)}, limit ${incidence.limit.value}°`];
-    }
-    case "squint_beyond_limit": {
-      const { squint, least_incidence: least } = reason;
-      const angle = `least angle ${degrees(least.measured)}, limit ${least.limit.value}°`;
-      if (!squint) return [angle];
-      const { check, at } = squint;
-      const first = `squint ${degrees(check.measured)} at ${moment(at.time, now)}, limit ${check.limit.value}°`;
-      return [first, angle];
-    }
-    case "never_rises":
-      return [
-        `${degrees(reason.elevation.measured)} at most, limit ${reason.elevation.limit.value}°`,
-        `orbit tilt ${degrees(reason.inclination_deg)}, place at ${degrees(reason.target_latitude_deg)}`,
-      ];
-    case "elements_too_old":
-      return [`${age(reason.age.measured)} old, limit ${reason.age.limit.value}`];
-    case "orbit_model_fails":
-      return [`${age(reason.age_days)} old`];
+/** `57 s`: the last time less the first, as both are shown. So they cannot contradict each other. */
+export const inReach = ({ start, end }: Opportunity) =>
+  `${Math.floor(end.time) - Math.floor(start.time)}${SPACE}s`;
+
+/** Satellites with no chance for one reason, or that were not searched to the end. */
+export interface LeftOut {
+  title: string;
+  /** What was measured, and where that is explained. */
+  what: string;
+  page: string;
+  /** What follows it: the limit, mostly. */
+  then?: string;
+  limit?: Sourced;
+  /** Each with its own number, if the reason has one. */
+  list: [name: string, number: string][];
+}
+
+/** `X5`: every satellite here is of the same family. */
+const short = (name: string) => name.replace(/^ICEYE-/, "");
+
+/** Who has no chance and why, by reason. Reasons that none has are left out. */
+export function leftOut({ result, from }: Answer): LeftOut[] {
+  const { satellites, unreadable } = result;
+  const groups: LeftOut[] = [];
+
+  /** The satellites of one reason. `check` gives the number that missed, and the limit that it missed. */
+  function group<K extends Reason["kind"]>(
+    kind: K,
+    about: { title: string; what: string; page: string },
+    check?: (reason: Extract<Reason, { kind: K }>) => Check | undefined,
+    says: (check: Check) => string = (c) => degrees(c.measured),
+  ) {
+    const mine = satellites.flatMap(({ satellite, outcome }) =>
+      outcome.kind === "none" && outcome.reason.kind === kind
+        ? [{ name: short(satellite.name), check: check?.(outcome.reason as Extract<Reason, { kind: K }>) }]
+        : [],
+    );
+    if (mine.length === 0) return;
+    const limit = mine.find((m) => m.check)?.check?.limit ?? (kind === "squint_beyond_limit" ? anySquint() : undefined);
+    groups.push({
+      ...about,
+      then: limit && `limit ${limit.value}${limit.unit === "deg" ? "°" : ""}`,
+      limit,
+      list: mine.map(({ name, check: c }) => [name, c ? says(c) : check ? "–" : ""]),
+    });
   }
+  /** The limit itself, if no satellite of the reason has a number: every chance was held against it. */
+  const anySquint = () =>
+    satellites.flatMap(({ outcome }) => (outcome.kind === "opportunities" ? [outcome.list[0].limits[2].limit] : []))[0];
+
+  group(
+    "too_far_to_the_side",
+    { title: "Too far to the side", what: "Least angle from overhead", page: PAGES.incidence },
+    (r) => r.incidence,
+  );
+  group(
+    "squint_beyond_limit",
+    { title: "Never side-on", what: "Least angle off side-on", page: PAGES.squint },
+    (r) => r.squint?.check,
+  );
+  group(
+    "never_rises",
+    { title: "Never rises", what: "Highest above the horizon", page: PAGES.horizon },
+    (r) => r.elevation,
+  );
+  group(
+    "elements_too_old",
+    { title: "Old orbit", what: "Age in days", page: PAGES.age },
+    (r) => r.age,
+    (c) => (Math.floor(c.measured * 10) / 10).toFixed(1),
+  );
+  group("orbit_model_fails", {
+    title: "Orbit unusable",
+    what: "No position from its orbit data",
+    page: PAGES.fails,
+  });
+  if (unreadable.length > 0) {
+    groups.push({
+      title: "Unreadable",
+      what: "Not read at all",
+      page: PAGES.unreadable,
+      list: unreadable.map(({ name }) => [short(name), ""]),
+    });
+  }
+
+  const stopped = stoppedEarly(satellites);
+  for (const kind of ["elements_age_out", "orbit_model_fails"] as const) {
+    const mine = stopped.filter((s) => s.stopped_by.kind === kind);
+    if (mine.length === 0) continue;
+    const by = mine[0].stopped_by;
+    const limit = by.kind === "elements_age_out" ? by.age.limit : undefined;
+    groups.push({
+      title: "Stopped early",
+      what: "Searched until",
+      page: PAGES.far,
+      then: limit ? `orbit limit ${limit.value}${SPACE}${limit.unit}` : "then no position",
+      limit,
+      list: mine.map((s) => [short(s.satellite.name), moment(s.searched_to, from)]),
+    });
+  }
+  return groups;
+}
+
+/** What the way to them is called. */
+export function wayToLeftOut({ result: { satellites } }: Answer): string {
+  const unable = satellites.filter((s) => s.outcome.kind === "none").length;
+  if (unable === 0) return "What was left out";
+  return unable === satellites.length ? `Why none of the ${unable}` : `Why not the other ${unable}`;
 }
 
 /** The next chance of one satellite. */

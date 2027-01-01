@@ -4,7 +4,7 @@
 import type { Page } from "@playwright/test";
 
 import { chancesOf } from "./answers";
-import { answered, choose, expect, HOUR_MS, native, open, PLACES, ready, test, type, typed } from "./setup";
+import { answered, back, choose, expect, HOUR_MS, line, native, open, PLACES, ready, test, type, typed, way } from "./setup";
 
 test.use({ stepped: true });
 
@@ -35,10 +35,10 @@ const words = (text: string) => text.split(/\s+/).filter((w) => /[\p{L}\d]/u.tes
 
 const MAP = ".map-name, .strip, .sphere";
 
-/** Every run of text in sight, but for Phase 1's working. */
+/** Every run of text in sight that is a sentence. */
 async function sentences(page: Page): Promise<string[]> {
   const runs = await page.evaluate((map) => {
-    const hidden = [...document.querySelectorAll<HTMLElement>(`${map}, .working`)];
+    const hidden = [...document.querySelectorAll<HTMLElement>(map)];
     for (const h of hidden) h.style.display = "none";
     const text = [...document.querySelectorAll<HTMLElement>("main, footer")].map((e) => e.innerText).join("\n");
     for (const h of hidden) h.style.display = "";
@@ -46,7 +46,7 @@ async function sentences(page: Page): Promise<string[]> {
   }, MAP);
   return runs
     .filter((run) => /\.\s*$/.test(run) || words(run) > 9)
-    .filter((run) => !/^Orbits [\d.]+\s(h|days) old\. Details and what is not known$/.test(run));
+    .filter((run) => !/^Orbits [\d.]+\s(h|days) old\. Details$/.test(run));
 }
 
 type Counts = Record<string, number>;
@@ -86,21 +86,18 @@ class Count {
 
   async panel(what: string) {
     await this.page.clock.runFor(32);
-    this.keep(what, words(await textOf(this.page, ".panel")));
+    this.keep(what, words(await textOf(this.page, ".panel", ".satellites")));
+    for (const text of await this.page.locator(".panel .satellites > li").allTextContents()) this.keep("entry", words(text));
     for (const text of await this.values()) this.keep("value", words(text));
     await this.calm(what);
   }
 
   private async values() {
-    return this.page.locator(".panel .fact > dd:not(.opened), .panel .opened li > span").allTextContents();
+    return this.page.locator(".panel .fact > dd").allTextContents();
   }
 }
 
-const line = (page: Page) => page.getByRole("button", { name: /Details and what is not known$/ });
 const close = (page: Page) => page.getByRole("button", { name: "Close" });
-const openLists = async (page: Page) => {
-  for (const more of await page.locator(".panel .fact > dd > .opens").all()) await more.click();
-};
 
 async function walk(page: Page, count: Count, texts: string[], row: number) {
   for (const text of texts) {
@@ -113,8 +110,8 @@ async function walk(page: Page, count: Count, texts: string[], row: number) {
     await count.answer();
     await line(page).click();
     await count.panel("details");
-    await openLists(page);
-    await count.calm("details, opened");
+    await way(page, "why").click();
+    await count.panel("why");
     await close(page).click();
     const rows = page.getByRole("group", { name: "Chances" }).getByRole("button");
     if (await rows.count()) {
@@ -123,6 +120,9 @@ async function walk(page: Page, count: Count, texts: string[], row: number) {
       await count.answer();
       await line(page).click();
       await count.panel("details");
+      await way(page, "how").click();
+      await count.panel("how");
+      await back(page).click();
       await close(page).click();
     }
     await type(page, "x63");
@@ -134,8 +134,8 @@ async function walk(page: Page, count: Count, texts: string[], row: number) {
 }
 
 const LIMITS = {
-  usual: { before: 25, answer: 43, row: 9, line: 5, details: 86, satellite: 30, name: 80, value: 9 },
-  longest: { before: 25, answer: 52, row: 9, line: 5, details: 110, satellite: 30, name: 80, value: 9 },
+  usual: { before: 25, answer: 40, row: 9, line: 5, details: 66, how: 94, why: 27, entry: 2, satellite: 30, name: 80, value: 9 },
+  longest: { before: 25, answer: 47, row: 9, line: 5, details: 71, how: 94, why: 59, entry: 2, satellite: 30, name: 80, value: 9 },
 };
 
 function judge(name: keyof typeof LIMITS, { most }: Count) {

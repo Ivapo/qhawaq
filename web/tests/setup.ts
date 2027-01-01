@@ -152,3 +152,11 @@ export function native(
 export function calls(list: readonly (readonly [string, ...unknown[]])[], elements = LIST) {
   return cargo("live", [elements], JSON.stringify(list));
 }
+
+/** The line under the list. Over 24 h of age it begins with the age of the orbits. */
+export const LINE = /^(Orbits .+ old\. )?Details$/;
+export const line = (page: Page) => page.getByRole("button", { name: LINE });
+/** The ways from "Details" to the two pages behind it, and back. */
+export const way = (page: Page, to: "how" | "why") =>
+  page.getByRole("button", { name: to === "how" ? "How it is worked out" : /^(Why not the other|Why none of the) \d+$/ });
+export const back = (page: Page) => page.getByRole("button", { name: "Back to Details" });

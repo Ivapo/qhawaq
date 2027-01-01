@@ -3,7 +3,7 @@
 import type { Page } from "@playwright/test";
 
 import { dragTo, firstView, look, middle, type Point, rgb, same, turn, up, type View } from "./look";
-import { answered, choose, expect, HOUR_MS, open, PLACES, START_MS, test, type, typed } from "./setup";
+import { answered, back, choose, expect, HOUR_MS, line, open, PLACES, START_MS, test, type, typed, way } from "./setup";
 
 test.use({ stepped: true });
 
@@ -158,14 +158,16 @@ for (const old of [false, true]) {
     };
     const field = page.getByLabel("Find a place or a satellite");
     const close = page.getByRole("button", { name: "Close" });
-    const line = page.getByRole("button", { name: /Details and what/ });
     const name = page.getByRole("button", { name: "Qhawaq: sources and checks" });
-    const openAll = async () => {
-      for (const more of await page.locator(".facts > button.opens, .facts > section .fact > dd > .opens").all()) {
-        await more.click();
+    /** Opens "Details" and each page behind it. */
+    const details = async (pages: ("how" | "why")[]) => {
+      await line(page).click();
+      await check("its details");
+      for (const to of pages) {
+        await way(page, to).click();
+        await check(`its details, ${to}`);
+        await back(page).click();
       }
-      // In each list one working is open at a time.
-      for (const list of await page.locator(".opened > ul").all()) await list.locator(".opens").last().click();
     };
     await check("the start");
     await field.fill("san");
@@ -190,10 +192,7 @@ for (const old of [false, true]) {
     await answered(page);
     await page.getByRole("group", { name: "Chances" }).getByRole("button").nth(3).click();
     await check("a chance");
-    await line.click();
-    await check("its details");
-    await openAll();
-    await check("its details, opened");
+    await details(["how", "why"]);
     await name.click();
     await check("the sources");
     await close.click();
@@ -202,15 +201,11 @@ for (const old of [false, true]) {
     await close.click();
     await choose(page, typed(PLACES.longyearbyen));
     await check("72 h at Longyearbyen");
-    await line.click();
-    await openAll();
-    await check("its details, opened");
+    await details(["why"]);
     await close.click();
     await choose(page, typed(PLACES.southPole));
     await check("no chance");
-    await line.click();
-    await openAll();
-    await check("its details, opened");
+    await details(["why"]);
     await close.click();
     // The longest name there is puts the clock under it.
     await choose(page, "Amundsen–Scott South Pole Station");
