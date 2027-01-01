@@ -46,7 +46,8 @@ errors were within:
 | 72 h old | 48 to 96 h | **3.1 s** (287 images) | **7.9 s** (31 images) |
 | 168 h old | over 96 h | **15 s** (275 images) | **39 s** (30 images) |
 
-- Every opportunity shows the figure for its own age and height. Between two measured ages it takes the
+- The opportunity that is chosen shows the figure for its own age and height. In the list a "~" marks one
+  whose figure is over 30 s or not measured. Between two measured ages it takes the
   older one.
 - The figures count satellites that manoeuvred in between, since nobody can know of that ahead.
 - One time in twenty was worse. The worst were 13, 13 and 51 s for the three ages.

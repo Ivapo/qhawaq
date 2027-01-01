@@ -4,41 +4,65 @@ sources:
   - web/index.html
   - web/vite.config.ts
   - web/src/main.tsx
-  - web/src/App.tsx
-  - web/src/Results.tsx
+  - web/src/live.ts
+  - web/src/clock.ts
+  - web/src/chances.ts
+  - web/src/facts.ts
+  - web/src/Page.tsx
+  - web/src/Card.tsx
+  - web/src/List.tsx
+  - web/src/Time.tsx
+  - web/src/strip.ts
+  - web/src/Panels.tsx
   - web/src/Working.tsx
-  - web/src/globe.ts
+  - web/src/Footer.tsx
+  - web/src/worker.ts
+  - web/src/ask.ts
   - web/src/format.ts
 covers: >
-  what the page shows and draws, where its numbers come from, its clock, and how it is built
+  the state of the page, what moves its clock, what the card, the list, the strip and the panels show,
+  where the focus goes, and how the page is built
 max_lines: 60
-generated: 2026-12-30
+generated: 2027-01-01
 ---
 
 # Page
 
-React and CesiumJS. It works out no orbit and no angle: every number shown is read from an engine
-result, and `format.ts` is where they are rounded. The camera's direction is the one thing worked
-out from a velocity, for the picture only.
+React for what stands still, a frame loop for what moves. **The page works out no physics:** it counts,
+subtracts shown times and cuts off digits. Every number is read from an engine result.
 
-**Always in sight:** the sentence on what is not known (sticky at the top of the panel) and the
-credit line (fixed at the bottom), in every state and in a narrow window.
+**State** (`live.ts`). One object, `Live`, outside React. A component reads from it with `useLive` and is
+drawn again only when what it reads has changed, so a reader must give a number, a text or an object that
+the state holds. `MapView.tsx` has the one frame loop: state, map, names over the map, then the
+"painters" (strip and sphere).
 
-**Clock** (`App.tsx`). Live, or held at the moment of a chosen row. The globe asks for the time at
-every picture and draws all satellites at the engine's positions. Choosing a row holds the clock and
-draws the line of sight, the vertical at the target and 150 s of path on each side, with the camera
-looking along the path so that right is right. "Back to now", a second click or a new target ends it.
+**Searching** is done in a worker (`worker.ts`), with the same compiled engine and the same orbit text. A
+late answer to an old question is dropped. The period starts now. While time is live and no chance is
+chosen the page searches again when the first chance ends, and every 10 minutes.
 
-**Search.** From now, for 72 h. When the first listed opportunity ends, the page asks again, unless
-the clock is held.
+**Clock** (`clock.ts`). Live, 60x, 300x, paused, or a play: from 2 minutes before a chance at 40x, at 9x
+while it is open, to 100 s after it. With reduced motion a chosen chance is shown at one moment, held.
+A new place, another period and the cross all go back to live.
 
-**Results** (`Results.tsx`). One row for each satellite: its next opportunity in order of start, or its
-reason. Every opportunity shows how good its times are. A cut end and a search that stopped early are said on the row. When every satellite's
-elements are too old, only that is said.
+**List** (`List.tsx`, `chances.ts`). Times are cut off, never rounded (`format.ts`), and a gap is the
+difference of two times as shown. The list is one stop for the Tab key. Rows are cut off under the line of
+the Sun, because that line has no ground of its own on the glass.
 
-**Working** (`Working.tsx`). Each line's name leads to a section of a model page. Each limit shows its
-origin, and an assumed one, or an assumed part, carries the mark "assumed".
+**Panels** (`Panels.tsx`, `facts.ts`). Three, in one place, one at a time: details, a satellite, the page
+itself. Short names and short values, no sentences; Phase 1's working (`Working.tsx`) is behind "All values"
+and behind a satellite's name. Closing a satellite's panel stops following it. A panel takes the focus and
+gives it back to what opened it, else to the search field. On a phone it stands where the card was.
 
-**Build** (`vite.config.ts`). Two small plugins: `modelPages` turns `docs/models/*.md` into
-`models/*.html` with an id on each heading, and `cesiumFiles` copies CesiumJS's workers and its
-Natural Earth II tiles. No token is set and no other host is asked. Port 4391.
+**In sight in every state:** the name in the footer, which opens the credits and the checks, and with every
+answer the line under the list. That line begins with the age of the orbits when it is over 24 h.
+
+**The figures of the checks** in the page's own panel are written by hand from `docs/models/orbit.md`.
+
+**Build** (`vite.config.ts`). `theme` writes the colours and the stored choice into the page's head, so that no
+other theme is seen first. `modelPages` turns `docs/models/*.md` into `models/*.html`, with an id on each
+heading. `typefaceLicense` puts the license beside the fonts. Every address is relative, so the site works
+from any folder. Port 4391; the tests use others.
+
+**Tests** (`web/tests`). The page gives them no word about what it drew: they read text by role and name, and
+pixels from pictures of the window, with their own copy of the projection. `npm test` runs all but the one that
+measures time: `npm run test:speed` needs a shown window that fits on the screen, and nothing else running.

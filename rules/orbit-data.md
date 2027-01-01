@@ -3,10 +3,11 @@ title: orbit-data
 sources:
   - web/src/orbits.ts
   - web/src/snapshot/README.md
+  - web/src/Panels.tsx
 covers: >
   when the page asks CelesTrak, what it keeps, what it falls back on and what it says about it
 max_lines: 40
-generated: 2026-12-30
+generated: 2027-01-01
 ---
 
 # Orbit data
@@ -19,7 +20,8 @@ generated: 2026-12-30
 - Only a 200 whose text the engine can read is stored (`qhawaq.orbits`, with its fetch time). Any
   other status, a dropped connection, a wait of 20 s or a text that is no list is a failure.
 - Without a fresh answer the newer of the stored list and the built-in snapshot is used.
-- The page always shows the source, the fetch time and the last failure with the next try.
+- The source, the fetch time and the last failure with the next try are behind the name "Qhawaq". The
+  orbits' own age is in "Details", and over 24 h also on the line that opens it.
 
 The 6 h come from `crates/engine/src/limits.rs:REFETCH_AFTER`. The snapshot is `iceye.json` in
 `web/src/snapshot/`. Its fetch time is in `orbits.ts`, so change both together.

@@ -9,7 +9,7 @@ sources:
 covers: >
   what crosses between the engine and the page, in which form, and what has to stay in step
 max_lines: 40
-generated: 2026-12-31
+generated: 2027-01-01
 ---
 
 # Binding
@@ -32,8 +32,11 @@ length are errors, thrown as text. Lists of numbers cross as `Float64Array`.
 
 Other results cross as text written by the engine's own types, so no other library is needed.
 `web/src/engine.ts` repeats those types by hand: change them together with `search.rs`,
-`sourced.rs`, `orbit.rs`, `sun.rs`, `reach.rs`, `time.rs` and `limits.rs`. Phase 1's page uses none of the new
-calls.
+`sourced.rs`, `orbit.rs`, `sun.rs`, `reach.rs`, `time.rs` and `limits.rs`. The page uses every call but
+`positions`.
+
+`engine.ts` fetches and compiles the WebAssembly once. The page's worker is handed the compiled module and the
+text of the orbits, and makes its own `Engine` from them.
 
 `native_vs_wasm.mjs` compares both engines. `speed.mjs` times one frame's calls, and needs a machine on which
 nothing else runs.

@@ -1,6 +1,6 @@
 # Qhawaq
 
-From Quechua *qhaway*, to watch. Pick a place on the globe and see which real radar
+From Quechua *qhaway*, to watch. Pick a place on the map and see which real radar
 satellite can image it next.
 
 ## This repository is public
@@ -57,7 +57,7 @@ frontmatter schema, the phase gate, the review loop; section references below (`
 `§6.1`) resolve against that file. Spec ids are `qhw-NNN`, allocated as
 `max(existing) + 1` and never reused.
 
-**The observable this project produces is: pick a place on the globe and see which real
+**The observable this project produces is: pick a place on the map and see which real
 satellite can image it next, when, and why the others cannot.** Every phase says whether it
 produces one; a phase that does not is argued for explicitly.
 

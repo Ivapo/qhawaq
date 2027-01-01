@@ -75,6 +75,22 @@ it comes back to where it was. So the engine adds up the steps in longitude. If 
 the area holds a pole. A flat map cannot draw that, and the engine gives no outline. For this fleet it
 does not happen: in 12,000 outlines the highest edge was at 87.2 deg (measured).
 
+## On the map
+
+The page's map is in Miller's projection, which stretches the north and the south. **An area looks larger
+near a pole than it is.** A degree of longitude always has the same width on it, but on the ground it gets
+shorter towards the pole. So at latitude L an area is drawn 1 / cos(L) times too wide:
+
+| Latitude | Too wide | Too high |
+|---|---|---|
+| 0 | 1.0 | 1.0 |
+| 60 deg | 2.0 | 1.5 |
+| 75 deg | 3.9 | 2.0 |
+| 80 deg | 5.8 | 2.3 |
+
+The height follows from the projection, `1.25 ln tan(45 deg + 0.4 L)`, whose slope is `1 / cos(0.8 L)`. The
+satellite passes over the same width of ground everywhere. Only the picture grows.
+
 ## How far to each side
 
 The two distances are from the point below the satellite, straight out to the right, to 5 deg and to 45

@@ -2090,3 +2090,51 @@ satellite still moves nothing. "How the map moves" and B6's point 2 say so.
 the scale of the first view the map's edge would keep them from the middle; on a phone they would stay
 behind their own panel. So for a satellite the edge gives way, and it stays so until the map is moved
 back. And with time at 60x or 300x the map goes to where the satellite will be when it arrives.
+
+### 2027-01-01 — Phase 3 as built: the numbers, the predictions, and the departures
+
+**The automated gates pass:** B6 to B11 and A7 on the built page, and the engine's gates end as they did:
+A2 fails with the same 88.4%, all others pass. A6 went with its page. BM1 to BM4 are the owner's and still open.
+
+| Prediction | Outcome |
+|---|---|
+| PR9, a frame under 8 ms on the build machine and 30 ms on the slowed phone | **Held:** 4.6 and 6.4 ms at 95%, in the slower theme. Frames with the sphere: 6.0 ms |
+| PR10, 620 to 700 KB | **Held:** 683.8 KB, of which the map's data is 384 |
+| PR11, a 72 h search under 2.5 s on the slowed phone, and the map does not stop | **Held, with one part worked out.** 0.35 s measured, but the browser slows only the page and not the worker that searches. With the worker 4 times slower too it is at most 1.1 s. The longest gap between two frames was 107 ms, when the list came |
+| PR12, BM1's third part fails first | Waits for the owner's gate |
+| PR15, B8 first finds the phone's controls, 26 to 36 px high | **Half.** The first fault was on the phone and about the 44 px, but it was two links of 43 px. The controls had been made 44 px high before B8 first ran. B8 then found that a row lost the keyboard's focus when it was chosen |
+| PR16, glass costs more than drawing, if B9 fails | **Not tested.** B9 did not fail. With glass, none of 600 frames came later than 25 ms |
+
+**B9**, every run. None was disturbed, so each was made once. Apple M3, 60 Hz, 600 frames, in ms:
+
+| Run | Median | 95% | Largest | With the sphere, 95% | Later than 25 ms |
+|---|---|---|---|---|---|
+| 1440 x 900, dark | 1.6 | 3.5 | 5.8 | 4.6, 5.5 a second | 0.0% |
+| 1440 x 900, light | 2.3 | **4.6** | 6.6 | **6.0**, 5.5 a second | 0.0% |
+| 390 x 844, 4 times slower, dark | 3.0 | 6.3 | 8.6 | none | 0.2% |
+| 390 x 844, 4 times slower, light | 3.0 | **6.4** | 8.3 | none | 0.2% |
+| A 72 h search, 263 ms | | | no task over 50 | | |
+
+The screen was set to more points for it: the window is 1442 x 980 with the browser's bars, and what lies outside
+the screen is not drawn. The test does not measure unless the window fits. B12 on the same day: 1.55 ms at 95%.
+
+**The others:** B6 passes at its three sizes, and the sea by day is 1.30 times as bright as by night in the dark
+theme and 8.23 times in the light one. B7's longest state counts 48 of 52 and 97 of 110, and has one "~" chance,
+7.87 h after the start, as the review worked out. The least contrast of B8 is the place's: 3.03 to 1. The built
+site is 1.96 MB. 97 listed places get a corrected time zone.
+
+**Where the page is not as the text or the sketch has it:**
+
+- **An area over a pole** may have one side without an outline and one with. The panel then says "one side not
+  drawn, over a pole". It has not been seen: for this fleet no area holds a pole.
+- **The panel is 292 px wide,** not the sketch's 280: "Details" then fits at 1440 x 900 without scrolling.
+- **"Next here"** names the weekday when that is more than a day ahead.
+- **When the orbit model fails,** the list of satellites shows the age of the orbit, and the engine's own words are in
+  the working behind the name: they are a sentence.
+- **The sphere's land** is read from a flat picture of half a degree to the point, and not from outlines. An
+  outline that goes around the far side cannot be filled.
+- **The dotted path** has a colour for the night, so that it can be seen there in the light theme. By the owner, at
+  the stop.
+
+**About the tests:** an action that finds no control fails after 10 s, and not after the test's whole time. At night
+on a phone the card covers one side of the map, so B6's point 1 zooms out to the whole world there.
