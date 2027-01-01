@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "start": "npm run build && vite preview --open",
     "phone": "npm run build && vite preview --host",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:speed": "playwright test --config playwright.speed.config.ts"
   },
   "dependencies": {
     "@fontsource/b612": "6.0.0",

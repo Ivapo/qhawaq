@@ -2,7 +2,12 @@ import { defineConfig } from "@playwright/test";
 
 // Not the port of `npm start`, so that a page someone is looking at stays there.
 const PORT = 4392;
+/** For gate B11: the same built site, two folders deep. */
+const DEEP_PORT = 4393;
+const DEEP = `http://localhost:${DEEP_PORT}/two/folders/`;
 
+const WIDE = { width: 1440, height: 900 };
+const LOW = { width: 1280, height: 640 };
 const TALL = { width: 390, height: 844 };
 
 // The gates run on the built page: `npm run build` first. 1.62.1 of Playwright is pinned because it
@@ -26,14 +31,20 @@ export default defineConfig({
     channel: "chromium",
   },
   projects: [
-    { name: "wide", use: { viewport: { width: 1440, height: 900 } } },
-    { name: "low", use: { viewport: { width: 1280, height: 640 } }, testMatch: /b6/ },
+    { name: "wide", use: { viewport: WIDE }, testIgnore: /b9/ },
+    { name: "low", use: { viewport: LOW }, testMatch: /b6/ },
     { name: "phone", use: { viewport: TALL }, testMatch: /b6/ },
+    { name: "deep-wide", use: { baseURL: DEEP, viewport: WIDE }, testMatch: /b6|a7/ },
+    { name: "deep-low", use: { baseURL: DEEP, viewport: LOW }, testMatch: /b6/ },
+    { name: "deep-phone", use: { baseURL: DEEP, viewport: TALL }, testMatch: /b6/ },
   ],
-  webServer: {
-    // Vite allows one preview to a project unless told otherwise, and `npm start` may be running.
-    command: `npx vite preview --port ${PORT} --strictPort --bypass-lock`,
-    port: PORT,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      // Vite allows one preview to a project unless told otherwise, and `npm start` may be running.
+      command: `npx vite preview --port ${PORT} --strictPort --bypass-lock`,
+      port: PORT,
+      reuseExistingServer: false,
+    },
+    { command: `node tests/deep.mjs ${DEEP_PORT}`, url: DEEP, reuseExistingServer: false },
+  ],
 });

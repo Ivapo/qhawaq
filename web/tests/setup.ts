@@ -1,4 +1,4 @@
-// What both browser gates share: a fixed clock, a stub in place of CelesTrak, and a guard that
+// What the browser gates share: a fixed clock, a stub in place of CelesTrak, and a guard that
 // fails the test if the page asks any other host for anything.
 
 import { execFileSync } from "node:child_process";
@@ -127,12 +127,6 @@ export const test = base.extend<{
     expect(problems, "errors on the page").toEqual([]);
   },
 });
-
-export async function askFor(page: Page, [latitude, longitude]: readonly [number, number]) {
-  await page.getByLabel("Latitude").fill(String(latitude));
-  await page.getByLabel("Longitude").fill(String(longitude));
-  await page.getByRole("button", { name: "Find opportunities" }).click();
-}
 
 function cargo(example: string, args: string[], input?: string) {
   const text = execFileSync("cargo", ["run", "-q", "--offline", "--example", example, "--", ...args], {
