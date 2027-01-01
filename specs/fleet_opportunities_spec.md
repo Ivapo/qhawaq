@@ -2172,11 +2172,11 @@ says that it, or a part of it, is assumed.
 
 | Page, part | Facts, in this order |
 |---|---|
-| Details: "08:59, ICEYE-X48", with a chance chosen | Quality: good, at 20.8° (or "lower, at ..."). Distance: 200 km, to its right. In reach: 56 s. Time error: ±1.2 s (or "not measured"). Then the way to **"How it is worked out"** |
+| Details: "08:59, ICEYE-X48", with a chance chosen | Quality: good, at 20.8° (or "lower, at ..."). Distance: 200 km, to its right. In reach: 57 s. Time error: ±1.2 s (or "not measured"). Then the way to **"How it is worked out"** |
 | Details: "Next 24 hours" | Chances: 71, 44 good. Longest wait: 2 h 54 min. Satellites: 42 of 64. Orbits: 23 h old. [Stopped early: 61]. Then the way to **"Why not the other 22"**, or "Why none of the 64" |
 | Details, its last line | "Not known: if working, busy or for sale" |
 | How it is worked out: "The angle, at 08:59:55" | From overhead: 20.82°. Allowed: 5° to 45°ᵃ. Good: 20° to 40°ᵃ. Off side-on: 0.00°, up to 45°ᵃ. Limits from: ICEYE specification, a link to the source |
-| How it is worked out: "The time" | In reach: 08:59:27 to 09:00:24. [Cut: where the search began, or where it stopped]. Error: ±1.2 s, 258 images. For orbits: above 500 kmᵃ (or "Error: not measured. Lowest tested: 390 km"). [Marked ~: 1: over 30 s or unknownᵃ] |
+| How it is worked out: "The time" | In reach: 08:59:27 to 09:00:24. [Cut: where the search began, or where it stopped]. Error: ±1.2 s, 258 images. For orbits: above 500 kmᵃ (or "Error: not measured. Lowest tested: 390 km"). [Marked ~: 1 of 71 chances. ~ means: time error over 30 s, or not knownᵃ] |
 | How it is worked out: "The positions" | Orbit data: 43 h old. Used up to: 7 daysᵃ. Satellite height: 570 km. Place's height: 0 mᵃ. Earth's radius: 6,371 kmᵃ |
 | Why not: a part for each reason that there is | The reason and how many, then what was measured and its limit, then each satellite with its own number: "Too far to the side: 15. Least angle from overhead, limit 45°ᵃ. X5 57.1°" |
 
@@ -2194,6 +2194,10 @@ says that it, or a part of it, is assumed.
   model pages use the proper names, and the words lead there.
 - **Each name on the two pages behind leads to its section of a model page.** What explains a value stands there and no
   longer on screen. What those pages do not say yet is added to them.
+- **"In reach" is the difference of its two times as they are shown,** as the gaps of the list are: 08:59:27 to
+  09:00:24 is 57 s, though the engine's own length is 56.86. Cut off by itself it read 56.
+- **The limits are published, and that they hold for every satellite is assumed.** So they have a source and the word
+  "assumed" at once. The sections behind "Allowed", "Good" and "Off side-on" say so in their first lines.
 - **Where a satellite was never at an allowed angle from overhead** in the part searched, there is no angle off side-on.
   It then has a dash in place of the number.
 - **Another chance changes what "How it is worked out" shows.** A page with nothing left to show gives way to the
@@ -2214,6 +2218,7 @@ it with each answer. **What "~" means is said only once a chance is chosen;** a 
 | B6, 7, "Details" | the engine's count, good ones, longest wait and satellites, and the parts of §2.11 in their order | the same, with the parts above in their order, and the last line word for word and in sight without scrolling at 1440 x 900 |
 | B6, 7, the reasons | every satellite with no chance under its reason, with M2's numbers, two clicks from the list | the same, with the number that missed its limit, and **with the limit beside every reason that has one** |
 | B6, 7, the working | "All values" gives the whole of Phase 1's working; every value leads to a section of a model page that exists | "How it is worked out" gives every fact above, each as the native engine has it; every name on both pages leads to a section that exists; **"assumed" stands beside every value that the engine marks as assumed, wholly or in part, and beside no other** |
+| B6, 7, "In reach" | the engine's length, cut to whole seconds | the last time less the first, as both are shown in "How it is worked out", **for every chance of Helsinki's 24 h**, and both times are the engine's |
 | B6, 7, "~" | on exactly the rows that §2.11 names | the same, and their number in "How it is worked out" |
 | B6, 7, forms of the longest wait | "Stopped early: 61", each with when | the same, each with when in "Why not" |
 | B6, 10 | a panel stands in the card's place | the same, on each page of it |
@@ -2223,13 +2228,14 @@ it with each answer. **What "~" means is said only once a chance is chosen;** a 
 | A7 | the age is read in "Details", a satellite's own there too | the fleet's in "Details", "8.2 days old, limit 7"; a satellite's own in "How it is worked out" |
 
 **B7's limits:** the new count and 10% more, cut to a whole word. The counts are of the words above, made from the
-native engine's answers for B7's own places and moments, before any code.
+native engine's answers for B7's own places and moments, before any code. "How it is worked out" had 86 words when
+its limit was set. Then the owner asked for plainer words for "~", and the limit stayed.
 
 | Where | Usual: before | Usual: now | Longest: before | Longest: now |
 |---|---|---|---|---|
 | With an answer, outside the list | 39, 43 | 37, **40** | 48, 52 | 43, **47** |
 | "Details", its first page | 78, 86 | 60, **66** | 102, 110 | 65, **71** |
-| "How it is worked out" | no limit | 86, **94** | no limit | 86, **94** |
+| "How it is worked out" | no limit | 93, **94** | no limit | 93, **94** |
 | "Why not", without its satellites | no limit | 25, **27** | no limit | 54, **59** |
 | One satellite in "Why not" | no limit | 2, **2** | no limit | 2, **2** |
 
