@@ -13,8 +13,9 @@ sources:
   - web/src/List.tsx
   - web/src/Time.tsx
   - web/src/strip.ts
+  - web/src/Panel.tsx
   - web/src/Panels.tsx
-  - web/src/Working.tsx
+  - web/src/Details.tsx
   - web/src/Footer.tsx
   - web/src/worker.ts
   - web/src/ask.ts
@@ -49,9 +50,14 @@ difference of two times as shown. The list is one stop for the Tab key. Rows are
 the Sun, because that line has no ground of its own on the glass.
 
 **Panels** (`Panels.tsx`, `facts.ts`). Three, in one place, one at a time: details, a satellite, the page
-itself. Short names and short values, no sentences; Phase 1's working (`Working.tsx`) is behind "All values"
-and behind a satellite's name. Closing a satellite's panel stops following it. A panel takes the focus and
-gives it back to what opened it, else to the search field. On a phone it stands where the card was.
+itself. Short names and short values, no sentences, nothing that unfolds. Closing a satellite's panel stops
+following it. A panel takes the focus and gives it back to what opened it, else to the search field. On a
+phone it stands where the card was.
+
+**Details** (`Details.tsx`). A first page and two behind it: how the chosen chance was worked out, and why the
+others have none. There each name leads to its section of a model page (`PAGES` in `facts.ts`), and "assumed"
+stands beside a value when `Assumed` finds it in the engine's constant. "In reach" is the difference of its two
+times as shown. What the page does not know is the last line of the first page, outside what scrolls.
 
 **In sight in every state:** the name in the footer, which opens the credits and the checks, and with every
 answer the line under the list. That line begins with the age of the orbits when it is over 24 h.

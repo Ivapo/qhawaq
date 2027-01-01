@@ -35,6 +35,9 @@ The moments when the first and the last limit is crossed. One pass can hold two 
 when it is too steep in the middle. A start or an end marked **cut** crosses no limit: the search
 began or stopped there with the opportunity still open.
 
+The page shows both moments cut to the second, and "in reach" is the difference of the two as shown. It can be up
+to a second off the true length.
+
 There is no least length. Spot usually collects for 10 s (published), so the length is shown.
 
 ## The moment shown
@@ -44,7 +47,10 @@ the side and the working are those of that moment.
 
 ## Quality range
 
-The label "quality range" means that incidence is inside 20 to 40 deg at some moment of the
+**The range of 20 to 40 deg is published, and that it holds for every satellite is assumed.** The
+specification [does not split it](viewing-geometry.md#the-same-limits-for-every-satellite) by generation.
+
+"Good" means that incidence is inside 20 to 40 deg at some moment of the
 opportunity. Outside it, ICEYE's glossary says that images "are not intended to meet the product
 specifications".
 
@@ -53,6 +59,9 @@ specifications".
 72 h from the start: a choice, marked as **assumed**. The search of one satellite stops earlier
 when its elements reach [7 days](orbit.md#age-of-the-elements), or when its
 [orbit model fails](orbit.md#when-the-model-fails). The result says how far it went and why.
+
+It is long enough for most satellites to pass most places, and short enough for the orbits to hold. The page
+offers 24, 48 and 72 h.
 
 ## The longest wait
 

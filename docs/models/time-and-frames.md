@@ -73,6 +73,8 @@ in on the right, and take what comes out on the left. Each round makes the error
 smaller, and the engine does five. Leaving this out would put a satellite up to 0.18 deg, or 20 km, away from
 where it is.
 
+The page shows the height of a satellite from here, to 10 km.
+
 ## Height of the target
 
 The page always uses 0: every place is on the smooth ellipsoid. **This is assumed.** Over the 728

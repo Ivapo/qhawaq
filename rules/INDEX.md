@@ -8,7 +8,7 @@
   how the map and the sphere are drawn, what is asked of the engine and how often, how the map moves, the colours, the map's data and the clock of a place
 - **[orbit-data](orbit-data.md)** — generated 2027-01-01 · 3 sources · 18/40 lines
   when the page asks CelesTrak, what it keeps, what it falls back on and what it says about it
-- **[page](page.md)** — generated 2027-01-01 · 18 sources · 41/60 lines
+- **[page](page.md)** — generated 2027-01-01 · 19 sources · 46/60 lines
   the state of the page, what moves its clock, what the card, the list, the strip and the panels show, where the focus goes, and how the page is built
 - **[physics](physics.md)** — generated 2026-12-31 · 12 sources · 59/60 lines
   the engine's building blocks below the search: units, time scale, frames, Earth shape, viewing angles and their signs, the orbit model and its errors, the Sun and the days, the area a satellite can reach, and how constants and checks carry origin

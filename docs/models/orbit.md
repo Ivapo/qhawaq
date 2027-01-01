@@ -49,10 +49,13 @@ errors were within:
 - The opportunity that is chosen shows the figure for its own age and height. In the list a "~" marks one
   whose figure is over 30 s or not measured. Between two measured ages it takes the
   older one.
+- **The 30 s are assumed**, a choice: the list gives times to the minute, and half a minute of error is already too
+  much for that. **The split at 500 km is assumed** too: it is where this project parts its measurements, to
+  keep the low satellites apart.
 - The figures count satellites that manoeuvred in between, since nobody can know of that ahead.
 - One time in twenty was worse. The worst were 13, 13 and 51 s for the three ages.
 - **Under about 390 km nothing was measured**, because no image came from there. The page says "not
-  measured, larger".
+  measured": the error is larger, by an unknown amount.
 - The images are from November 2025 and from August and September 2026. The air changes with the Sun,
   so another month can be better or worse. Few images are from under 500 km, so those figures are rough.
 - Height here is above a round Earth of 6,371 km.
@@ -91,6 +94,11 @@ is about a minute long, so an error of a few seconds moves its ends but does not
 SGP4 can break down on bad elements, or bring a very low satellite into the ground. qhawaq stops
 there, keeps what it found before that moment, and says so. The `sgp4` crate does not check for the
 ground, so `orbit.rs` does, at the same height as the reference program.
+
+## When a record cannot be read
+
+A satellite whose record in the list has a value missing, or one that is no number, is left out whole. The page
+counts it as "unreadable". All the others are answered as usual.
 
 ## Limits of the model
 

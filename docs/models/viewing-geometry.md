@@ -37,6 +37,9 @@ ground is at nearly the same distance, and the picture folds together. When it l
 signal is weak and the shadows are long. ICEYE publishes 5 to 45 deg for the Spot mode, and 20 to
 40 deg as the range in which images are meant to meet the specification.
 
+The page calls this angle "from overhead". That the limits are
+[the same for every satellite](#the-same-limits-for-every-satellite) is assumed.
+
 An incidence of 31 deg passes both. For it to become 46, the satellite would have to fly farther to
 the side of the target.
 
@@ -46,6 +49,9 @@ Elevation is 90 deg minus incidence. A satellite can be seen when it is above 0.
 is at 0 is assumed**: the ground is smooth, with no hills, and the air does not bend the line.
 
 ## Squint
+
+**The limit of 45 deg is published, and two things about it are assumed:** that it holds for every
+satellite, and how the angle is measured. The page calls the size of this angle "off side-on".
 
 Now ride on the satellite. It looks out to its side. **Squint is how far ahead of straight-out-to-
 the-side, or how far behind, it must look to see the target.** 0 is straight out to the side. +90 is
@@ -87,7 +93,10 @@ km in 1,000. Nothing is decided by this number. It is only shown, to 10 km.
 
 ## The same limits for every satellite
 
-**Assumed.** The specification does not split them by generation of satellite.
+**The limits are published, and that they hold for every satellite is assumed.** Both are true at once, so the
+page names the source and says "assumed" beside the same number. ICEYE's product specification 6.0.7 gives for
+the Spot mode an incidence of 5 to 45 deg, with 20 to 40 deg for full quality, and a squint of up to 45 deg. It
+does not split them by generation, and qhawaq uses them for every satellite, old and new.
 
 ## Limits of the model
 
