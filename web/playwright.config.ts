@@ -10,12 +10,15 @@ const TALL = { width: 390, height: 844 };
 export default defineConfig({
   testDir: "tests",
   timeout: 60_000,
-  workers: 4,
+  // The build machine is shared. Nothing here measures time but b9 and b12, which need one anyway.
+  workers: 1,
   fullyParallel: true,
   reporter: "list",
   use: {
     baseURL: `http://localhost:${PORT}/`,
     deviceScaleFactor: 2,
+    // Nothing here takes as long: a control that is not there is a fault, and shows at once.
+    actionTimeout: 10_000,
     timezoneId: "Europe/Madrid",
     // A test that watches something play or fly turns this off.
     contextOptions: { reducedMotion: "reduce" },

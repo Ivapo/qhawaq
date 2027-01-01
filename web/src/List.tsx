@@ -1,7 +1,7 @@
 // Every chance of the period, under the line of its day or night. One stop for the Tab key: the
 // arrows, Home and End move in it.
 
-import { memo, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { type Answer, type Chance, gap, stateOf, stretches, until } from "./chances";
 import { age, errorOf, minute } from "./format";
@@ -26,7 +26,10 @@ export function List({ live, answer }: { live: Live; answer: Answer | null }) {
 }
 
 function Rows({ live, answer }: { live: Live; answer: Answer | null }) {
+  const hours = useLive(live, (l) => l.hours);
   const chosen = useLive(live, (l) => l.chosen);
+  const state = useLive(live, (l) => (l.chosen ? stateOf(l.chosen, l.clock.time) : ""));
+  const wait = useLive(live, () => (answer?.chances[0] ? until(answer.chances[0], now()) : ""));
   const box = useRef<HTMLDivElement>(null);
   const [stop, setStop] = useState(0);
   const parts = useMemo(() => (answer ? stretches(answer) : []), [answer]);
@@ -36,6 +39,8 @@ function Rows({ live, answer }: { live: Live; answer: Answer | null }) {
   useEffect(() => {
     if (chosen) setStop(chosen.index);
   }, [chosen]);
+
+  useLayoutEffect(() => hideUnderTurns(box.current!), [parts]);
 
   useLayoutEffect(() => {
     if (chosen) row(box.current!, chosen.index)?.scrollIntoView({ block: "nearest" });
@@ -56,7 +61,16 @@ function Rows({ live, answer }: { live: Live; answer: Answer | null }) {
   }
 
   return (
-    <div className="list" ref={box} role="group" aria-label="Chances" aria-busy={!answer} onKeyDown={onKeyDown}>
+    <div
+      className="list"
+      ref={box}
+      role="group"
+      aria-label="Chances"
+      // Until the answer for another period is there, the one before stays.
+      aria-busy={answer?.hours !== hours}
+      onKeyDown={onKeyDown}
+      onScroll={(e) => hideUnderTurns(e.currentTarget)}
+    >
       {answer &&
         parts.map((part) => (
           <div key={part.from ?? 0} className={part.day ? "stretch day" : "stretch night"}>
@@ -66,67 +80,65 @@ function Rows({ live, answer }: { live: Live; answer: Answer | null }) {
               </span>
               {part.from !== null && minute(part.from)}
             </p>
-            {part.lines.map((line) => {
-              if (line.kind === "date") {
-                return (
-                  <p key={line.text} className="date">
-                    {line.text}
-                  </p>
-                );
-              }
-              const { chance } = line;
-              const { index, satellite, start } = chance;
-              const props = { live, chance, tab: index === tab };
-              const key = `${satellite} ${Math.round(start)}`;
-              if (chance === chosen) return <ChosenRow key={key} {...props} />;
-              if (index === 0) return <FirstRow key={key} {...props} />;
-              const after = gap(answer.chances, index);
-              return (
-                <Row key={key} {...props} right={`+${after}`} spoken={`${after} after the one before`} />
-              );
-            })}
+            <div className="rows">
+              {part.lines.map((line) => {
+                if (line.kind === "date") {
+                  return (
+                    <p key={line.text} className="date">
+                      {line.text}
+                    </p>
+                  );
+                }
+                const { chance } = line;
+                const { index, satellite, start, o } = chance;
+                const props = { live, chance, tab: index === tab, first: index === 0 };
+                const key = `${satellite} ${Math.round(start)}`;
+                // One kind of element for all, so that a row which is chosen keeps the focus.
+                if (chance === chosen) {
+                  const { timing } = o;
+                  const error = timing.kind === "measured" ? errorOf(timing.spread.error.value) : null;
+                  const note = error ? `±${error}` : "not measured";
+                  const spoken = error ? `time error ${error}, ${state}` : `time error not measured, ${state}`;
+                  return <Row key={key} {...props} chosen note={note} right={state} spoken={spoken} />;
+                }
+                if (index === 0) return <Row key={key} {...props} right={wait} spoken={wait} />;
+                const after = gap(answer.chances, index);
+                return <Row key={key} {...props} right={`+${after}`} spoken={`${after} after the one before`} />;
+              })}
+            </div>
           </div>
         ))}
     </div>
   );
 }
 
+/** As high as the line of the Sun, which stays at the top while its rows scroll. */
+const TURN = 22;
+
+/** Rows are cut off where that line begins, so that it needs no ground of its own over the glass. */
+function hideUnderTurns(list: HTMLElement) {
+  const from = list.scrollTop + TURN;
+  for (const rows of list.querySelectorAll<HTMLElement>(".rows")) {
+    const hidden = Math.min(rows.offsetHeight, from - rows.offsetTop);
+    rows.style.clipPath = hidden > 0 ? `inset(${hidden}px 0 0 0)` : "";
+  }
+}
+
 const row = (box: HTMLElement, index: number) =>
   box.querySelector<HTMLButtonElement>(`[data-row="${index}"]`);
 
-interface RowProps {
+const Row = memo(function Row(props: {
   live: Live;
   chance: Chance;
+  /** The one that the Tab key reaches. */
   tab: boolean;
-}
-
-function FirstRow(props: RowProps) {
-  const { live, chance } = props;
-  const right = useLive(live, () => until(chance, now()));
-  return <Row {...props} right={right} spoken={right} first />;
-}
-
-function ChosenRow(props: RowProps) {
-  const { live, chance } = props;
-  const state = useLive(live, (l) => stateOf(chance, l.clock.time));
-  const { timing } = chance.o;
-  const known = timing.kind === "measured";
-  const error = known ? errorOf(timing.spread.error.value) : "";
-  return (
-    <Row
-      {...props}
-      chosen
-      note={known ? `±${error}` : "not measured"}
-      right={state}
-      spoken={`${known ? `time error ${error}` : "time error not measured"}, ${state}`}
-    />
-  );
-}
-
-const Row = memo(function Row(
-  props: RowProps & { right: string; spoken: string; note?: ReactNode; chosen?: boolean; first?: boolean },
-) {
-  const { live, chance, tab, right, spoken, note, chosen = false, first } = props;
+  first: boolean;
+  right: string;
+  spoken: string;
+  chosen?: boolean;
+  note?: string;
+}) {
+  const { live, chance, tab, first, right, spoken, chosen = false, note } = props;
   const { start, index, o } = chance;
   const time = minute(start);
   const quality = o.in_quality_range ? "good" : "lower";
@@ -154,7 +166,7 @@ const Row = memo(function Row(
         <i className={`bar ${quality}`} />
         {quality} {note}
       </span>
-      <span className={first ? "first" : "soft"}>{right}</span>
+      <span className={first && !chosen ? "first" : "soft"}>{right}</span>
     </button>
   );
 });

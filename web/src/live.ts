@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react";
 import type { Ask } from "./ask";
 import { type Answer, type Chance, nextChance, readAnswer } from "./chances";
 import { advance, BEFORE, type Clock, LIVE } from "./clock";
-import type { PageConstants, Utc } from "./engine";
+import { type PageConstants, type Reach, reach, type Utc } from "./engine";
 import type { Orbits } from "./orbits";
 import { EXAMPLES, type Place, type World } from "./places";
 import {
@@ -72,8 +72,10 @@ export class Live {
   /** The map was moved, by the visitor or for a place. Until then it shows the first view. */
   private moved = false;
   private flight: { from: View; to: View; way: number } | null = null;
-  /** What is to be brought to the middle. It is worked out again when the card changes its size. */
-  private aim: { place: Place; scale: number; farthest: number; stale: boolean } | null = null;
+  /** What is to be brought to the middle. For a place it is worked out again when the card changes its
+   * size. A satellite is brought there once. */
+  private aim: { latitude: number; longitude: number; scale: number; once: boolean; stale: boolean } | null = null;
+  private reached: { satellite: number; time: Utc; reach: Reach | null } | null = null;
   private question = 0;
   private asked = false;
   private askedExamples = false;
@@ -111,7 +113,7 @@ export class Live {
     if (this.flight) {
       const { from, to } = this.flight;
       const way = Math.min(1, this.flight.way + seconds / MOVE);
-      this.view = hold(between(from, to, way), this.size, true);
+      this.view = hold(between(from, to, way), this.size, true, Math.max(Math.abs(from.y), Math.abs(to.y)));
       this.flight = way < 1 ? { from, to, way } : null;
     }
     this.tell();
@@ -215,6 +217,21 @@ export class Live {
     if (this.panel === "satellite") this.panel = null;
   }
 
+  /** Opens a panel in place of the one that is open, or closes it. */
+  toggle(panel: "details" | "about") {
+    const open = this.panel === panel;
+    this.closePanel();
+    if (!open) this.panel = panel;
+    this.tell();
+  }
+
+  /** With the panel of a satellite goes the satellite: nothing else would let go of it. */
+  closePanel() {
+    if (this.panel === "satellite") this.followed = null;
+    this.panel = null;
+    this.tell();
+  }
+
   live() {
     this.present();
     if (this.place) this.search(false);
@@ -264,11 +281,34 @@ export class Live {
     if (chance) this.play(chance);
   }
 
-  followSatellite(satellite: number | null) {
+  /** A click on it moves nothing. */
+  followSatellite(satellite: number) {
     this.followed = satellite;
     this.chosen = null;
+    this.panel = "satellite";
     if (this.clock.play) this.clock = { ...this.clock, play: null, speed: 1 };
     this.tell();
+  }
+
+  /** Found by its name, it may be anywhere: the map goes there once. */
+  findSatellite(satellite: number) {
+    this.followSatellite(satellite);
+    const { time, speed, live } = this.clock;
+    // Where it will be when the map arrives.
+    const then = still() ? time : Math.min(this.stop(), time + MOVE * (live ? 1 : speed));
+    const [latitude, longitude] = this.orbits.engine.ground_track(satellite, then, 1, 1);
+    if (Number.isNaN(latitude)) return;
+    this.aim = { latitude, longitude, scale: this.view.k, once: true, stale: true };
+  }
+
+  /** The areas of the satellite that is followed, at the moment on the map. */
+  reach(): Reach | null {
+    const { followed: satellite, clock } = this;
+    if (satellite === null) return null;
+    if (this.reached?.satellite !== satellite || this.reached.time !== clock.time) {
+      this.reached = { satellite, time: clock.time, reach: reach(this.orbits.engine, satellite, clock.time) };
+    }
+    return this.reached.reach;
   }
 
   setTheme(theme: ThemeName) {
@@ -288,7 +328,7 @@ export class Live {
 
   resize(size: Size) {
     this.size = size;
-    this.view = this.moved ? hold(this.view, size, true) : firstView(size);
+    this.view = this.moved ? hold(this.view, size, true, this.view.y) : firstView(size);
     if (this.aim) this.aim.stale = true;
     this.tell();
   }
@@ -308,7 +348,7 @@ export class Live {
 
   pan(dx: number, dy: number) {
     const { lon, y, k } = this.view;
-    this.take(hold({ lon: lon - dx / k, y: y + dy / k, k }, this.size, true));
+    this.take(hold({ lon: lon - dx / k, y: y + dy / k, k }, this.size, true, y));
   }
 
   zoomAt(factor: number, x: number, y: number) {
@@ -326,21 +366,24 @@ export class Live {
 
   private bring(place: Place, scale: number, farthest: number) {
     const k = Math.max(smallest(this.size), Math.min(LARGEST, scale));
-    this.aim = { place, scale: k, farthest, stale: true };
+    const latitude = Math.max(-farthest, Math.min(farthest, place.latitude));
+    this.aim = { latitude, longitude: place.longitude, scale: k, once: false, stale: true };
   }
 
-  /** Where the map must be for the place to stand in the middle of what is free. */
+  /** Where the map must be for it to stand in the middle of what is free. */
   private follow(aim: NonNullable<Live["aim"]>) {
     aim.stale = false;
+    if (aim.once) this.aim = null;
     const { w, h } = this.size;
     const { x, y } = this.middle();
-    const latitude = Math.max(-aim.farthest, Math.min(aim.farthest, aim.place.latitude));
     const k = aim.scale;
-    this.go({ lon: aim.place.longitude - (x - w / 2) / k, y: up(latitude) + (y - h / 2) / k, k });
+    const view = { lon: aim.longitude - (x - w / 2) / k, y: up(aim.latitude) + (y - h / 2) / k, k };
+    // Satellites are often near a pole. One that was asked for is not left behind the card for that.
+    this.go(view, aim.once ? view.y : 0);
   }
 
-  private go(view: View) {
-    const to = hold(view, this.size, true);
+  private go(view: View, far = 0) {
+    const to = hold(view, this.size, true, far);
     this.moved = true;
     const known = this.flight?.to ?? this.view;
     if (Math.abs(to.lon - known.lon) + Math.abs(to.y - known.y) + Math.abs(to.k - known.k) < 1e-6) return;

@@ -5,7 +5,7 @@ note: >
   The live ICEYE fleet on a map in the browser; pick a place and get the next chances to
   image it, or the reason a satellite has none, with the working shown; then the public site.
 status: accepted
-last_updated: 2026-12-31
+last_updated: 2027-01-01
 
 phases:
   - name: "Phase 1 — the live fleet and its imaging opportunities"
@@ -518,6 +518,9 @@ As in the sketch. The scale is in pixels to a degree of longitude.
 - **A place by name, by coordinates or from the examples** is brought to the middle of what the card
   and the time controls leave free, at twice the smallest scale or the present one if that is
   larger. **A click on the map moves nothing.**
+- **A satellite found by its name** is brought there too, once, at the present scale. This holds near
+  a pole as well, where the map's edge then stands inside the window. The map does not follow it
+  after that, and **a click on a satellite moves nothing**. (Added on 2027-01-01, see §5.)
 - **A chance that is played** brings its place there too, at a scale of w x 111 x c / 3,300: w is the
   window's width or 1.35 times the map's height, whichever is smaller, and c the cosine of the
   latitude, at least 0.12. So about 3,300 km fit across w: 19.7 for Helsinki at 1440 x 900.
@@ -1522,7 +1525,8 @@ has tried this together with the pictures yet, so step 1 begins with it.
      is asked for;
   2. the card has the field and the three examples of §2.11, whose times are the native engine's, and
      no other text; a click, a city's name and typed coordinates in both forms each choose the place;
-     a satellite's name follows it; the cross brings the examples back;
+     a satellite's name follows it, and the map goes there once and no farther (added on
+     2027-01-01, see §5); the cross brings the examples back;
   3. for A1's six targets and 24, 48 and 72 h, the list has every chance of the native engine and
      no other, in order, each with the right quality, the right day or night and the right side of
      the line for sunrise or sunset. **Every gap equals the difference of the two times as they
@@ -2071,3 +2075,18 @@ the speeds of the play, the ranks of the names, what each control does to a chos
 of sight, the grid and the short trails. It also gained the words of every panel, the age of the
 orbits as the middle one, and times cut off and not rounded. **The colours gained** a dark outline,
 and the place is a lighter pink. **Open:** whether the phase is cut in two (OQ-16).
+
+### 2027-01-01 — The map goes to a satellite that is found by name
+
+**Decided by the owner at Phase 3's stop.** The text said how the map moves for a place and for a
+chance, and nothing for a satellite. As built up to the stop the map stayed where it was, so a
+satellite outside the window was followed and nothing could be seen of it, most often on a phone.
+
+Now the map moves once, to the middle of what the card and the time controls leave free, at the
+present scale, in 1.1 s, and at once with reduced motion. It does not keep following. A click on a
+satellite still moves nothing. "How the map moves" and B6's point 2 say so.
+
+**Two things follow from it.** Most of these satellites spend part of every turn near a pole, and at
+the scale of the first view the map's edge would keep them from the middle; on a phone they would stay
+behind their own panel. So for a satellite the edge gives way, and it stays so until the map is moved
+back. And with time at 60x or 300x the map goes to where the satellite will be when it arrives.

@@ -41,7 +41,7 @@ function Search(props: { live: Live; text: string; setText: (text: string) => vo
     if (!choice) return;
     write("");
     if (choice.kind === "place") live.choose(choice.place, true);
-    else live.followSatellite(choice.index);
+    else live.findSatellite(choice.index);
   }
 
   function onKeyDown(event: React.KeyboardEvent) {
@@ -111,6 +111,11 @@ function Examples({ live }: { live: Live }) {
   );
 }
 
+/** The button that was pressed is gone with the press. By keyboard, the field is the next place to be. */
+function toField(press: React.MouseEvent) {
+  if (press.detail === 0) document.querySelector<HTMLInputElement>(".card input")!.focus();
+}
+
 function Example({ live, place, index }: { live: Live; place: Place; index: number }) {
   const next = useLive(live, ({ examples }) => {
     if (!examples) return "";
@@ -119,7 +124,14 @@ function Example({ live, place, index }: { live: Live; place: Place; index: numb
     return next ? until(next, now()) : "not in 24 h";
   });
   return (
-    <button type="button" className="row" onClick={() => live.choose(place, true)}>
+    <button
+      type="button"
+      className="row"
+      onClick={(e) => {
+        live.choose(place, true);
+        toField(e);
+      }}
+    >
       <span>{place.name}</span>
       <span className="soft">{next}</span>
     </button>
@@ -147,12 +159,28 @@ function Answered({ live, place }: { live: Live; place: Place }) {
           {!sure && "~"}
           {clock} {difference}
         </p>
-        <button type="button" className="cross" aria-label="Back to the examples" onClick={() => live.leave()}>
+        <button
+          type="button"
+          className="cross"
+          aria-label="Back to the examples"
+          onClick={(e) => {
+            live.leave();
+            toField(e);
+          }}
+        >
           <Cross />
         </button>
       </div>
       <List live={live} answer={answer} />
-      <button type="button" className="more" aria-expanded={open}>
+      <button
+        type="button"
+        className="more"
+        aria-expanded={open}
+        onClick={(e) => {
+          e.currentTarget.focus(); // Safari does not.
+          live.toggle("details");
+        }}
+      >
         {old && `Orbits ${age(answer.age)} old. `}Details and what is not known
       </button>
     </>

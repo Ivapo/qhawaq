@@ -10,8 +10,8 @@ import { type City, fromCity, fromPoint } from "./places";
 import { across, down, under } from "./projection";
 import { THEMES } from "./theme";
 
-/** Each is called at every frame, after the map is drawn. */
-export type Painter = () => void;
+/** Each is called at every frame, after the map is drawn, with the time of the frame in ms. */
+export type Painter = (at: number) => void;
 
 export function MapView({ live, painters }: { live: Live; painters: Set<Painter> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -36,6 +36,8 @@ export function MapView({ live, painters }: { live: Live; painters: Set<Painter>
       point: (at) => live.point(at),
       click(x, y) {
         const satellite = map.satelliteAt(x, y);
+        // Not by the browser: some give the focus to no canvas. A panel gives it back to here.
+        element.focus({ preventScroll: true });
         if (satellite !== null) return live.followSatellite(satellite);
         const city = map.cityAt(live, x, y);
         if (city) return live.choose(fromCity(city), false);
@@ -102,9 +104,10 @@ export function MapView({ live, painters }: { live: Live; painters: Set<Painter>
         place: live.place,
         lit: live.lit,
         followed: live.followed,
+        reach: live.reach(),
       });
       names();
-      for (const paint of painters) paint();
+      for (const paint of painters) paint(at);
       next = requestAnimationFrame(frame);
     });
     return () => {
@@ -119,6 +122,7 @@ export function MapView({ live, painters }: { live: Live; painters: Set<Painter>
       <canvas
         className="map"
         ref={canvas}
+        tabIndex={-1}
         role="img"
         aria-label="World map with radar satellites. Click to choose a place, or a satellite."
       />

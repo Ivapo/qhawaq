@@ -4,17 +4,29 @@ import type { Page } from "@playwright/test";
 
 import type { DayAndNight, FleetResult } from "../src/engine";
 import { type Chance, chancesOf, date, expected, minute, minutesOf, plain, wrongGaps } from "./answers";
-import { contrast, firstView, look, place, type Rgb, rgb, same } from "./look";
+import {
+  boxes,
+  clear,
+  contrast,
+  firstView,
+  look,
+  place,
+  type Point,
+  type Rgb,
+  rgb,
+  same,
+  turn,
+  up,
+  type View,
+} from "./look";
 import {
   answered,
   calls,
   choose,
   expect,
-
   native,
   open,
   PLACES,
-
   START_MS,
   test,
   type,
@@ -62,7 +74,8 @@ async function read(page: Page) {
 const whole = (text: string) => new RegExp(`^\\s*${text.replace("+", "\\+").replace(/ /g, "\\s")}\\s*$`);
 
 const rows = (page: Page) => page.getByRole("group", { name: "Chances" }).getByRole("button");
-const head = (page: Page) => page.getByRole("heading", { level: 2 });
+/** The name of the chosen place: a panel has a heading too. */
+const head = (page: Page) => page.getByRole("region", { name: "Place" }).getByRole("heading", { level: 2 });
 
 test("2: the card has the field, three examples with their times, and nothing else", async ({ page }) => {
   await open(page);
@@ -122,24 +135,111 @@ test("2: a click, a name and typed coordinates choose a place", async ({ page })
   await expect(page.getByText("Not found")).toBeVisible();
 });
 
-test("2: a satellite's name follows it", async ({ page }) => {
+/** Where the middle is of what the card, or the panel in its place, and the time controls leave free. */
+async function freeMiddle(page: Page): Promise<Point> {
+  const { width } = page.viewportSize()!;
+  const time = (await page.getByRole("region", { name: "Time" }).boundingBox())!;
+  if (width < 500) {
+    const panel = (await page.locator(".panel").boundingBox())!;
+    return [width / 2, (panel.y + panel.height + time.y) / 2];
+  }
+  const card = (await page.getByRole("region", { name: "Place" }).boundingBox())!;
+  return [(card.x + card.width + width) / 2, time.y / 2];
+}
+
+const pointsAt = (time: number) => calls([["ground_points", time]])[0] as number[];
+const WHITE = rgb("#ffffff");
+const CYAN = rgb("#3fe0f5");
+
+test("2: a satellite's name follows it, and the map goes there once", async ({ page }) => {
   await open(page);
-  // One that is in this window's first view.
-  const view = await firstView(page);
-  const points = calls([["ground_points", NOW]])[0] as number[];
-  const at = (i: number) => place(view, points[3 * i], points[3 * i + 1]);
   const names = ask(HELSINKI, 24).satellites.map((s) => s.satellite.name);
-  const seen = names.findIndex((_, i) => {
-    const [x, y] = at(i);
-    return x > 0.3 * view.w && x < 0.7 * view.w && y > 0.5 * view.h && y < 0.75 * view.h;
+  const points = pointsAt(NOW);
+  const first = await firstView(page);
+  // The one farthest north, one near the equator, and one that is not in the first view if there is any.
+  const byLatitude = names.map((_, i) => i).sort((a, b) => points[3 * b] - points[3 * a]);
+  const inSight = (i: number) => {
+    const [x, y] = place(first, points[3 * i], points[3 * i + 1]);
+    return x > 0 && x < first.w && y > 0 && y < first.h;
+  };
+  const outside = byLatitude.find((i) => !inSight(i)) ?? byLatitude.at(-1)!;
+  for (const i of [byLatitude[0], byLatitude[32], outside]) {
+    await type(page, names[i].split("-")[1].toLowerCase());
+    await page.clock.runFor(48);
+    const panel = page.getByRole("region", { name: names[i] });
+    await expect(panel).toBeVisible();
+    await expect(page.locator(".map-name", { hasText: names[i] })).toBeVisible();
+    await expect(head(page)).toHaveCount(0);
+    const at = await freeMiddle(page);
+    // At the present scale: with any other the next satellites would not be where they are looked for.
+    const k = first.k;
+    const view: View = {
+      ...first,
+      lon: turn(points[3 * i + 1] - (at[0] - first.w / 2) / k),
+      y: up(points[3 * i]) + (at[1] - first.h / 2) / k,
+    };
+    const covered = await boxes(page);
+    const others = names
+      .map((_, j): [number, Point] => [j, place(view, points[3 * j], points[3 * j + 1])])
+      .filter(([j, p]) => j !== i && clear(covered, p, 8) && p[0] > 8 && p[0] < view.w - 8 && p[1] > 8 && p[1] < view.h - 8)
+      .filter(([, p]) => Math.hypot(p[0] - at[0], p[1] - at[1]) > 60)
+      .map(([, p]) => p)
+      .slice(0, 5);
+    expect(others.length).toBeGreaterThan(2);
+    let picture = await look(page);
+    expect(await picture.has([at], WHITE, 2), names[i]).toEqual([true]);
+    expect(await picture.has(others, CYAN, 3), names[i]).toEqual(others.map(() => true));
+    console.log(`${names[i]} at ${points[3 * i].toFixed(1)} N, in the middle at ${at.map(Math.round)}`);
+
+    // It does not keep following: later the satellite has moved, and the map has not.
+    await page.getByRole("button", { name: "300×" }).click();
+    await page.clock.runFor(1000);
+    await page.getByRole("button", { name: "Pause" }).click();
+    await page.clock.runFor(32);
+    const text = (await page.getByLabel("Time on the map").textContent())!;
+    const then = Date.parse(`30 Dec 2026 ${text.split(" ")[3]} GMT+0100`) / 1000 + 0.5;
+    expect(then - NOW).toBeGreaterThan(200);
+    const later = pointsAt(then);
+    const own = place(view, later[3 * i], later[3 * i + 1]);
+    expect(Math.hypot(own[0] - at[0], own[1] - at[1])).toBeGreaterThan(20);
+    picture = await look(page);
+    if (clear(covered, own, 5) && own[1] > 5) expect(await picture.has([own], WHITE, 2), names[i]).toEqual([true]);
+    await page.getByRole("button", { name: "Close" }).click();
+    await page.getByRole("button", { name: "Live" }).click();
+    await page.clock.runFor(32);
+  }
+});
+
+test.describe("with motion", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("2: the map takes 1.1 s to go to a satellite, and a click on one moves nothing", async ({ page }) => {
+    await open(page);
+    const points = pointsAt(NOW);
+    const view = await firstView(page);
+    const names = ask(HELSINKI, 24).satellites.map((s) => s.satellite.name);
+    const index = names.findIndex((_, i) => {
+      const [x, y] = place(view, points[3 * i], points[3 * i + 1]);
+      return x > 0.2 * view.w && x < 0.8 * view.w && y > 0.6 * view.h && y < 0.8 * view.h;
+    });
+    const at = place(view, points[3 * index], points[3 * index + 1]);
+    await page.mouse.click(...at);
+    await page.clock.runFor(1500);
+    await expect(page.getByRole("region", { name: names[index] })).toBeVisible();
+    expect(await (await look(page)).has([at], WHITE, 2)).toEqual([true]);
+    await page.getByRole("button", { name: "Close" }).click();
+
+    // A far one: of a short way too little is left shortly before the end to be seen.
+    const way = (i: number) => (Math.abs(points[3 * i]) < 60 ? Math.abs(turn(points[3 * i + 1] - view.lon)) : 0);
+    const far = names.map((_, i) => i).sort((a, b) => way(b) - way(a))[0];
+    expect(way(far) * view.k).toBeGreaterThan(300);
+    await type(page, names[far].split("-")[1]);
+    await page.clock.runFor(900);
+    const middle = await freeMiddle(page);
+    expect(await (await look(page)).has([middle], WHITE, 1)).toEqual([false]);
+    await page.clock.runFor(300);
+    expect(await (await look(page)).has([middle], WHITE, 2)).toEqual([true]);
   });
-  await type(page, names[seen].split("-")[1].toLowerCase());
-  await page.clock.runFor(32);
-  const label = page.locator(".map-name", { hasText: names[seen] });
-  await expect(label).toBeVisible();
-  const box = (await label.boundingBox())!;
-  expect(Math.abs(box.y + box.height / 2 - at(seen)[1])).toBeLessThan(25);
-  await expect(head(page)).toHaveCount(0);
 });
 
 for (const [name, place] of Object.entries(PLACES)) {
@@ -240,7 +340,7 @@ test("3: scrolled to its middle, the list still shows its sun or moon", async ({
       const row = document.elementFromPoint(x + 40, box.top + 45)?.closest("button, p");
       return {
         picture: line?.querySelector("[role=img]")?.getAttribute("aria-label"),
-        section: line?.parentElement === row?.parentElement,
+        section: line?.closest(".stretch") === row?.closest(".stretch"),
         row: row?.getAttribute("aria-label") ?? "",
       };
     });

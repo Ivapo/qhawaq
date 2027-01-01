@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 
 import type { FleetResult, Reach } from "../src/engine";
 import { type Chance, chancesOf, minute } from "./answers";
-import { boxes, clear, dragTo, look, over, place, type Point, rgb, same, turn, up, type View } from "./look";
+import { boxes, clear, dragTo, look, over, place, type Point, rgb, same, up, type View } from "./look";
 import { answered, calls, choose, expect, native, open, PLACES, START_MS, test, typed } from "./setup";
 
 test.use({ stepped: true });
@@ -309,15 +309,14 @@ test.describe("5: a play", () => {
       await page.clock.runFor(16);
       const withAreas = await look(page);
 
-      // The same moment and the same ground, with another satellite followed that is far away.
+      // The same moment and the same ground with no satellite followed: a click on it opens its panel,
+      // and the cross lets it go. Neither moves the map.
       const points = calls([["ground_points", second + 0.5]])[0] as number[];
-      const count = points.length / 3;
-      const away = Array.from({ length: count }, (_, i) => i).find(
-        (i) => Math.abs(turn(points[3 * i + 1] - LONGITUDE)) > 100 && Math.abs(points[3 * i]) < 40,
-      )!;
-      const names = answer().satellites.map((s) => s.satellite.name);
-      await page.getByLabel("Find a place or a satellite").fill(names[away]);
-      await page.keyboard.press("Enter");
+      await page.mouse.click(...place(view, points[3 * chance.satellite], points[3 * chance.satellite + 1]));
+      await expect(page.locator(".panel")).toContainText(chance.name);
+      await button(page, "Close").click();
+      await expect(page.locator(".panel")).toHaveCount(0);
+      await page.mouse.move(view.w / 2, 2);
       await page.clock.runFor(32);
       expect(await clock(page)).toBe(second);
       const bare = await look(page);

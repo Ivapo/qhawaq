@@ -47,14 +47,14 @@ export function under(size: Size, view: View, x: number, y: number): [number, nu
 }
 
 /** Holds the map in the window. Once it has been moved, a little can be seen past the poles, so that a
- * place far north can be brought to the middle. */
-export function hold(view: View, size: Size, moved: boolean): View {
+ * place far north can be brought to the middle. `far` is how far from the equator it may be in any case:
+ * a satellite can take the map farther, and a hand that touches it then must not make it jump. */
+export function hold(view: View, size: Size, moved: boolean, far = 0): View {
   const k = clamp(view.k, smallest(size), LARGEST);
   const half = size.h / 2 / k;
-  const lon = near(view.lon, 0);
-  if (half >= TOP) return { lon, y: 0, k };
-  const most = TOP - half + (moved ? Math.min(60, 0.7 * half) : 0);
-  return { lon, y: clamp(view.y, -most, most), k };
+  const edge = half >= TOP ? 0 : TOP - half + (moved ? Math.min(60, 0.7 * half) : 0);
+  const most = Math.max(edge, Math.abs(far));
+  return { lon: near(view.lon, 0), y: clamp(view.y, -most, most), k };
 }
 
 export const firstView = (size: Size) => hold({ lon: 12, y: up(14), k: filling(size) }, size, false);
@@ -64,7 +64,7 @@ export function zoomed(view: View, size: Size, factor: number, x: number, y: num
   const k = clamp(view.k * factor, smallest(size), LARGEST);
   const [dx, dy] = [x - size.w / 2, y - size.h / 2];
   const moved = { lon: view.lon + dx / view.k - dx / k, y: view.y - dy / view.k + dy / k, k };
-  return hold(moved, size, true);
+  return hold(moved, size, true, view.y);
 }
 
 /** About 3,300 km across the window, or across 1.35 times its height where that is less. */

@@ -34,7 +34,16 @@ export function Footer({ live }: { live: Live }) {
       >
         {theme === "dark" ? <Sun /> : <Moon />}
       </button>
-      <button type="button" className="name" aria-label="Qhawaq: sources and checks" aria-expanded={about}>
+      <button
+        type="button"
+        className="name"
+        aria-label="Qhawaq: sources and checks"
+        aria-expanded={about}
+        onClick={(e) => {
+          e.currentTarget.focus(); // Safari does not.
+          live.toggle("about");
+        }}
+      >
         Qhawaq
       </button>
     </footer>

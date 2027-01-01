@@ -5,7 +5,7 @@
 // when the view moves, all of it together once a minute of the map's time, when the shade is asked
 // for again. A frame lays that down and draws what moves on top.
 
-import { type Corner, type Engine, type Reach, reach, type Utc } from "./engine";
+import type { Corner, Engine, Reach, Utc } from "./engine";
 import { type City, namedRank, type World } from "./places";
 import { across, down, latitudeAt, near, type Size, smallest, TOP, up, type View } from "./projection";
 import {
@@ -49,6 +49,8 @@ export interface Scene {
   /** The chosen chance is open at this moment. */
   lit: boolean;
   followed: number | null;
+  /** The areas of the one that is followed. */
+  reach: Reach | null;
 }
 
 /** Outlines in map degrees, drawn by scaling the canvas and not by working out each point again. */
@@ -86,8 +88,6 @@ function layer(): CanvasRenderingContext2D {
 export class WorldMap {
   /** Where the satellites in the window are, from the last frame: which one, x, y. */
   private drawn: [index: number, x: number, y: number][] = [];
-  /** The areas drawn in the last frame. */
-  reach: Reach | null = null;
 
   private readonly land: Outlines;
   private readonly lakes: Outlines;
@@ -116,6 +116,8 @@ export class WorldMap {
   private trailTime = Number.NaN;
   private trailLength = 0;
   private path: { satellite: number; from: Utc; points: Float64Array } | null = null;
+  /** Which of its points lie in the night, and the moment of the shade for which that holds. */
+  private pathNight: { points: Float64Array; time: Utc; night: boolean[] } | null = null;
   private readonly widths = new Map<string, number>();
   private readonly glows = new Map<string, HTMLCanvasElement>();
 
@@ -158,7 +160,6 @@ export class WorldMap {
     g.drawImage(this.ground.canvas, 0, 0);
     g.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-    this.reach = null;
     if (scene.followed !== null) {
       this.drawPath(g, scene, scene.followed);
       this.drawReach(g, scene, scene.followed);
@@ -373,10 +374,18 @@ export class WorldMap {
       this.path = { satellite, from, points };
     }
     const { points } = this.path;
-    g.strokeStyle = `${theme.byDay.satellite}80`;
-    g.lineWidth = 0.8;
-    g.setLineDash([2, 4]);
-    g.beginPath();
+    if (this.pathNight?.points !== points || this.pathNight.time !== this.shadeTime) {
+      const where = new Float64Array(2 * PATH.count);
+      for (let i = 0; i < PATH.count; i++) {
+        where[2 * i] = points[3 * i] || 0;
+        where[2 * i + 1] = points[3 * i + 1] || 0;
+      }
+      const heights = this.engine.sun_elevations_at(this.shadeTime, where);
+      const night = Array.from(heights, (h) => h < NIGHT_MARKS_BELOW);
+      this.pathNight = { points, time: this.shadeTime, night };
+    }
+    const { night } = this.pathNight;
+    const [byDay, byNight] = [new Path2D(), new Path2D()];
     // Longitudes run on from point to point, and the whole is drawn again a turn to each side.
     for (const turn of [-360, 0, 360]) {
       let lon = Number.NaN;
@@ -385,19 +394,31 @@ export class WorldMap {
         const next = Number.isNaN(lon) ? points[3 * i + 1] : near(points[3 * i + 1], lon);
         const x = size.w / 2 + (next + turn - view.lon) * view.k;
         const y = down(size, view, points[3 * i]);
-        if (Number.isNaN(lon)) g.moveTo(x, y);
-        else g.lineTo(x, y);
+        // A line for the day and one for the night. Where one ends the other goes on.
+        const line = night[i] ? byNight : byDay;
+        if (Number.isNaN(lon)) line.moveTo(x, y);
+        else {
+          (night[i - 1] ? byNight : byDay).lineTo(x, y);
+          if (night[i] !== night[i - 1]) line.moveTo(x, y);
+        }
         lon = next;
       }
     }
-    g.stroke();
+    g.lineWidth = 0.8;
+    g.setLineDash([2, 4]);
+    for (const [line, colours] of [
+      [byDay, theme.byDay],
+      [byNight, theme.byNight],
+    ] as const) {
+      g.strokeStyle = `${colours.satellite}80`;
+      g.stroke(line);
+    }
     g.setLineDash([]);
   }
 
   private drawReach(g: CanvasRenderingContext2D, scene: Scene, satellite: number) {
-    this.reach = reach(this.engine, satellite, scene.time);
-    if (!this.reach) return;
-    const { allowed, good } = this.reach;
+    if (!scene.reach) return;
+    const { allowed, good } = scene.reach;
     const colours = this.marksOf(scene.theme, this.world.places.length + satellite);
     for (const side of ["left", "right"] as const) {
       const outer = allowed[side];

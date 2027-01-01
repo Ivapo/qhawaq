@@ -71,10 +71,11 @@ button {
   padding: 2rem;
 }
 
+/* Not "hidden": a browser can still scroll that, to bring something into sight. */
 main {
   position: relative;
   min-height: 0;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .map {
@@ -137,6 +138,10 @@ main {
 
 .soft {
   color: var(--soft);
+}
+
+a {
+  color: var(--accent);
 }
 
 [hidden] {
@@ -223,6 +228,10 @@ div.row:hover,
   padding: 10px 36px 8px 10px;
 }
 
+.panel .head {
+  padding-bottom: 2px;
+}
+
 .head h2 {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -263,14 +272,125 @@ div.row:hover,
   flex: none;
   padding: 9px 10px 5px;
   margin-top: 4px;
-  color: var(--soft);
+  color: var(--accent);
   text-align: left;
   border-top: 1px solid var(--line);
 }
 
 .more:hover,
-.more[aria-expanded="true"] {
+.opens:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- The panel ---- */
+
+/* Half way up between the zoom buttons and the time controls, as high as it needs. */
+.panel {
+  --from: calc(var(--edge) + 114px);
+  --to: calc(var(--time-height) + 2 * var(--edge));
+  top: var(--from);
+  right: var(--edge);
+  bottom: var(--to);
+  display: flex;
+  flex-direction: column;
+  width: 292px;
+  height: fit-content;
+  max-height: calc(100% - var(--from) - var(--to));
+  padding: 2px 6px 4px;
+  margin-block: auto;
+}
+
+.facts {
+  min-height: 0;
+  padding: 3px 0 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 13px;
+  border-radius: 5px;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+
+.facts:focus-visible,
+.opens:focus-visible {
+  outline-offset: -2px;
+}
+
+.facts h3 {
+  margin: 8px 10px 2px;
+  font-size: 13px;
+  color: var(--strong);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 91px 1fr;
+  gap: 0 8px;
+  padding: 1px 10px;
+}
+
+.fact > dt {
+  color: var(--soft);
+}
+
+.fact > dd {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.fact > .opened {
+  grid-column: 1 / -1;
+}
+
+.opens {
   color: var(--accent);
+  text-align: left;
+}
+
+.opens.whole {
+  display: block;
+  padding: 3px 10px;
+}
+
+.opened ul {
+  padding: 2px 0 6px 10px;
+  list-style: none;
+  border-left: 1px solid var(--line);
+}
+
+.opened li {
+  padding: 3px 0;
+}
+
+.opened li > span,
+.opened li > b {
+  display: block;
+}
+
+.opened .working {
+  padding-inline: 0;
+}
+
+.colour {
+  display: block;
+}
+
+/* ---- The sphere ---- */
+
+.sphere {
+  bottom: var(--edge);
+  left: var(--edge);
+  width: 126px;
+  height: var(--time-height);
+  padding: 9px;
+  cursor: default;
+}
+
+.sphere canvas {
+  display: block;
+  width: 106px;
+  height: 106px;
 }
 
 /* ---- The list ---- */
@@ -325,12 +445,12 @@ div.row:hover,
   display: block;
 }
 
-/* The line of the rows now on top stays in sight. */
+/* The line of the rows now on top stays in sight. It has the glass of the card under it: List.tsx cuts
+   off the rows that pass below. */
 .turn {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--solid);
 }
 
 .chance {
@@ -530,7 +650,7 @@ footer .name {
 @media (max-width: 760px) {
   #root {
     --edge: 8px;
-    --footer-height: 44px;
+    --footer-height: 45px;
     --time-height: 188px;
   }
 
@@ -566,6 +686,46 @@ footer .name {
 
   .more {
     min-height: 44px;
+  }
+
+  /* A panel stands where the card was, and the card is not there until it closes. */
+  .panel {
+    top: var(--edge);
+    right: var(--edge);
+    bottom: auto;
+    left: var(--edge);
+    width: auto;
+    max-height: 42%;
+    margin-block: 0;
+  }
+
+  .opened-panel .card {
+    visibility: hidden;
+  }
+
+  .sphere {
+    display: none;
+  }
+
+  .panel .head {
+    min-height: 44px;
+  }
+
+  .opens {
+    min-height: 44px;
+  }
+
+  .opens.whole {
+    width: 100%;
+  }
+
+  .fact:has(> dd > .opens) > dt {
+    align-self: center;
+  }
+
+  /* More to hit, with no more room taken. */
+  .facts a {
+    padding-block: 15px;
   }
 
   .zoom {

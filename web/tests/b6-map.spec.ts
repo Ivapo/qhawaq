@@ -48,10 +48,17 @@ const satellites = (() => {
   return () => (found ??= calls([["ground_points", SHOWN]])[0] as number[]);
 })();
 
+/** Each coastline with the box around it, so that most of them need no look. */
+const land = world.land.map((ring) => {
+  const [lons, lats] = [ring.map((p) => p[0]), ring.map((p) => p[1])];
+  return { ring, east: Math.max(...lons), south: Math.min(...lats), north: Math.max(...lats) };
+});
+
 /** Whether a point is on land, by counting the coastlines to one side of it. */
 function onLand(latitude: number, longitude: number): boolean {
   let inside = false;
-  for (const ring of world.land) {
+  for (const { ring, east, south, north } of land) {
+    if (longitude > east || latitude < south || latitude > north) continue;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
       const [[x1, y1], [x2, y2]] = [ring[i], ring[j]];
       if (y1 > latitude === y2 > latitude) continue;
@@ -69,15 +76,19 @@ function random(seed: number) {
   };
 }
 
-/** Points at sea that can be seen, 20 by day and 20 with the Sun 12 deg down, half of each on each side
- * of the map if the night allows it. */
+/** Points at sea that can be seen: 20 by day and 20 with the Sun 12 deg down or more, ten of each on each
+ * side of the map, or as near to ten as the view allows. */
 async function seaPoints(page: Page, view: View) {
   const covered = await boxes(page);
   const next = random(7);
+  const points = satellites();
+  const spots = satelliteNames().map((_, i) => place(view, points[3 * i], points[3 * i + 1]));
   const candidates: { at: Point; where: [number, number] }[] = [];
-  while (candidates.length < 600) {
+  while (candidates.length < 900) {
     const at: Point = [12 + next() * (view.w - 24), 12 + next() * (view.h - 24)];
     if (!clear(covered, at, 12)) continue;
+    // Not where a satellite is, with its glow.
+    if (spots.some(([x, y]) => Math.hypot(x - at[0], y - at[1]) < 14)) continue;
     const near = [
       [0, 0],
       [-6, -6],
@@ -91,13 +102,16 @@ async function seaPoints(page: Page, view: View) {
   const [heights] = calls([["sun_elevations_at", SHOWN, candidates.flatMap((c) => c.where)]]) as [number[]];
   const pick = (good: (h: number) => boolean) => {
     const all = candidates.filter((_, i) => good(heights[i]));
-    const west = all.filter((c) => c.at[0] < view.w / 2);
-    const east = all.filter((c) => c.at[0] >= view.w / 2);
-    const half = Math.max(10 - Math.max(0, 10 - west.length), 20 - Math.min(10, east.length));
-    return { points: [...west.slice(0, half), ...east.slice(0, 20 - Math.min(half, west.length))], west, east };
+    const sides = [all.filter((c) => c.at[0] < view.w / 2), all.filter((c) => c.at[0] >= view.w / 2)];
+    const west = sides[0].slice(0, Math.max(10, 20 - sides[1].length));
+    const points = [...west, ...sides[1].slice(0, 20 - west.length)];
+    return { points, west: west.length, east: points.length - west.length };
   };
   return { day: pick((h) => h > 0), night: pick((h) => h <= -12) };
 }
+
+/** Each side of the map must have at least this many of each kind. */
+const EACH_SIDE = 5;
 
 test("1: the map fills the window down to the footer", async ({ page, images }) => {
   await open(page);
@@ -157,7 +171,10 @@ test("1: satellites are where the native engine puts them", async ({ page }) => 
     }
     await page.mouse.click(...at);
     await page.clock.runFor(20);
-    await expect(page.locator("main").getByText(name, { exact: true }).first()).toBeVisible();
+    const panel = page.getByRole("region", { name });
+    await expect(panel.getByRole("heading", { name })).toBeVisible();
+    await panel.getByRole("button", { name: "Close" }).click();
+    await page.clock.runFor(20);
   }
 });
 
@@ -175,14 +192,24 @@ for (const theme of ["dark", "light"] as const) {
       await page.getByRole("button", { name: "Use the light theme" }).click();
       await page.clock.runFor(20);
     }
-    const view = await firstView(page);
-    const { day, night } = await seaPoints(page, view);
+    let view = await firstView(page);
+    let found = await seaPoints(page, view);
+    const both = () => [found.day, found.night].every((k) => Math.min(k.west, k.east) >= EACH_SIDE);
+    if (!both()) {
+      // A phone shows a third of the world at first, and the card covers the night of one side. Zoomed
+      // out it shows all of it, under the card.
+      const k = view.w / 360;
+      for (let at = view.k; at > k; at /= 1.6) await page.getByRole("button", { name: "Zoom out" }).click();
+      await page.clock.runFor(20);
+      view = { ...view, k, y: 0 };
+      found = await seaPoints(page, view);
+      console.log("with the whole world in the window");
+    }
+    const { day, night } = found;
+    expect(both()).toBe(true);
     expect(day.points).toHaveLength(20);
     expect(night.points).toHaveLength(20);
-    console.log(
-      `${theme}: day ${day.west.length} west, ${day.east.length} east; ` +
-        `night ${night.west.length} west, ${night.east.length} east`,
-    );
+    console.log(`${theme}: day ${day.west} west, ${day.east} east; night ${night.west} west, ${night.east} east`);
     const picture = await look(page);
     const value = async (points: { at: Point }[]) =>
       (await picture.around(points.map((p) => p.at), 2)).map(middle);

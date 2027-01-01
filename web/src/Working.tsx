@@ -112,8 +112,8 @@ export function OpportunityWorking(props: {
   const [steepest, flattest, squint] = o.limits;
   const m = o.shown;
   return (
-    <div className="working" data-testid="working">
-      <h3>How {satellite.satellite.name} was worked out</h3>
+    <div className="working">
+      <h4>How {satellite.satellite.name} was worked out</h4>
       <dl>
         <Line name="Moment shown" page={PAGES.shown} value={`${dayAndClock(m.time)} UTC`}>
           The one with the least squint. {local(m.time)} on your clock.
@@ -224,7 +224,7 @@ function VectorLines({ moment: m, constants }: { moment: Moment; constants: Page
         <OriginOf constant={constants.target_height} />
       </Line>
       <Line name="Straight up there" page={PAGES.vertical} value={vector(m.vertical, 4)}>
-        Length 1. The dashed line on the globe.
+        Length 1.
       </Line>
       <Line name="Line of sight" page={PAGES.incidence} value={vector(m.line_of_sight, 4)}>
         From the satellite to the target, length 1. The distance is {m.distance_km.toFixed(1)} km.
@@ -263,8 +263,8 @@ export function ReasonWorking(props: {
       );
     case "never_rises":
       return (
-        <div className="working" data-testid="working">
-          <h3>Why {name} has no opportunity</h3>
+        <div className="working">
+          <h4>Why {name} has no opportunity</h4>
           <dl>
             <CheckLine name="Highest elevation" page={PAGES.elevation} check={reason.elevation}>
               Height above the target's horizon, at {dayAndClock(reason.at.time)} UTC. Below 0 the
@@ -285,8 +285,8 @@ export function ReasonWorking(props: {
       );
     case "too_far_to_the_side":
       return (
-        <div className="working" data-testid="working">
-          <h3>Why {name} has no opportunity</h3>
+        <div className="working">
+          <h4>Why {name} has no opportunity</h4>
           <dl>
             <CheckLine name="Least incidence" page={PAGES.incidence} check={reason.incidence}>
               The pass that came nearest, at {dayAndClock(reason.at.time)} UTC. It would have to pass
@@ -300,8 +300,8 @@ export function ReasonWorking(props: {
     case "squint_beyond_limit": {
       const { squint, least_incidence: least } = reason;
       return (
-        <div className="working" data-testid="working">
-          <h3>Why {name} has no opportunity</h3>
+        <div className="working">
+          <h4>Why {name} has no opportunity</h4>
           <dl>
             {squint && (
               <CheckLine name="Least squint" page={PAGES.squint} check={squint.check}>
