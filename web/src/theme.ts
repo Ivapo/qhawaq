@@ -202,6 +202,7 @@ export function variables(name: ThemeName): string {
     line: t.line,
     hover: t.hover,
     card: t.card,
+    solid: t.card.slice(0, 7),
     footer: t.footer,
     accent: t.accent,
     "on-accent": t.onAccent,
