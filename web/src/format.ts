@@ -69,14 +69,6 @@ export function minutes(count: number): string {
 
 export const degrees = (value: number, digits = 1) => `${value.toFixed(digits)}°`;
 
-/** How long ago, in the unit a person would use. */
-export function ago(seconds: number): string {
-  if (seconds < 90) return "just now";
-  if (seconds < 5400) return `${Math.floor(seconds / 60)} min ago`;
-  if (seconds < 172800) return `${Math.floor(seconds / 3600)} h ago`;
-  return `${Math.floor(seconds / 86400)} days ago`;
-}
-
 /** `35 h` under two days, then `7.4 days`. */
 export function age(days: number): string {
   return days < 2 ? `${Math.floor(days * 24)} h` : `${(Math.floor(days * 10) / 10).toFixed(1)} days`;
@@ -90,9 +82,3 @@ export function timing(t: TimingError): string {
 
 /** `1.2 s`, `39 s`. */
 export const errorOf = (seconds: number) => `${seconds.toFixed(seconds < 10 ? 1 : 0)}${SPACE}s`;
-
-export function place(latitude: number, longitude: number): string {
-  const ns = latitude < 0 ? "S" : "N";
-  const ew = longitude < 0 ? "W" : "E";
-  return `${Math.abs(latitude).toFixed(2)}° ${ns}, ${Math.abs(longitude).toFixed(2)}° ${ew}`;
-}

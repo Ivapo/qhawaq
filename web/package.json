@@ -15,7 +15,6 @@
     "test": "playwright test"
   },
   "dependencies": {
-    "@cesium/engine": "26.7.0",
     "@fontsource/b612": "6.0.0",
     "@photostructure/tz-lookup": "11.8.0",
     "react": "19.3.1",

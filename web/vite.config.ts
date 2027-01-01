@@ -1,4 +1,4 @@
-import { cpSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import { marked } from "marked";
@@ -7,7 +7,6 @@ import { defineConfig, type Plugin } from "vite";
 import { STORED, variables } from "./src/theme.ts";
 
 const root = import.meta.dirname;
-const cesium = join(root, "node_modules/@cesium/engine/Build");
 const models = resolve(root, "../docs/models");
 
 /** One model page as HTML. Headings get ids, so that a value on screen can link to its section. */
@@ -77,39 +76,13 @@ function typefaceLicense(): Plugin {
   };
 }
 
-/** CesiumJS loads its workers and its low-resolution Earth by address, so they are copied as files. */
-function cesiumFiles(): Plugin {
-  return {
-    name: "cesium-files",
-    configureServer(server) {
-      server.middlewares.use("/cesium", (request, response, next) => {
-        const path = resolve(cesium, `.${(request.url ?? "/").split("?")[0]}`);
-        if (!path.startsWith(cesium)) return next();
-        try {
-          const data = readFileSync(path);
-          if (path.endsWith(".js")) response.setHeader("Content-Type", "text/javascript");
-          response.end(data);
-        } catch {
-          next();
-        }
-      });
-    },
-    writeBundle(options) {
-      for (const folder of ["Workers", "ThirdParty", "Assets"]) {
-        cpSync(join(cesium, folder), join(options.dir!, "cesium", folder), { recursive: true });
-      }
-    },
-  };
-}
-
 export default defineConfig({
   root,
   base: "./",
-  define: { CESIUM_BASE_URL: JSON.stringify("./cesium/") },
-  plugins: [theme(), typefaceLicense(), modelPages(), cesiumFiles()],
+  plugins: [theme(), typefaceLicense(), modelPages()],
   // The engine's WebAssembly lies beside web/, not in it.
   server: { port: 4391, strictPort: true, fs: { allow: [resolve(root, "..")] } },
   preview: { port: 4391, strictPort: true },
   worker: { format: "es" },
-  build: { target: "es2023", chunkSizeWarningLimit: 600 },
+  build: { target: "es2023" },
 });
