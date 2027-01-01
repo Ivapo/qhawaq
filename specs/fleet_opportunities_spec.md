@@ -2240,3 +2240,33 @@ its limit was set. Then the owner asked for plainer words for "~", and the limit
 | One satellite in "Why not" | no limit | 2, **2** | no limit | 2, **2** |
 
 The other limits of B7 stay. So do B9, B10 and B11, which run again: the panel's glass is larger now.
+
+### 2027-01-01 — The new panel as built, and the owner's gate passes
+
+**BM1, BM2 and BM4 pass.** The owner tried the new panel on the computer. In the owner's words: "its good, lets
+continue". **BM3, the phone, stays postponed:** it is not passed, and it is asked again before CM1.
+
+**The automated gates on the new panel,** all passed:
+
+| Gate | Result |
+|---|---|
+| B6 | passes at 1440 x 900, 1280 x 640 and 390 x 844 |
+| B6, 7, "In reach" | all 72 chances of Helsinki's 24 h agree with their two times. Cut by itself the length differed for 42 of them |
+| B7 | the counts of the table above, word for word |
+| B8 | the least contrast of text is 5.31 in the dark theme and 4.79 in the light one |
+| B10 | 682.5 KB to the first answer, 1.96 MB in all |
+| B11 | B6 and A7 again, two folders deep |
+| A7 | passes |
+
+On the phone four tests of B6 are skipped: two of the sphere, which is not there, and two in which the list must be
+in sight beside the panel. B8's test by keyboard failed once, because the "›" counted as part of a name. It is now only
+drawn.
+
+**What is not in the note above:**
+
+- **The last line of "Details" does not scroll.** It is in sight at every size.
+- **If every satellite has a chance but some search stopped early,** the second way reads "What was left out".
+- **A chance that was open when the search began** has one more fact, "Cut: where the search began", and then "How it is
+  worked out" has about 98 words. None of B7's places has such a chance, so B7 does not see it.
+- **The other two panels** have the new width and its larger letters. On the phone the zoom buttons stay in a column.
+- **The port of the tests can be set** (`TEST_PORT`), since another program may have the usual one.
