@@ -24,7 +24,9 @@ browser and:
 - says how far off its times can be, measured on real images;
 - shows how each number was worked out, from the same values that produced it.
 
-It works on a phone, by keyboard, and in a dark and a light theme.
+It works by keyboard, and in a dark and a light theme. It also has a layout for a phone. That
+layout passes its automated tests, in a browser set to the size of a phone's screen, but nobody has
+tried it on a real phone yet.
 
 Later versions are planned to cover image quality, simulated radar images and operations.
 
