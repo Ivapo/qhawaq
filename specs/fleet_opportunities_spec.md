@@ -5,12 +5,12 @@ note: >
   The live ICEYE fleet on a map in the browser; pick a place and get the next chances to
   image it, or the reason a satellite has none, with the working shown; then the public site.
 status: accepted
-last_updated: 2027-01-01
+last_updated: 2027-01-02
 
 phases:
   - name: "Phase 1 — the live fleet and its imaging opportunities"
     reviewed: 2026-12-30
-    shipped: null
+    shipped: 2027-01-02
     cut: null
     by: null
   - name: "Phase 2 — the engine for the live map"
@@ -20,7 +20,7 @@ phases:
     by: null
   - name: "Phase 3 — the live map"
     reviewed: 2026-12-31
-    shipped: null
+    shipped: 2027-01-02
     cut: null
     by: null
   - name: "Phase 4 — the public site"
@@ -2270,3 +2270,27 @@ drawn.
   worked out" has about 98 words. None of B7's places has such a chance, so B7 does not see it.
 - **The other two panels** have the new width and its larger letters. On the phone the zoom buttons stay in a column.
 - **The port of the tests can be set** (`TEST_PORT`), since another program may have the usual one.
+
+### 2027-01-02 — B9 and B12 on the new panel, and Phases 1 and 3 ship
+
+**B9 passes,** every run. None was disturbed, so each was made once. Same machine, window and 600 frames as before, with
+the larger panel open, after 5 minutes without load, without another measurement and without a hand on the
+computer. In ms:
+
+| | In the middle | At 95% | At most | With the sphere, at 95% | Later than 25 ms |
+|---|---|---|---|---|---|
+| 1440 x 900, dark | 2.30 | **4.70**, limit 10 | 6.80 | **6.10**, limit 10, 5.4 a second | 0.0%, limit 5% |
+| 1440 x 900, light | 2.40 | **4.70**, limit 10 | 6.90 | **5.00**, limit 10, 5.4 a second | 0.0%, limit 5% |
+| 390 x 844, 4 times slower, dark | 2.80 | **5.90**, limit 33 | 8.50 | no sphere | 0.2%, no limit |
+| 390 x 844, 4 times slower, light | 2.80 | **6.30**, limit 33 | 10.10 | no sphere | 0.2%, no limit |
+
+- **While 72 h are searched:** 274 ms, and no task of the page over 50 ms, limit 100.
+- **The same on the slowed phone page, for the record:** 366 ms. The worker is not slowed by that, so this is not the
+  time of a real phone.
+- The empty page before and after each run: 59.9 Hz, no picture late.
+
+**B12 passes:** 1.55 ms at 95% for the whole frame, limit 4.
+
+**Phases 1 and 3 ship on this day.** BM4 has passed, and that is what Phase 1 waited for (OQ-10). Two things stay as they
+are and are not hidden by it: **A2 failed,** with 88.4% where 95% was the target, and the page says so. **BM3 is not
+passed:** the owner has postponed it, and it is asked before CM1.
