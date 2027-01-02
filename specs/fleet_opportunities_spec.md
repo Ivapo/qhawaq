@@ -28,6 +28,11 @@ phases:
     shipped: null
     cut: null
     by: null
+  - name: "Phase 5 — how old the orbits may be"
+    reviewed: null
+    shipped: null
+    cut: null
+    by: null
 
 extends: null
 supersedes: null
@@ -308,6 +313,7 @@ answer.** No server, no key. *(Note, 2026-12-30: Phase 4 replaces this with a co
   of its own elements.
 
 **How far ahead: 72 h from now, and never more than 7 days after a satellite's elements.**
+*(Note, 2027-01-02: from Phase 5 the visitor chooses 2, 4 or 7 days, and it is 4 at first, §2.13.)*
 
 - 72 h is long enough to be useful. From the 2026-12-30 list it held 145 opportunities for
   Quito, 214 for Helsinki and 849 for Svalbard (measured with a 20 s step, so slightly low).
@@ -351,7 +357,7 @@ Exactly one per satellite, the first that applies:
 | # | Reason | What is shown |
 |---|---|---|
 | 1 | Its elements cannot be used: the orbit model returns an error | The error, and the age of the elements |
-| 2 | Its elements are too old for the whole 72 h | Age, and the 7-day limit |
+| 2 | Its elements are too old for the whole 72 h | Age, and the 7-day limit *(from Phase 5 the chosen one, §2.13)* |
 | 3 | It never rises above the target's horizon in the period searched | Its highest elevation, its inclination and the target's latitude |
 | 4 | It passes, but always too far to the side: incidence is never 45 deg or less | The pass that came nearest: time, least incidence, and the 45 deg limit |
 | 5 | It comes within 45 deg of incidence, but at no moment are both limits met. Nearly always a pass close to overhead | The pass that came nearest: time, its least squint, whatever its sign, while incidence is within 5 to 45 deg, and the 45 deg squint limit; also its least incidence, and the 5 deg limit |
@@ -1035,9 +1041,127 @@ A list is about 10 h old when it is fetched, so the line shows after about 14 h,
 C6's cases come out as written.)*
 Each chance's own figure grows with the age of its elements in any case. Past 7 days the satellite
 has no chances, and when all are past it the page lists nothing and says why (§2.5).
+*(Note, 2027-01-02: from Phase 5 this comes at the limit that the visitor chose, 4 days at first. The
+page then offers the next one that helps, §2.13.)*
 
 GitHub turns a schedule off after 60 days without activity in a public repository (checked, same
 page). That line is what shows it; the owner turns it on again.
+
+### 2.13 How old the orbits may be (Phase 5)
+
+**Decision: a visitor chooses how old orbit data may be: 4 days at first, 7 or 2 by choice**
+(owner, 2027-01-02, OQ-7). It takes the place of the one limit of 7 days. "Old" is the age at the
+moment of the chance, not the days ahead. So one search can hold chances of a satellite up to an hour,
+and none after it.
+
+**What was measured for each choice.** 95% of the times were within (§5, 2026-12-30):
+
+| Choice | Above 500 km | Under 500 km |
+|---|---|---|
+| 2 days | 1.2 s | 4.3 s |
+| **4 days**, at first | 3.1 s | 7.9 s |
+| 7 days | 15 s | 39 s |
+
+- **Why these three.** They are the ages up to which each of the three measured figures is used (48, 96
+  and 168 h, `limits.rs:TIMING`). With any other choice the worst figure in the list would be that of the
+  next older group.
+- **Why 4 at first.** The step from 4 to 7 days makes the error five times larger, that from 2 to 4 less
+  than three. With 2 days a fresh list does not last 48 h (below). With 4, a list 10 h old lasts 72 h for
+  62 of 64 satellites.
+- **What the page shows of this: nothing new.** Each chosen chance has its own error beside it, and that
+  follows its age. Six numbers beside the switch would be a table to read. The table stands on the model
+  page, where "Used up to" leads. What changes unasked: with 2 or 4 days no measured figure in the list
+  is over 7.9 s, so "~" then marks only what was not measured.
+
+**The switch** stands in "Details", right under "Orbits": **"Age limit: 2 4 7 days"**, three buttons
+that look and work like those of the period.
+
+- **Why not "Use up to":** it is one word more, and B7 has room for six and not for seven (Phase 5).
+- **It follows:** the list, the strip, "Details" and both pages behind it, a satellite's area and its
+  "Next here", and the three examples.
+- **It asks the same question again:** the same place, period and start. The moment on the map and a
+  chosen chance stay, so that what changes is what the limit changes. A chosen chance that is no longer in
+  the list is let go, and time goes back to Live, as when the period changes.
+- **The browser remembers it,** as it does the theme. A stored value that is none of the three counts as
+  none. Where nothing can be stored it holds until the page is closed.
+
+**What was not searched must not look like an hour without a chance.** In the list of 2026-12-30,
+24 minutes after its fetch, and with 2 days, every satellite stops early in a search of 48 or 72 h: the
+first after 18.9 h, the last after 39.9, on average after 36.6 (worked out from the epochs). As the page
+is now, it would say "34 h 46 min or less" for the longest wait at Helsinki, and 32 h of that is time in
+which nobody looked. So two moments get a name, and the engine gives both:
+
+- **complete until:** the first moment at which a search that had begun stops early. Until then every
+  one of them was looked at;
+- **searched until:** the last such moment, when no search reaches the end of the period. After it there is
+  nothing.
+
+| Where | Between the two | After the second |
+|---|---|---|
+| List | a thin line at its place among the rows: "Fewer satellites from 11:53" | the last line: "Not searched from 08:54", after the line of its date if that day is new |
+| Strip | day and night as ever, with hatching along the top edge, above the marks | no day, no night: hatching over the whole height, and "not searched" where there is room |
+| "Chances" | "107+, 65 good": there may be more | the same |
+| "Longest wait" | worked out up to "complete until", and says so: "2 h 36 min, until 11:53" | never counted |
+| A satellite's "Next here" | its own moment: "none until Fri 09:12" | the same |
+| No chance at all; the examples | "No chance in 18 h", "not in 18 h": the hours until "complete until", cut | the same |
+
+- **Both lines of the list begin with a small piece of the hatching,** so that the list explains the strip.
+- **The wait has one end and not two.** After "complete until" each gap is at most as long as it looks, and
+  after "searched until" nothing is known. One number for all three would be wrong or say nothing. So this
+  form takes the place of "or less", which was right as long as somebody searched to the end.
+- **Close to the limit the wait says little, and it says so.** In B7's longest state the first search stops
+  after 6 minutes, and the wait reads "6 min or less, until 21:42". That is what is known for certain. The list
+  goes on with fewer satellites, and a higher limit, or new orbits, give more.
+- **"Stopped early: 61" leaves the first page.** Until when is what a visitor can use, and the line above
+  now says it. The number and every satellite's moment stay in "Why not".
+- **A satellite that is left out from the start** (its orbit is too old or cannot be used) was not searched
+  in any hour. The list then begins with "Fewer satellites", with no time, the strip has its hatching from
+  the left edge, "Chances" has its "+", and the wait ends in "or less": a chance of that satellite can only
+  shorten it. Both forms can meet: "2 h 36 min or less, until 22:15". "At least" stays for a wait that
+  is cut by the end of the period. Records that cannot be read have no satellite, and are counted in "Why
+  not" as now.
+- **In "Why not",** satellites that stopped early stand in order of time, and where the period is longer than
+  24 h the day has a line of its own, "Fri". A weekday in each entry would be a third word, and B7 allows two.
+
+**A chance that the limit cuts in two** is listed, and ends at the limit. It carries the mark "cut"
+there, as at the end of the period (§2.2). Its moment shown is the best one *before* the limit, so its
+angle and its quality can differ from those with 7 days. "In reach" then says "24+ s", also for one cut by
+the start or the end of the period.
+
+**When every orbit is too old for the choice,** most often data between 4 and 7 days old with the 4 of the
+start:
+
+- The card says why, in the words it has now, and gives the way out under it: **"Orbits too old: 5.0 days,
+  limit 4"**, and a button, **"Use up to 7 days"**. One click, and the list is there. It is the same as
+  pressing 7 in "Details", so it is remembered too.
+- The button names the smallest choice under which at least one satellite can be searched: 4 for data 3 days
+  old with a choice of 2. Where none helps, over 7 days, there is no button.
+- "Details" has the age and the switch. ", limit 4" goes there, because the switch stands right under it.
+- The whole strip is hatched, "not searched". The examples say "orbits too old", as now.
+- It is not done unasked. A list whose times are 15 or 39 s off is another list than the one that the
+  visitor was shown before, and nobody would know.
+
+**What "assumed" means now.** The limit is the visitor's, and the 4 at first is this project's choice. **The
+number keeps the word "assumed" wherever it has it today,** on both pages behind "Details". The word says
+that no source and no measurement sets this number, and that holds whoever picks it. That one limit does for
+every satellite stays assumed too. What is measured is the error at that age, and it has its own line. The
+switch has no such word, like the buttons of the period, whose 24, 48 and 72 h are assumed in the same way.
+The model page `orbit.md` says who chooses what.
+
+**In the engine the limit becomes an argument.** It is a `Sourced` and not a number, so nobody can search
+with a limit that has no origin.
+
+- `limits.rs`: `ELEMENTS_AGE_MAX` gives way to the three choices and to which one is first, each assumed,
+  with the reason above. `PageConstants` gives both in the place of `elements_age_max`.
+- `search.rs`: `search_fleet`, `search_satellite` and `search` take it, for the age at the start and for the
+  moment where a search stops. `orbit.rs:age_check` takes it, and so does `reach.rs:of_satellite`, through
+  which the area on the map follows.
+- `FleetResult` gains `complete_until` and `searched_until`, and **`longest_wait` is worked out up to
+  `complete_until`.** Where no search stops early that is the end of the period, and nothing changes. **Where
+  one does, this is the one answer of the engine that changes with 7 days too,** and on purpose.
+- The binding: `search` and `reach` get the days as one more number. One that is not among the choices is an
+  error, like a latitude of 91.
+- On the page `List.tsx` and `Details.tsx` read the limit from the constants today. They read the chosen one.
 
 ## 3. Open questions
 
@@ -1090,7 +1214,10 @@ page). That line is what shows it; the owner turns it on again.
   behaviour is the same either way; only the wording changes.
 - **OQ-6** — Satellites of the same make listed under a customer's name are missing. Are
   there any, and should they be added? *(deferred by evidence)*
-- **OQ-7** — Should low satellites have a shorter age limit than 7 days? *(answerable by
+- **OQ-7** — ~~Should low satellites have a shorter age limit than 7 days?~~ **RESOLVED 2027-01-02, by the
+  owner: the visitor chooses, for all satellites alike.** 4 days at first, 7 or 2 by choice, counted to
+  the moment of the chance (§2.13). It is built as Phase 5, **before** Phase 4: the public site starts
+  when Phase 5 is merged. What the question said: *(answerable by
   R2's 168 h set, down to about 390 km; does not block)* 34 of the 344 images were taken from
   under 500 km (OQ-8). The satellites now near 300 km have no images in it.
   **Evidence, 2026-12-30 (gate A2, sets 168 to 192 h old, all images with a set):** under 500 km, 30
@@ -1156,6 +1283,9 @@ page). That line is what shows it; the owner turns it on again.
 ## 4. Implementation phases
 
 *Note, 2026-12-30: four are specified now. They are strictly sequential.*
+
+*Note, 2027-01-02: five now. **The order is 1, 2, 3, 5, 4.** Phase 5 was added after Phase 4 had its number,
+and no number is given twice. Phase 4, the public site, starts when Phase 5 is merged.*
 
 One phase is specified here. Work on image geometry and quality, a first simulated radar
 image, operations, and real scenes is expected later, and is not designed here.
@@ -1713,7 +1843,10 @@ passes, Phase 1 gets its `shipped` date with this phase (OQ-10).
 *Produces the observable: yes, for people other than the owner.*
 
 **Scope.** §2.12. It starts when Phases 1 to 3 are merged and OQ-7 is settled: GitHub runs a
-schedule only from the default branch.
+schedule only from the default branch. *(Note, 2027-01-02: OQ-7 is settled by Phase 5, so **this phase
+starts after Phase 5 is merged**. Its gates are read with §2.13: in C6, 8 days is too old for every choice,
+and a copy 5 days old is added, for which the page says why and offers 7 days. C1 counts Phase 5's gates
+among those that run on GitHub.)*
 
 - `.github/workflows/site.yml`: build, test, fetch, publish, as in §2.12. Actions are pinned to a
   commit. Only the publishing job may write to Pages.
@@ -1767,6 +1900,182 @@ Numbers fixed on 2026-12-30. No test asks CelesTrak.
 **Close-out.** `rules/orbit-data.md` is written anew and a rule for the site and its workflow
 added. The README gets the address, and its paragraph on CelesTrak changes. §2.5 and §2.10 get a
 dated note. OQ-2, OQ-12 and OQ-13 are closed.
+
+### Phase 5 — how old the orbits may be
+
+*Produces the observable: yes. Which chances are listed, and the reason why a satellite has none, follow
+the visitor's choice.*
+
+**Scope.** §2.13, and two leftovers of Phase 3 (below). **It is built before Phase 4,** which starts when
+this one is merged. The owner looks at pictures of it before its review.
+
+**Built in order.** First D1's second record, by the engine as it is. Then the limit as an argument, and
+D1 to D3; the binding and A8; then the page, D4 to D7, B6 to B11 and A7; then B9 and B12, and DM1.
+
+- `crates/engine/`: §2.13. `examples/results.rs` and `examples/live.rs` take the days too. `tests/`: one file
+  for each of D1 to D3. `common/images.rs` takes the 7 days of A3 from the choices.
+- `checks/record.py`: writes D1's second record too, at the commit before this phase.
+- `crates/wasm/`: §2.13, and the days in both of its tests.
+- `web/src/`: `live.ts` (the choice), `ask.ts` and `worker.ts` (one number more), `engine.ts`, `chances.ts` and
+  `List.tsx` (the two lines, the button), `strip.ts`, `facts.ts`, `Details.tsx`, `Panels.tsx`, `Card.tsx`,
+  `theme.ts` (where the choice is kept; the hatching: `#d8e0f0` in the dark theme, `#757b8a` in the light),
+  `page.css`. `web/tests/`: the days in `setup.ts`, and a file for D4 to D7.
+- `web/package.json` gets `npm run old`. It opens the built page in a window of the test browser, whose clock
+  is set so that the list of 2026-12-30 is 5 days old, with the stub in place of CelesTrak. It is for DM1:
+  nobody has such a page at hand when it is asked.
+- No new dependency.
+
+**The two leftovers.**
+
+1. **"How it is worked out" has 98 words for a chance that was open when the search began,** and its limit
+   is 94. The fact "Cut: where the search began" goes, and "In reach" says it: **"before 17:00:00 to
+   17:00:41"**, and at the other end "08:59:27 to after 08:59:51". It is one word more, in place of five. And
+   "Marked ~: 1 of 71 chances" becomes "1 of 71". So the most is 93, and 94 when both ends are cut. B7 gets
+   the case.
+2. **The comment at the top of `crates/engine/examples/results.rs`** names A6, which is gone. It names A8 and
+   the page's gates.
+
+**Predictions**, written before anything of this phase is built. A throwaway engine, with the limit as its
+only change, was tried for the pictures; what it showed is marked as measured in the gates, and is not
+predicted here.
+
+- **PR18** — D1 finds no difference at all: 0 s and 0 deg.
+- **PR19** — D3's waits need none of the tightened or loosened windows, as PR8 said of B3's.
+- **PR20** — The first gate of the page to fail is one of B6's that holds the list against the engine: a test
+  that asks the engine with another limit than the page.
+- **PR21** — B9's slowest run at 1440 x 900 stays under 5.5 ms at 95% (4.7 now). *This one can miss:* the strip
+  is drawn anew in every frame at 300x, and the hatching is many short lines.
+- **PR22** — If DM1 fails at the first try, it is in its first question, and the words are "Fewer satellites".
+
+**Exit gate.** D1 to D7 and DM1 pass, and the gates named below end as they did. Numbers fixed on 2027-01-02,
+before any code and any review. No automated test uses the network. A failed gate stops the build and goes to
+the owner; no number moves.
+
+*D — automated:*
+
+- **D1 with 7 days nothing changes.** By the method of B4, against two records made before the change: **within
+  1 ms and 1e-6 deg, the same number, order, reasons and cuts.**
+  1. B4's own, by the engine of `ebdb1f6`: 1,621 chances, 128 reasons. No search stops early there.
+  2. A new one, `fixtures/limit-record.json`, by the engine before this phase: A1's six targets, 24 h from
+     2027-01-05 21:36 UTC, where 61 satellites pass 7 days and 3 have passed them. Here `searched_to` and
+     `stopped_by` are compared too. **The longest wait is not:** it changes on purpose (§2.13), and D3 judges it.
+
+  *A failure means* that making the limit an argument changed the search.
+- **D2 with 2 and 4 days: the same list, shorter.** A1's six targets, 72 h, and 24 h from a start at
+  which most satellites pass the limit: D1's second moment less 5 days for 2, and less 3 days for 4. For each
+  satellite:
+  - **no chance has a moment older than the limit;**
+  - every chance that with 7 days ends before the limit is listed, **the same within 1 ms and 1e-6 deg**, and
+    so is every other, but for the next point; no chance is there that 7 days does not have;
+  - one that is open at the limit has the same start, ends at the limit within 1 ms, is marked as cut there,
+    and its moment shown is not after the limit and passes every check;
+  - a reason holds for the part searched: each has its failing check.
+
+  Measured with the throwaway engine, from A1's start: with 2 days 805 of 1,621 chances, one of them cut
+  (ICEYE-X57 over Quito, 14.3 s of 54.1); with 4 days 1,620, none cut. One case in nature proves little, so
+  **for each of A1's targets that has a chance, 20 chances are also cut on purpose,** by a limit that ends
+  inside them. *The gate must fail* with the limit one hour too late, and with the mark "cut" left out. *A
+  failure means* that the list shows what the visitor ruled out, or hides what they did not.
+- **D3 complete until.** Six targets, 24, 48 and 72 h, with 2 and with 4 days, 36 cases. Both moments are those
+  worked out from the epochs, within 1 ms. **The longest wait, by the method of B3:** every satellite's windows
+  in A1's reference, which are Skyfield's, are counted second by second up to "complete until"; not longer than
+  with the tightened windows, not shorter than with the loosened ones, within 1 s. *It must fail* when the wait
+  is worked out to the end of the period. *A failure means* that time in which nobody looked is given as a wait.
+- **D4 every part follows.** On the built page, at 1440 x 900, for Helsinki, Quito and Longyearbyen, 72 h and
+  each of the three choices: the list is the native engine's with that limit, no row more or less; the strip has
+  its marks, by pixels; "Details" has its counts and its wait; "Why not" its reasons, each with that limit; the
+  examples their times. For one satellite, at a moment when its orbit is 5 days old, its area is drawn with 7
+  and not with 4, and its panel says "orbit over 4 days old". A chosen chance stays chosen when it is in both
+  lists, with the same moment on the map, and is let go when it is not.
+- **D5 what was not searched is never empty.** Five cases: 2 days and 72 h at Helsinki (both lines); 4 days and
+  72 h at Helsinki (the first line alone); 2 days and 24 h at the South Pole (no chance); 7 days at B6's
+  moment when 61 stop early and 3 are left out from the start; and all too old. In each:
+  - the lines of the list are there, at the engine's moments, between the right rows, and nowhere else;
+  - **by pixels: the hatching of the strip begins within 1 pixel of each moment, or at the left edge where some were
+    left out from the start; after "searched until" no pixel
+    of the strip's ground has the colour of day or of night; before it begins none has the hatching's;**
+  - "Chances" has its "+", the wait its "until" and "or less" where §2.13 says so, and the count and the
+    length are the engine's;
+  - no text on the page says a number of hours without a chance that is more than the hours searched.
+
+  With 4 days and 24 h none of it is there. *A failure means* that a visitor plans around a gap that is none.
+- **D6 orbits between 4 and 7 days old.** With the list 5 days old and nothing stored: no chance, the age, "limit
+  4" and the button are in sight in the card without scrolling, at the three sizes of B6. **One click on it, and
+  the list is the native engine's with 7 days;** the focus is in the card. With 3 days old and a choice of 2 the
+  button says 4. With 8 days old there is none, for each of the three choices.
+- **D7 by keyboard, and kept.** By keyboard alone: from the list to the switch, each of its three buttons, and the
+  button of D6; the focus stays on the button that was pressed. After a reload the choice is there, and the first
+  list is its own. **Where the browser refuses to store anything** (`setItem` throws, and `getItem` too), the
+  switch works, no error is thrown, and a reload starts with 4. Stored values that are none of the three, "5",
+  "" and "x", start with 4.
+
+**The gates of earlier phases that run again:**
+
+| Gate | How |
+|---|---|
+| A1, A3, A4, A5, A8 | with 7 days: they search |
+| B2, B3, B4, B5, B13 | with 7 days: they search, or ask for an area |
+| A2, B1 | unchanged; neither knows the limit. `cargo test` runs them anyway. **A2 ends failed, as it did** |
+| B6, A7 | on the built page, which starts with 4 days. The cases that were made for 7 choose 7 (below) |
+| B7, B8 | with the switch, and the new cases below |
+| B9 | yes: the strip has more to draw. Its state is the heaviest as before, 72 h at Longyearbyen, and with the 4 days of the start it has the hatching in it |
+| B10 | yes: it costs nothing |
+| B11 | yes: it is B6, D4 to D7 and A7 again, in the sub-folder |
+| B12 | yes: `reach` is called in every frame and has one more argument |
+| BM1, BM2, BM4 | not asked again. DM1 takes their place for what is new. BM3 stays postponed |
+
+**What changes in the text of earlier gates.** None gets easier:
+
+| Gate | Before | Now |
+|---|---|---|
+| B6, all | the native engine's answer | the same, asked with the limit of the page |
+| B6, 6 | "not drawn, orbit over 7 days old" | the same, with the chosen limit |
+| B6, 7, "Details" | "Stopped early: 61" on the first page, and each with when behind it | the number and each with when, in "Why not"; on the first page **the moment "until"** |
+| B6, 7, forms of the wait: searches stop early | "or less" | ", until 22:15", and "or less" too, for the 3 that are left out from the start. With 7 days chosen |
+| B6, 7, all too old, 8 days on | the age and "limit 7" in the card and in "Details" | the same in the card, with the chosen limit, for 7 and for 4; in "Details" the age, and the switch on that limit |
+| B6, 7, the working | "Used up to: 7 days"; the fact "Cut"; "1 of 71 chances" | the chosen limit; "before" or "after" in "In reach"; "1 of 71" |
+| B6, 7, "In reach" | the last time less the first | the same, with "+" where the chance is cut |
+| B6, nothing overlaps | its states | and three more: 2 days and 72 h, all too old with the button, each at the three sizes; the switch in each panel that has it |
+| B7 | its longest state, with the one limit | the same state with 7 days chosen, since with 4 it lists nothing; and three new cases (below) |
+| B8 | its parts | and the switch; the hatching 3 to 1 on day, on night and on the glass; 44 px on the phone for the switch and the button |
+| A7, 8 days old | "8.2 days old, limit 7" in "Details" | the age there, and the switch on the limit; "limit 7" in the card, with 7 chosen |
+
+**B7's limits do not go up.** Counted on the page as built, with the new parts drawn over it:
+
+| Where | Usual: counted, at most | Longest: counted, at most |
+|---|---|---|
+| "Details", its first page | 66, 66 | 68, 71 |
+| "How it is worked out" | 92, 94 | 92, 94 |
+| the same, for a chance that is cut; new | 93, 94 | 94 with both ends cut, 94 |
+| "Why not", without its satellites | as it was, 27 | 54, 59 |
+| In place of the list, when every orbit is too old; new | 12, **13** | the same |
+
+- **"Details" is then exactly full.** The switch has six words: 60 and 6 are 66. In the longest state 3 go with
+  "Stopped early" and 2 come with "until". The 68 have a wait of "6 min"; one of hours and minutes makes it 70, and
+  one until a day later, "until Sat 11:53", 71. "Use up to 2 4 7 days" would be one over, in both.
+- "How it is worked out" has one word less than now, by "1 of 71". The three numbers for it are worked out from
+  93 and 98 on the page as it is.
+- **New cases:** a chance open when the search began (35 N 100 W, the first one, 98 words now); 2 days and 72 h at
+  Helsinki, judged by the longest limits, since searches stop there (43 in "Details" with no chance chosen, 35 in
+  "Why not"); and all too old with the button. The 13 are the count and 10%, as for the other limits.
+- A line of the list has 4 words at most, of 5 allowed.
+
+*DM — by the owner, about 5 minutes, with no notes:*
+
+- **DM1** — Two questions, answered on the page.
+  1. Choose a place you know, 72 h and an age limit of 2 days. **Until when does the page know every chance, and
+     what does it know about the last day?** Fails if you answer that the last day has no chance, or if you had to
+     ask or guess.
+  2. Open `npm run old` and choose a place. **Why is there no list, and can you get one?** Fails if you cannot say
+     why, or if the list is more than one click away.
+
+**Close-out.** `rules/`: `search.md` (the limit, where a search stops, the two moments, the wait), `physics.md` (the
+age check, `PAGE_CONSTANTS`), `binding.md` (the two calls) and `page.md` (the switch, the lines, what is stored)
+corrected; `map.md` for the area; `orbit-data.md` needs nothing. `docs/models/orbit.md`: "Age of the elements"
+says who chooses, and its table gets the choices. `docs/models/opportunity-search.md`: how far ahead, the
+longest wait, reason 2 and a cut chance. The README: one line for the choice. The outcome of PR18 to PR22, and
+the numbers of D1 to D3, B7 and B9, go into a dated note in §5. When the exit gate passes, this phase gets its own
+`shipped` date, and Phase 4 may start once it is merged.
 
 ### Later — the globe
 
@@ -2294,3 +2603,21 @@ computer. In ms:
 **Phases 1 and 3 ship on this day.** BM4 has passed, and that is what Phase 1 waited for (OQ-10). Two things stay as they
 are and are not hidden by it: **A2 failed,** with 88.4% where 95% was the target, and the page says so. **BM3 is not
 passed:** the owner has postponed it, and it is asked before CM1.
+
+### 2027-01-02 — OQ-7 is settled, and Phase 5 added
+
+**Decided by the owner:** how old orbit data may be is the visitor's choice, 4 days at first, 7 or 2 by choice. It is
+the age at the moment of the chance. The switch is in "Details", under "Orbits". The list, the strip, the reasons and
+the areas follow it, and the browser remembers it. It is a small phase of its own, built before the public site.
+
+**What was written for it:** §2.13 and Phase 5, both new and not reviewed. Nothing of Phases 1 to 3 changed but notes
+that point there. **Phase 4 keeps its number and waits for Phase 5.**
+
+**Two things found while writing:**
+
+- **Time that nobody searched was already counted as a wait.** With the one limit of 7 days this shows only
+  when orbits are 4 days old or more, and "or less" made it true but of no use. With 2 days it would be
+  there from the first hour. The engine's longest wait therefore ends where the first search does (§2.13).
+- **The third figure is used up to 168 h but was measured from there on,** with sets 168 to 192 h old. So for 7 days
+  it is on the careful side. The other two were measured at 24 to 48 and at 72 to 96 h, and their choices are the ends
+  of those.
