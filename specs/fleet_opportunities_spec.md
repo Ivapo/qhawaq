@@ -29,7 +29,7 @@ phases:
     cut: null
     by: null
   - name: "Phase 5 — how old the orbits may be"
-    reviewed: null
+    reviewed: 2027-01-02
     shipped: null
     cut: null
     by: null
@@ -1081,7 +1081,8 @@ that look and work like those of the period.
 - **It follows:** the list, the strip, "Details" and both pages behind it, a satellite's area and its
   "Next here", and the three examples.
 - **It asks the same question again:** the same place, period and start. The moment on the map and a
-  chosen chance stay, so that what changes is what the limit changes. A chosen chance that is no longer in
+  chosen chance stay, so that what changes is what the limit changes. The chosen one is found again by its satellite and its **start**: the limit can move its end, by which
+  `search` in `live.ts` finds it today. A chosen chance that is no longer in
   the list is let go, and time goes back to Live, as when the period changes.
 - **The browser remembers it,** as it does the theme. A stored value that is none of the three counts as
   none. Where nothing can be stored it holds until the page is closed.
@@ -1103,10 +1104,22 @@ which nobody looked. So two moments get a name, and the engine gives both:
 | Strip | day and night as ever, with hatching along the top edge, above the marks | no day, no night: hatching over the whole height, and "not searched" where there is room |
 | "Chances" | "107+, 65 good": there may be more | the same |
 | "Longest wait" | worked out up to "complete until", and no farther: "at least 2 h 36 min" | never counted |
-| A satellite's "Next here" | its own moment: "none until Fri 09:12" | the same |
-| No chance at all; the examples | "No chance in 18 h", "not in 18 h": the hours until "complete until", cut | the same |
+| A satellite's "Next here" | its next chance, by the visitor's clock as now. If none is to come: "none until Fri 09:12", the moment where its own search stopped. Once that has passed, or if it was left out from the start: "not searched" | the same |
+| No chance at all | see below | the same |
 
 - **Both lines of the list begin with a small piece of the hatching,** so that the list explains the strip.
+- **Where no chance was found at all,** though some search began, there is no list. The card then has one sentence and under it the same two
+  thin lines. A moment 24 h or more after the start of the search has its day, here, in the wait and in "Next here", as
+  `facts.ts:moment` has it: "Fewer satellites from Fri 08:54". With nobody missing at any time all
+  is as now.
+
+  | Who was not looked at | The card | An example | "Chances" |
+  |---|---|---|---|
+  | some from a later moment on | "No chance in 18 h", the time until "complete until" | "not in 18 h" | "none found" |
+  | some from the start | "None found in 24 h", the same time, which is the whole period if no other stops | "none found in 24 h" | "none found" |
+
+  The time is cut to whole hours, under an hour to minutes ("None found in 6 min"), and under a minute it is left out:
+  "None found", "none found".
 - **The engine's wait ends where the first search stops.** After that each gap is at most as long as it looks, and
   after "searched until" nothing is known. One number for all three would be wrong or say nothing.
 - **"Stopped early: 61" leaves the first page.** The list says from when on satellites are missing, and that is what
@@ -1123,13 +1136,13 @@ which nobody looked. So two moments get a name, and the engine gives both:
 | Some stop early, none is left out from the start | **"at least 2 h 36 min"** | every satellite was looked at in that gap, so it is a real wait. Later ones can be longer. The moment stands in the list |
 | The same, and the longest gap is under a minute | "until 11:53: under a minute", or "until 11:53: none" | "at least" would say nothing here, and "none" alone would be false: a wait can come later |
 | Some are left out from the start, all others go to the end | "2 h 37 min or less"; "under a minute" and "none" as they are | a chance of one that was left out can only shorten it. The period is that of the heading, "Next 24 hours" |
-| Some are left out from the start, and others stop early | **"until 11:53: 2 h 37 min or less"**; "until 11:53: none" | both: shorter is possible before that moment, and longer after it |
+| Some are left out from the start, and others stop early | **"until 11:53: 2 h 37 min or less"**; "until 11:53: none" | both: shorter is possible before that moment, and longer after it. "Until 11:53: under a minute" as in the third row |
 | No search began | no such fact | nobody looked |
 
 - **The moment comes first where it is needed.** "2 h 36 min, until 11:53" can be read as a wait that lasts until
   11:53. "Until 11:53: ..." cannot, and has the same number of words. With a day, "until Sat 11:53: ...".
 - **After "or less" stands the next whole minute, not the last.** Times are cut off everywhere else (§2.11). But a wait
-  of 2 h 36 min 34 s is not "2 h 36 min or less". A wait of whole minutes stays as it is. With "at least" cutting off
+  of 2 h 36 min 41 s is not "2 h 36 min or less". A wait of whole minutes stays as it is. With "at least" cutting off
   is right.
 - **Close to the limit the wait says little.** In B7's longest state 3 satellites are left out and the first search
   stops after 6 minutes: "until 21:42: 7 min or less". The list goes on with fewer satellites.
@@ -1154,7 +1167,7 @@ start:
 - The whole strip is hatched, "not searched". The examples say "orbits too old", as now.
 - **It is this state when no search began and at least one orbit is too old.** One satellite whose orbit cannot be
   used, or whose record cannot be read, does not change it. If no orbit at all can be used, the card says "No usable
-  orbits", with no button, and the line at the bottom is as with any answer.
+  orbits", with no button, an example "none found", and the line at the bottom is as with any answer.
 - It is not done unasked. A list whose times are 15 or 39 s off is another list than the one that the
   visitor was shown before, and nobody would know.
 
@@ -1176,7 +1189,8 @@ with a limit that has no origin.
 - `FleetResult` gains `complete_until` and `searched_until`. Where no search stops early both are the end of the
   period; where none began both are `null`, and so is `longest_wait`. `all_too_old` keeps its meaning. And **`longest_wait` is worked out up to
   `complete_until`.** Where no search stops early nothing changes. **Where
-  one does, this is the one answer of the engine that changes with 7 days too,** and on purpose.
+  one does, this is the one answer of the engine that changes with 7 days too,** and on purpose. (So it does where
+  no search began, though not every orbit is too old: the whole period before, `null` now.)
 - The binding: `search` and `reach` get the days as one more number. One that is not among the choices is an
   error, like a latitude of 91.
 - On the page `List.tsx` and `Details.tsx` read the limit from the constants today. They read the chosen one.
@@ -1936,7 +1950,7 @@ D1 to D3; the binding and A8; then the page, D4 to D7, B6 to B11 and A7; then B9
 - `checks/record.py`: writes D1's second record too, at the commit before this phase.
 - `crates/wasm/`: §2.13, and the days in both of its tests.
 - `web/src/`: `live.ts` (the choice), `ask.ts` and `worker.ts` (one number more), `engine.ts`, `chances.ts` and
-  `List.tsx` (the two lines, the button), `strip.ts`, `facts.ts`, `Details.tsx`, `Panels.tsx`, `Card.tsx`,
+  `List.tsx` (the two lines, the button), `strip.ts`, `Time.tsx` ("not searched" on the strip), `facts.ts`, `Details.tsx`, `Panels.tsx`, `Card.tsx`,
   `theme.ts` (where the choice is kept; the hatching: `#d8e0f0` in the dark theme, `#757b8a` in the light),
   `page.css`. `web/tests/`: the days in `setup.ts`, and a file for D4 to D7.
 - `web/package.json` gets `npm run old`. It opens the built page in a window of the test browser, whose clock
@@ -1984,51 +1998,60 @@ the owner; no number moves.
   which most satellites pass the limit: D1's second moment less 5 days for 2, and less 3 days for 4. For each
   satellite:
   - **no chance has a moment older than the limit;**
-  - every chance that with 7 days ends before the limit is listed, **the same within 1 ms and 1e-6 deg**, and
-    so is every other, but for the next point; no chance is there that 7 days does not have;
+  - every chance that with 7 days ends before the limit is listed, **the same within 1 ms and 1e-6 deg**;
+    none that begins after the limit is, and none that 7 days does not have;
   - one that is open at the limit has the same start, ends at the limit within 1 ms, is marked as cut there,
     and its moment shown is not after the limit and passes every check;
-  - a reason holds for the part searched: each has its failing check.
+  - a reason holds for the part searched: each has its failing check, and **no moment in it is after the limit**. (50 of
+    the 128 reasons of B4's record rest on a moment that 2 days rule out.)
 
   Measured with the throwaway engine, from A1's start: with 2 days 805 of 1,621 chances, one of them cut
   (ICEYE-X57 over Quito, 14.3 s of 54.1); with 4 days 1,620, none cut. One case in nature proves little, so
   **for each of A1's targets that has a chance, 20 chances are also cut on purpose,** by a limit that ends
   inside them. *The gate must fail* with the limit one hour too late, and with the mark "cut" left out. *A
   failure means* that the list shows what the visitor ruled out, or hides what they did not.
-- **D3 complete until.** Six targets, 24, 48 and 72 h, with 2 and with 4 days, 36 cases. Both moments are those
-  worked out from the epochs, within 1 ms. **The longest wait, by the method of B3:** every satellite's windows
-  in A1's reference, which are Skyfield's, are counted second by second up to "complete until"; not longer than
+- **D3 complete until.** Six targets, 24, 48 and 72 h, with 2 and with 4 days, 36 cases; and 6 more with 2 days and
+  24 h from 2026-12-31 21:36 UTC, where 3 satellites are left out from the start and 61 stop early. (Many of the 36 have the same wait: with 2 days all three periods are
+  complete until the same moment, and with 4 days nobody stops within 48 h. 18 waits are new.) Both moments are those
+  worked out from the epochs, within 1 ms. **The longest wait, by the method of B3:** the windows in A1's reference, which
+  are Skyfield's, of every satellite whose search began, are counted second by second up to "complete until"; not longer than
   with the tightened windows, not shorter than with the loosened ones, within 1 s. *It must fail* when the wait
-  is worked out to the end of the period. **And "at least" is true:** in each case the longest wait of the whole period,
-  counted from the tightened windows of every satellite, is not shorter than the engine's by more than 1 s. *A failure
-  means* that time in which nobody looked is given as a wait.
+  is worked out to the end of the period. That "at least" and "or less" are true follows from it:
+  more hours can only make the longest wait longer, and more satellites only shorter. *A failure means* that time in which nobody looked is given as a wait.
 - **D4 every part follows.** On the built page, at 1440 x 900, for Helsinki, Quito and Longyearbyen, 72 h and
   each of the three choices: the list is the native engine's with that limit, no row more or less; the strip has
   its marks, by pixels; "Details" has its counts and its wait; "Why not" its reasons, each with that limit; the
   examples their times. For one satellite, at a moment when its orbit is 5 days old, its area is drawn with 7
   and not with 4, and its panel says "orbit over 4 days old". A chosen chance stays chosen when it is in both
-  lists, with the same moment on the map, and is let go when it is not.
-- **D5 what was not searched is never empty.** Eight cases, each first asserted to be the case with the native engine:
+  lists, with the same moment on the map, and is let go when it is not. One that is cut is among them: ICEYE-X57 over Quito,
+  chosen with 4 days, stays with 2.
+- **D5 what was not searched is never empty.** Nine cases, each first asserted to be the case with the native engine:
 
   | Case | "Longest wait" |
   |---|---|
   | 2 days, 72 h, Helsinki: both lines | "at least ..." |
   | 4 days, 72 h, Helsinki: the first line alone | "at least ..." |
   | 2 days, 24 h, the South Pole: "No chance in 18 h" | "at least 18 h 53 min" |
+  | 7 days, 24 h, the South Pole at B6's moment: "None found in 6 min" | "until ...: 7 min or less" |
   | 7 days, 24 h, Helsinki at B6's moment: 61 stop early, 3 are left out from the start | "until ...: ... or less" |
   | 4 days, 24 h, Helsinki, one record of the list with its epoch 10 days earlier: one is left out, none stops | "... or less" |
   | the same with one record that cannot be read in its place | "... or less" |
   | 4 days, 24 h, the North Pole, B6's 100 satellites and one more whose orbit passes 4 days after 6 h | "until ...: none" |
   | all too old | no such fact |
 
-  In each:
-  - the lines of the list are there, at the engine's moments, between the right rows, and nowhere else;
-  - **by pixels: the hatching of the strip begins within 1 pixel of each moment, or at the left edge where some were
-    left out from the start; after "searched until" no pixel
-    of the strip's ground has the colour of day or of night; before it begins none has the hatching's;**
-  - "Chances" has its "+", and the count is the engine's. **The wait has the form above and no other,** and its length is
+  In each (but the last has neither lines nor "Chances"):
+  - the lines of the list are there, at the engine's moments, between the right rows or under the sentence, and nowhere else;
+  - **by pixels: the hatching begins within 1 pixel of each moment, or at the left edge where some were left out from
+    the start. Before it begins no pixel has its colour. After "searched until" no pixel of the strip has the colour of day
+    in the dark theme, nor of night in the light one;** both themes are looked at. (The other two cannot be told apart by
+    colour: dark glass is as dark as the strip's night, and an edge of the light theme's hatching is as light as its day.)
+    The handle and the text are left out of the picture;
+  - "Chances" has its "+" or is "none found", and the count is the engine's. **The wait has the form above and no other,** and its length is
     the engine's: cut off after "at least", and the next whole minute before "or less";
-  - no text on the page says a number of hours without a chance that is more than the hours searched.
+  - no text gives a time without a chance that is longer than the time searched: the card's sentence, the three examples,
+    and "Next here" of three satellites: one that was left out from the start, one with no chance to come that stops
+    early, before the visitor's clock has passed its moment, and the same one after it. (The time to a chance that was found, as "in 20 h", is no
+    such text.)
 
   With 4 days and 24 h and the list as it is none of it is there, and the wait is as now. *It must fail* with the
   strip's ground drawn to the end of the period, with the "+" left out, and with the wait in its words of today. *A
@@ -2039,7 +2062,8 @@ the owner; no number moves.
   the list is the native engine's with 7 days;** the focus is in the card. With 3 days old and a choice of 2 the
   button says 4. With 8 days old there is none, for each of the three choices.
 - **D7 by keyboard, and kept.** By keyboard alone: from the list to the switch, each of its three buttons, and the
-  button of D6; the focus stays on the button that was pressed. After a reload the choice is there, and the first
+  button of D6; the focus stays on the button of the switch that was pressed. After D6's, which is gone with the press, it is in the
+  card. After a reload the choice is there, and the first
   list is its own. **Where the browser refuses to store anything** (`setItem` throws, and `getItem` too), the
   switch works, no error is thrown, and a reload starts with 4. Stored values that are none of the three, "5",
   "" and "x", start with 4.
@@ -2053,7 +2077,7 @@ the owner; no number moves.
 | A2, B1 | unchanged; neither knows the limit. `cargo test` runs them anyway. **A2 ends failed, as it did** |
 | B6, A7 | on the built page, which starts with 4 days. The cases that were made for 7 choose 7 (below) |
 | B7, B8 | with the switch, and the new cases below |
-| B9 | yes: the strip has more to draw. Its state is the heaviest as before, 72 h at Longyearbyen, and with the 4 days of the start it has the hatching in it |
+| B9 | yes: the strip has more to draw. Its state is the heaviest as before, 72 h at Longyearbyen, and with the 4 days of the start it has hatching along its last 5 h. **Measured once more with 2 days, at the same limits:** fewer marks, and 32 h hatched over the whole height |
 | B10 | yes: it costs nothing |
 | B11 | yes: it is B6, D4 to D7 and A7 again, in the sub-folder |
 | B12 | yes: `reach` is called in every frame and has one more argument |
@@ -2069,11 +2093,11 @@ the owner; no number moves.
 | B6, 7, forms of the wait: searches stop early | "or less" | "until 22:42: ... or less", since 3 are left out from the start, **with the next whole minute**. With 7 days chosen. "At least" is in D5 |
 | B6, 7, all too old, 8 days on | the age and "limit 7" in the card and in "Details" | the same in the card, with the chosen limit, for 7 and for 4; in "Details" the age, and the switch on that limit; the line at the bottom of the card is exactly "Details" |
 | B6, 7, the line over 24 h | begins with the age | the same, but when every orbit is too old: the card then has the age in place of the list |
-| B6, 7, a record that cannot be read, and an orbit that cannot be used | counted and named in "Why not" | the same, and "Chances" has its "+" |
+| B6, 7, a record that cannot be read, and an orbit that cannot be used | counted and named in "Why not" | the same, and "Chances" has its "+"; **the wait is "until ...: ... or less", with the moment where the orbit model failed** |
 | B6, 7, the working | "Used up to: 7 days"; the fact "Cut"; "1 of 71 chances" | the chosen limit; "before" or "after" in "In reach"; "1 of 71" |
 | B6, 7, "In reach" | the last time less the first | the same, with "+" where the chance is cut |
 | B6, nothing overlaps | its states | and two more: 2 days and 72 h, and all too old with the button, each at the three sizes; the switch in each panel that has it |
-| B7 | its longest state, with the one limit | the same state with 7 days chosen, since with 4 it lists nothing; and three new cases (below) |
+| B7 | its longest state, with the one limit | the same state with 7 days chosen, since with 4 it lists nothing; and four new cases (below) |
 | B8 | its parts | and the switch; the hatching 3 to 1 on day, on night and on the glass; 44 px on the phone for the switch and the button |
 | A7, 8 days old | "8.2 days old, limit 7" in "Details" | the age there, and the switch on the limit; "limit 7" in the card, with 7 chosen; the line at the bottom exactly "Details", where it was "Orbits 8.2 days old. Details" |
 
@@ -2092,15 +2116,20 @@ the owner; no number moves.
   "Stopped early: 61" and 2 come with "until 21:42". The 68 have a wait of "7 min or less"; one of hours and minutes
   makes it 70, and one with a day, "until Sat 11:53: 2 h 37 min or less", 71. That one has 9 words, which is the limit
   of a value. "At least 2 h 36 min" has 6, as many as the form that it replaces. "Use up to 2 4 7 days" would be one over, in both.
+- **The 71 and not the 66 holds as soon as a search stops early,** as in B7's text so far. With the 4 days of the start
+  that is so at 72 h on a fresh list: 68 with a chance chosen, for "at least". At 24 and 48 h it is 66.
 - "How it is worked out" has one word less than now, by "1 of 71". The three numbers for it are worked out from
   93 and 98 on the page as it is.
+- "None found in 24 h" and "Fewer satellites from Fri 08:54" have 5 words, the limit of a line. "Next here: not
+  searched" has 2, where "none in 24 h" has 4.
 - **New cases:** a chance open when the search began (35 N 100 W, the first one, 98 words now); 2 days and 72 h at
   Helsinki, judged by the longest limits, since searches stop there (43 in "Details" with no chance chosen, 35 in
-  "Why not"); and all too old with the button. The 13 and the 37 are the count and 10%, as
+  "Why not"); 4 days and 72 h at Helsinki, a chance chosen, by
+  the same limits; and all too old with the button, at Helsinki, chosen by name. The 13 and the 37 are the count and 10%, as
   for the other limits. Before, this state had no case here, and the 37 is lower than the 40 for any other answer: the
   card had 38 words outside the list while it gave the age twice. The 13 hold for the text and the button together, in
   place of the 5 for a thin line, which "Orbits too old: 8.2 days, limit 7" has never met and nobody had counted.
-- A line of the list has 4 words at most, of 5 allowed.
+- A line of the list has 4 words among the rows, and 5 under the sentence, where it can need a day. 5 are allowed.
 
 *DM — by the owner, about 5 minutes, with no notes:*
 
@@ -2688,6 +2717,20 @@ that point there. **Phase 4 keeps its number and waits for Phase 5.**
 - With "or less", the moment goes first: "until 11:53: 2 h 37 min or less". Behind the length it could be misread in the
   same way.
 - "Or less" needs the next whole minute. The page cuts lengths off, and "2 h 36 min or less" was not true of 2 h 36 min
-  34 s. This is so on the page of Phase 3 too.
+  41 s. This is so on the page of Phase 3 too.
 - "None" and "under a minute" are not true of the whole period once a search stops early. They get the moment in front.
 - A record that cannot be read is a satellite that nobody looked at. It now counts as left out from the start.
+
+### 2027-01-02 — Phase 5's review: what changed in the gates and the text
+
+Two rounds with a fresh reviewer, in `specs/reviews/qhw-001.md`. Nothing that the owner decided changed, and no limit.
+
+- **D5, pixels:** "no day" is judged in the dark theme and "no night" in the light one. As it stood, a correct page
+  would have failed, because dark glass has the colour of the strip's night.
+- **D5, cases:** two were added to the draft's five for a satellite that is left out while all others go to the end, one
+  for a wait of "none", and one for a place with no chance at B6's late moment. The texts that it reads are named.
+- **D2:** no moment in a reason may be after the limit. **D3:** six cases more, where satellites are left out.
+- **D4:** a chosen chance that the limit cuts stays chosen. **B9:** measured once more with 2 days. **B6:** the record that
+  cannot be read checks the form of the wait too.
+- **The text** now says what stands where no chance was found at all, and what "Next here" says of a satellite that
+  nobody looked at.
